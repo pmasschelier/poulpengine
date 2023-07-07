@@ -1,0 +1,12 @@
+#pragma once
+
+#include <GL/glew.h>
+#include <glm/glm.hpp>
+
+namespace plp {
+
+bool init();
+
+void clear(glm::vec4 color);
+
+}
