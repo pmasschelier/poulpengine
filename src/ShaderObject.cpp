@@ -19,7 +19,7 @@ constexpr std::array<GLenum, 6> gl_shader_types = {
 	GL_COMPUTE_SHADER
 };
 
-static std::string loadFile(std::filesystem::path const& path)
+std::string loadFile(std::filesystem::path const& path)
 {
     std::string code;
     std::ifstream file(path, std::ios::in);

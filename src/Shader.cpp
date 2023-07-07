@@ -9,6 +9,14 @@ ShaderProgram::ShaderProgram() : m_ready(false)
 
 }
 
+std::string loadFile(std::filesystem::path const& path);
+
+ShaderProgram ShaderProgram::createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType)
+{
+	const char* source = loadFile(filename).c_str();
+	glCreateShaderProgramv(shaderType, 1, &source);
+}
+
 void ShaderProgram::addFile(std::filesystem::path const& filename, GLenum shaderType)
 {
 	m_shaders.emplace_back(shaderType);
@@ -29,14 +37,14 @@ ShaderProgram::~ShaderProgram()
 	// see: https://registry.khronos.org/OpenGL-Refpages/gl4/html/glDeleteProgram.xhtml
 }
 
-void ShaderProgram::load()
+bool ShaderProgram::load(bool separable, bool retrievable)
 {
 	if(glIsProgram(m_id) == GL_TRUE)
     	glDeleteProgram(m_id);
 
 	m_id = glCreateProgram();
 
-	// Link le programme
+	// Link the program
 #ifdef DEBUG
 	std::cout << "Linking shader program n°" << m_id << "..." << std::endl;
 #endif
@@ -44,15 +52,20 @@ void ShaderProgram::load()
 	for(ShaderObject& shader : m_shaders) {
 #ifdef DEBUG
 		std::cout << "Attach shader object n°" << shader.getID() << "..." << std::endl;
-		if(!glIsShader(shader.getID()))
-			std::cerr << "ITS NOT A SHADER" << std::endl;
 #endif
 		glAttachShader(m_id, shader.getID());
 	}
 
+	// can the program be bound for individual pipeline stages using UseProgramStages ?
+	if(separable)
+		glProgramParameteri(m_id, GL_PROGRAM_SEPARABLE, GL_TRUE);
+	// can the program binary be retrieved later ?
+	if(retrievable)
+		glProgramParameteri(m_id, GL_PROGRAM_BINARY_RETRIEVABLE_HINT, GL_TRUE);
+
 	glLinkProgram(m_id);
 
-	// Vérifie le programme
+	// Link check
     GLint Result = GL_FALSE;
 	glGetProgramiv(m_id, GL_LINK_STATUS, &Result);
 
@@ -65,6 +78,7 @@ void ShaderProgram::load()
 		std::vector<char> ProgramErrorMessage(InfoLogLength+1);
 		glGetProgramInfoLog(m_id, InfoLogLength, NULL, &ProgramErrorMessage[0]);
         std::cerr << &ProgramErrorMessage[0] << std::endl;
+		return false;
 	}
 	
 	for(ShaderObject& shader : m_shaders)
@@ -75,6 +89,7 @@ void ShaderProgram::load()
 		glUniformBlockBinding(m_id, blockIndex, CAMERA);
 
 	m_ready = true;
+	return true;
 }
 
 bool ShaderProgram::ready() const {

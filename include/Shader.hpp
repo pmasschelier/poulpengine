@@ -24,6 +24,8 @@ public:
 
     ~ShaderProgram();
 
+	static ShaderProgram createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType);
+
     /* \brief Ajoute un shader au pipeline
      * Charge le fichier source et compile avant de l'ajouter à la liste des shaders
      * \param filename Chemin vers le fichier à charger
@@ -42,7 +44,7 @@ public:
     /* \brief Link le shader
      * Seulement après l'appel de cette fonction le shader est prêt à être utilisé
      */
-    void load();
+    bool load(bool separable = false, bool retrievable = false);
 
     /* \brief Retourne l'id du programme
      * L'id est celui renvoyé par glCreateProgram()
