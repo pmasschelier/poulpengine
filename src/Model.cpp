@@ -2,7 +2,7 @@
 
 namespace plp {
 
-Model::Model(std::shared_ptr<RawModel> model, std::shared_ptr<Shader> shader) :
+Model::Model(std::shared_ptr<RawModel> model, std::shared_ptr<ShaderProgram> shader) :
 	shader(shader), model(model)
 
 {
@@ -11,7 +11,7 @@ Model::Model(std::shared_ptr<RawModel> model, std::shared_ptr<Shader> shader) :
 
 void Model::render() const {
 	// shader->setUniform("model", transform);
-	Shader::bind(shader->getID());
+	ShaderProgram::bind(shader->getID());
 	
 	glBindVertexArray(model->getVAO());
 	if(!model->hasElements())
@@ -20,7 +20,7 @@ void Model::render() const {
 		glDrawElements(GL_TRIANGLES, model->getSize(), GL_UNSIGNED_INT, nullptr);
 	glBindVertexArray(0);
 
-	Shader::bind(0);
+	ShaderProgram::bind(0);
 }
 
 }

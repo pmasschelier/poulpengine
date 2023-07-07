@@ -29,7 +29,7 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 
 	glCreateBuffers(1, &m_UBO);
 	glNamedBufferStorage(m_UBO, sizeof(CameraUniformData), nullptr, storage_flags);
-	glBindBufferBase(GL_UNIFORM_BUFFER, Shader::CAMERA, m_UBO);
+	glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::CAMERA, m_UBO);
 
 	mappedUBO = reinterpret_cast<CameraUniformData*>(glMapNamedBuffer(m_UBO, GL_WRITE_ONLY));
 	mappedUBO->position = position;

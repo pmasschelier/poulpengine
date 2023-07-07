@@ -1,13 +1,9 @@
 #ifndef SHADER_HPP
 #define SHADER_HPP
 
-#include <algorithm>
-#include <array>
-#include <iostream>
-#include <fstream>
-#include <sstream>
 #include <vector>
-#include <filesystem>
+
+#include "ShaderObject.hpp"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -15,28 +11,18 @@
 
 namespace plp {
 
-class Shader {
+class ShaderProgram {
 
 public:
-
-	enum ShaderFlags {
-		USE_CAMERA_INFOS = 1 << 0
-	};
 
 	enum UniformBlockBindingPoint {
 		CAMERA
 	};
 
-private:
-    struct shader_t{
-        std::string filename;
-        GLuint id;
-        GLenum type;
-    };
-
 public:
-	Shader(ShaderFlags flags = USE_CAMERA_INFOS);
-    ~Shader();
+	ShaderProgram();
+
+    ~ShaderProgram();
 
     /* \brief Ajoute un shader au pipeline
      * Charge le fichier source et compile avant de l'ajouter à la liste des shaders
@@ -62,7 +48,7 @@ public:
      * L'id est celui renvoyé par glCreateProgram()
      * \return id du programme
      */
-    GLuint getID() const {return m_id;}
+    GLuint getID() const { return m_id; }
 
     /* \brief Renvoie m_ready
      * Renvoie true ssi load() a été appelée
@@ -81,15 +67,12 @@ public:
 private:
 
 	GLint getUniformLocation(std::string const &name) const;
-
-    static GLuint compile(GLenum shaderType, std::string const& source);
 	
 private:
-    std::vector<shader_t> m_shaders;
+    std::vector<ShaderObject> m_shaders;
 
 	GLuint m_id;
     bool m_ready;
-	ShaderFlags m_flags;
 };
 
 }

@@ -14,31 +14,12 @@
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
 
-void glfw_error_callback([[gnu::unused]] int error, const char *description)
+void glfw_error_callback([[maybe_unused]] int error, const char *description)
 {
 	std::cerr << "Error (GLFW) : " << description << std::endl;
 }
-
-void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos)
-{
-	static bool firstMouse = true;
-	static double lastX, lastY;
-	static double lastTime;
-
-    if (firstMouse)
-    {
-        lastX = xpos;
-        lastY = ypos;
-        firstMouse = false;
-    }
-  
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos; 
-    lastX = xpos;
-    lastY = ypos;
-
-    camera->moveView({ xoffset, yoffset }, elapsedTime);
-}  
+void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos);
+void cameraPositionUpdate(GLFWwindow* window);
 
 int main(void)
 {
@@ -81,7 +62,7 @@ int main(void)
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
 	auto cube = plp::Cube::createColoredCube();
-	auto shader = std::make_shared<plp::Shader>();
+	auto shader = std::make_shared<plp::ShaderProgram>();
 	shader->addFile("ressources/shader.vert", GL_VERTEX_SHADER);
 	shader->addFile("ressources/shader.frag", GL_FRAGMENT_SHADER);
 	shader->load();
@@ -96,20 +77,7 @@ int main(void)
 		elapsedTime = currentTime - lastTime;
 		lastTime = currentTime;
 
-		unsigned m{};
-		if(glfwGetKey(window, GLFW_KEY_UP))
-			m |= plp::Camera::FORWARD;
-		if(glfwGetKey(window, GLFW_KEY_DOWN))
-			m |= plp::Camera::BACKWARD;
-		if(glfwGetKey(window, GLFW_KEY_RIGHT))
-			m |= plp::Camera::RIGHT;
-		if(glfwGetKey(window, GLFW_KEY_LEFT))
-			m |= plp::Camera::LEFT;
-		if(glfwGetKey(window, GLFW_KEY_SPACE))
-			m |= plp::Camera::UP;
-		if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT))
-			m |= plp::Camera::DOWN;
-		camera->move((plp::Camera::Movement) m, elapsedTime);
+		cameraPositionUpdate(window);
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
