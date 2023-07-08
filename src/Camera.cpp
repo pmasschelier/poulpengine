@@ -1,5 +1,5 @@
 #include "Camera.hpp"
-#include "Shader.hpp"
+#include "ShaderProgram.hpp"
 
 namespace plp {
 

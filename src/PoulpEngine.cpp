@@ -44,7 +44,7 @@ static void message_callback(GLenum source, GLenum type, GLuint id, GLenum sever
 
 	std::cout << std::stacktrace::current() << std::endl;
 	std::cout << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": " << message << std::endl;
-	//exit(EXIT_FAILURE);
+	exit(EXIT_FAILURE);
 }
 
 bool init() {

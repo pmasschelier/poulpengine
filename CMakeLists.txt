@@ -9,7 +9,7 @@ project(
 # Set C++ standard to C++23
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG -g")
 
 # Only do these if this is the main project, and not if it is included through add_subdirectory
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
@@ -48,13 +48,14 @@ include_directories(include)
 file(GLOB LIBRARY_SOURCES src/*.cpp)
 
 # Create a library from the source files
+
 add_library(${PROJECT_NAME} ${LIBRARY_SOURCES})
 
 # Link the required libraries to your library
 target_link_libraries(${PROJECT_NAME}
 	PUBLIC GLEW::GLEW
 	PUBLIC GL
-	PRIVATE stdc++_libbacktrace) # glfw
+	PRIVATE stdc++_libbacktrace)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR})
 

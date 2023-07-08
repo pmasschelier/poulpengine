@@ -3,7 +3,7 @@
 
 #include "RawModel.hpp"
 #include "SceneNode.hpp"
-#include "Shader.hpp"
+#include "ShaderProgram.hpp"
 
 namespace plp {
 

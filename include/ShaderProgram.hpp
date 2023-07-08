@@ -1,6 +1,9 @@
 #ifndef SHADER_HPP
 #define SHADER_HPP
 
+#include <array>
+#include <map>
+#include <optional>
 #include <vector>
 
 #include "ShaderObject.hpp"
@@ -9,7 +12,21 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+
 namespace plp {
+
+struct ProgramInterface
+{
+	struct Prop
+	{
+		GLenum pname;
+		std::string_view name;
+	};
+
+	GLenum pname;
+	std::string_view name;
+	std::vector<Prop> props;
+};
 
 class ShaderProgram {
 
@@ -22,9 +39,16 @@ public:
 public:
 	ShaderProgram();
 
+	ShaderProgram(ShaderProgram&& other);
+
+	ShaderProgram(ShaderProgram& other) = delete;
+
     ~ShaderProgram();
 
-	static ShaderProgram createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType);
+	static std::optional<ShaderProgram>
+	createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType);
+
+	void outputInterface(std::ostream& out) const;
 
     /* \brief Ajoute un shader au pipeline
      * Charge le fichier source et compile avant de l'ajouter à la liste des shaders
@@ -66,9 +90,15 @@ public:
 
 	static void bind(GLuint id);
 
+	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
+
+	static const std::map<GLenum, std::string_view> TYPES;
+
 private:
 
 	GLint getUniformLocation(std::string const &name) const;
+
+	bool checkLink() const;
 	
 private:
     std::vector<ShaderObject> m_shaders;

@@ -66,6 +66,7 @@ int main(void)
 	shader->addFile("ressources/shader.vert", GL_VERTEX_SHADER);
 	shader->addFile("ressources/shader.frag", GL_FRAGMENT_SHADER);
 	shader->load();
+	shader->outputInterface(std::cout);
 	plp::Model cubeModel(cube, shader);
 
 	double currentTime = glfwGetTime();
