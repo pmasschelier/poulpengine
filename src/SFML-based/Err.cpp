@@ -103,7 +103,7 @@ private:
 };
 } // namespace
 
-namespace sf
+namespace plp
 {
 ////////////////////////////////////////////////////////////
 std::ostream& err()
@@ -115,4 +115,4 @@ std::ostream& err()
 }
 
 
-} // namespace sf
+} // namespace plp

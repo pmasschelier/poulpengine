@@ -34,9 +34,9 @@
  * #include <SFML/System/Utils.hpp>
  * 
  * With this: */
-#include "SFML-based/ImageLoader.hpp"
+#include "ImageLoader.hpp"
+#include "Utils.hpp"
 #include "SFML-based/InputStream.hpp"
-#include "SFML-based/Utils.hpp"
 #include "SFML-based/Err.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION

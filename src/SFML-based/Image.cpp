@@ -38,8 +38,8 @@
  * With this: */
 #include "CompatibilityTypes.hpp"
 #include "SFML-based/Image.hpp"
-#include "SFML-based/ImageLoader.hpp"
 #include "SFML-based/Err.hpp"
+#include "ImageLoader.hpp"
 
 #include <algorithm>
 #include <ostream>

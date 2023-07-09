@@ -10,6 +10,8 @@
 namespace plp
 {
 
+#include "ShaderSources.inl"
+
 constexpr std::array<GLenum, 6> gl_shader_types = {
 	GL_VERTEX_SHADER,
 	GL_TESS_CONTROL_SHADER,
@@ -18,6 +20,34 @@ constexpr std::array<GLenum, 6> gl_shader_types = {
 	GL_FRAGMENT_SHADER,
 	GL_COMPUTE_SHADER
 };
+
+std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_COLORS, ShaderObject::FRAGMENT_SHADER_COLORS;
+std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_TEXTURE, ShaderObject::FRAGMENT_SHADER_TEXTURE;
+
+static std::shared_ptr<ShaderObject>
+getStaticShader(std::shared_ptr<ShaderObject> shader, GLenum type, std::string_view source, std::string_view name) {
+	if(!shader) {
+		shader = std::make_shared<ShaderObject>(type);
+		shader->loadFromMemory(source, name);
+	}
+	return shader;
+}
+
+std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderColors() {
+	return getStaticShader(VERTEX_SHADER_COLORS, GL_VERTEX_SHADER, VERTEX_SHADER_COLORS_SOURCE, "Simple Color Vertex Shader");
+}
+
+std::shared_ptr<ShaderObject> ShaderObject::getFragmentShaderColors() {
+	return getStaticShader(FRAGMENT_SHADER_COLORS, GL_FRAGMENT_SHADER, FRAGMENT_SHADER_COLORS_SOURCE, "Simple Color Fragment Shader");
+}
+
+std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderTexture() {
+	return getStaticShader(VERTEX_SHADER_TEXTURE, GL_VERTEX_SHADER, VERTEX_SHADER_TEXTURE_SOURCE, "Simple Texture Vertex Shader");
+}
+
+std::shared_ptr<ShaderObject> ShaderObject::getFragmentShaderTexture() {
+	return getStaticShader(FRAGMENT_SHADER_TEXTURE, GL_FRAGMENT_SHADER, FRAGMENT_SHADER_TEXTURE_SOURCE, "Simple Texture Fragment Shader");
+}
 
 std::string loadFile(std::filesystem::path const& path)
 {
@@ -63,9 +93,9 @@ ShaderObject::~ShaderObject()
 	}
 }
 
-bool ShaderObject::compile(std::string const& source)
+bool ShaderObject::compile(std::string_view const& source)
 {
-    const char* sourcePointer = source.c_str(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
+    const char* sourcePointer = source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
 	glShaderSource(id, 1, &sourcePointer, NULL); // shader id, count, string, length 
 	
 #ifdef DEBUG
@@ -94,10 +124,10 @@ bool ShaderObject::compile(std::string const& source)
 bool ShaderObject::loadFromFile(std::filesystem::path const& filename) {
 	std::string source = loadFile(filename);
 
-	return loadFromMemory(source, filename);
+	return loadFromMemory(source, filename.c_str());
 }
 
-bool ShaderObject::loadFromMemory(std::string const& source, std::string const& name)
+bool ShaderObject::loadFromMemory(std::string_view const& source, std::string_view const& name)
 {
 #ifdef DEBUG
 	if(std::find(gl_shader_types.begin(), gl_shader_types.end(), type) == gl_shader_types.end()) {
@@ -106,11 +136,18 @@ bool ShaderObject::loadFromMemory(std::string const& source, std::string const& 
         throw std::runtime_error(sstr.str());
 	}
 
-	std::cout << "Reading shader source :" << (name.empty() ? source : name) << std::endl;
+	std::cout << "Reading shader source: " << (name.empty() ? source : name) << std::endl;
 #endif
 	
 	filename = name;
 	return compile(source);
+}
+
+bool ShaderObject::isCompiled() const
+{
+    GLint compiled = GL_FALSE;
+	glGetShaderiv(id, GL_COMPILE_STATUS, &compiled);
+	return compiled;
 }
 	
 } // namespace plp

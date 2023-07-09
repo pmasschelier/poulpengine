@@ -63,7 +63,12 @@ public:
      * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
      * \param name nom du shader (facultatif, uniquement à des fins de débogage)
      */
-    void addSource(std::string const& source, GLenum shaderType, std::string const& name = "");
+    void addSource(std::string_view const& source, GLenum shaderType, std::string const& name = "");
+
+    /* \brief Ajoute un shader au pipeline
+     * \param shader Shader a ajouter
+     */
+    void addShader(std::shared_ptr<ShaderObject> const& shader);
 
     /* \brief Link le shader
      * Seulement après l'appel de cette fonction le shader est prêt à être utilisé
@@ -101,7 +106,7 @@ private:
 	bool checkLink() const;
 	
 private:
-    std::vector<ShaderObject> m_shaders;
+    std::vector<std::shared_ptr<ShaderObject>> m_shaders;
 
 	GLuint m_id;
     bool m_ready;

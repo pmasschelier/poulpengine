@@ -81,9 +81,9 @@ std::array<float, 72> Cube::computeColorsByFace(std::array<glm::vec3, 6> const& 
     return mapped_colors;
 }
 
-std::array<float, 72> Cube::computeTexCoords(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index)
+std::array<float, 48> Cube::computeTexCoords(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index)
 {
-    std::array<float, 72> texCoords = std::array<float, 72>();
+    std::array<float, 48> texCoords;
 
     float uX(1/(float)widthTex), uY(1/(float)heightTex);
 
@@ -91,46 +91,41 @@ std::array<float, 72> Cube::computeTexCoords(unsigned widthTex, unsigned heightT
         unsigned posXonTex = index[i] % widthTex;
         unsigned posYonTex = index[i] / widthTex;
 
-        // Premier triangle (celui du bas : les deux premiers sommets sont l'arrete vers -x -y)
-        texCoords[12*i + 0] = (posXonTex) * uX;
-        texCoords[12*i + 1] = (posYonTex + 1) * uY;
+        texCoords[8*i + 0] = (posXonTex) * uX;
+        texCoords[8*i + 1] = (posYonTex + 1) * uY;
         
-        texCoords[12*i + 2] = (posXonTex + 1) * uX;
-        texCoords[12*i + 3] = (posYonTex + 1) * uY;
+        texCoords[8*i + 2] = (posXonTex + 1) * uX;
+        texCoords[8*i + 3] = (posYonTex + 1) * uY;
         
-        texCoords[12*i + 4] = (posXonTex + 1) * uX;
-        texCoords[12*i + 5] = (posYonTex) * uY;
-
-
-        // Second triangle (celui du haut : les deux premiers sommets sont l'arrete vers +x +y)
-        texCoords[12*i + 6] = (posXonTex + 1) * uX;
-        texCoords[12*i + 7] = (posYonTex) * uY;
+        texCoords[8*i + 4] = (posXonTex + 1) * uX;
+        texCoords[8*i + 5] = (posYonTex) * uY;
         
-        texCoords[12*i + 8] = (posXonTex) * uX;
-        texCoords[12*i + 9] = (posYonTex) * uY;
-        
-        texCoords[12*i + 10] = (posXonTex) * uX;
-        texCoords[12*i + 11] = (posYonTex + 1) * uY;
+        texCoords[8*i + 6] = (posXonTex) * uX;
+        texCoords[8*i + 7] = (posYonTex) * uY;
     }
 
     return texCoords;
 }
 
-std::shared_ptr<Cube> Cube::createColoredCube()
+std::shared_ptr<Cube> Cube::createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
 	std::shared_ptr<Cube> cube(new Cube());
 	cube->addVertexAttribute(getVerticesBO(), RawModel::POSITIONS);
 
-	auto colors = computeColorsByFace({{
-		{ 1.0, 0.0, 0.0 },
-		{ 0.0, 1.0, 0.0 },
-		{ 0.0, 0.0, 1.0 },
-		{ 1.0, 1.0, 0.0 },
-		{ 1.0, 0.0, 1.0 },
-		{ 0.0, 1.0, 1.0 }
-	}});
+	auto colorVertices = computeColorsByFace(colors);
 
-	cube->addVertexAttribute(std::span(colors), RawModel::COLORS);
+	cube->addVertexAttribute(std::span(colorVertices), RawModel::COLORS);
+	cube->addElementBuffer(getElementsBO(), INDICES.size());
+	return cube;
+}
+
+std::shared_ptr<Cube> Cube::createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
+	std::shared_ptr<Cube> cube(new Cube());
+	cube->addVertexAttribute(getVerticesBO(), RawModel::POSITIONS);
+
+	auto uvs = computeTexCoords(widthTex, heightTex, index);
+
+	cube->addVertexAttribute(std::span(uvs), RawModel::UVS, 2);
 	cube->addElementBuffer(getElementsBO(), INDICES.size());
 	return cube;
 }

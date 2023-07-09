@@ -17,6 +17,7 @@ static void message_callback(GLenum source, GLenum type, GLuint id, GLenum sever
 		case GL_DEBUG_SOURCE_THIRD_PARTY: return "THIRD PARTY";
 		case GL_DEBUG_SOURCE_APPLICATION: return "APPLICATION";
 		case GL_DEBUG_SOURCE_OTHER: return "OTHER";
+		default: return "UNKNOWN";
 		}
 	}();
 
@@ -30,6 +31,7 @@ static void message_callback(GLenum source, GLenum type, GLuint id, GLenum sever
 		case GL_DEBUG_TYPE_PERFORMANCE: return "PERFORMANCE";
 		case GL_DEBUG_TYPE_MARKER: return "MARKER";
 		case GL_DEBUG_TYPE_OTHER: return "OTHER";
+		default: return "UNKNOWN";
 		}
 	}();
 
@@ -39,12 +41,12 @@ static void message_callback(GLenum source, GLenum type, GLuint id, GLenum sever
 		case GL_DEBUG_SEVERITY_LOW: return "LOW";
 		case GL_DEBUG_SEVERITY_MEDIUM: return "MEDIUM";
 		case GL_DEBUG_SEVERITY_HIGH: return "HIGH";
+		default: return "UNKNOWN";
 		}
 	}();
 
 	std::cout << std::stacktrace::current() << std::endl;
 	std::cout << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": " << message << std::endl;
-	exit(EXIT_FAILURE);
 }
 
 bool init() {
@@ -74,7 +76,8 @@ bool init() {
 	// Accepte le fragment s'il est plus proche de la caméra que l'ancien
 	glDepthFunc(GL_LESS); 
 	glEnable(GL_DEPTH_TEST);
-	// glEnable(GL_CULL_FACE);
+	glEnable(GL_CULL_FACE);
+	glEnable(GL_MULTISAMPLE);  
 
 	glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);

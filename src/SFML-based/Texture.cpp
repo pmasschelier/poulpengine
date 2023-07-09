@@ -41,7 +41,7 @@
 #include "SFML-based/Image.hpp"
 #include "SFML-based/Texture.hpp"
 #include "SFML-based/Err.hpp"
-#include "PoulpConfig.hpp"
+#include "PoulpEngine.hpp"
 ////////////////////////////////////////////////////////////
 
 #include <atomic>
@@ -193,7 +193,7 @@ bool Texture::create(const Vector2u& size)
 	// Removed GLEXT_texture_sRGB test as it is core since 3.0
 
     // Initialize the texture
-	glTextureStorage2D(m_texture, 1, (m_sRgb ? GL_SRGB8_ALPHA8 : GL_RGBA), m_size.x, m_size.y);
+	glTextureStorage2D(m_texture, 1, (m_sRgb ? GL_SRGB8_ALPHA8 : GL_RGBA8), m_size.x, m_size.y);
 
 	glTextureParameteri(m_texture, GL_TEXTURE_WRAP_S, m_isRepeated ? GL_REPEAT : GL_CLAMP_TO_EDGE);
 	glTextureParameteri(m_texture, GL_TEXTURE_WRAP_T, m_isRepeated ? GL_REPEAT : GL_CLAMP_TO_EDGE);
@@ -235,7 +235,8 @@ bool Texture::loadFromStream(InputStream& stream, const IntRect& area)
 bool Texture::loadFromImage(const Image& image, const IntRect& area)
 {
     // Retrieve the image size
-    const auto [width, height] = Vector2i(image.getSize());
+    int width = image.getSize().x;
+	int height = image.getSize().y;
 
     // Load the entire image if the source area is either empty or contains the whole image
     if (area.width == 0 || (area.height == 0) ||
@@ -491,7 +492,7 @@ void Texture::update(const Image& image, const Vector2u& dest)
 }
 
 ////////////////////////////////////////////////////////////
-void Texture::update(const Vector2u& size, const Vector2u& dest = Vector2u(), unsigned int readFrameBufferId = 0)
+void Texture::update(const Vector2u& size, const Vector2u& dest, unsigned int readFrameBufferId)
 {
     assert(dest.x + size.x <= m_size.x);
     assert(dest.y + size.y <= m_size.y);

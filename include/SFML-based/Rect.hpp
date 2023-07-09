@@ -168,7 +168,11 @@ template <typename T>
 template <typename T>
 [[nodiscard]] constexpr bool operator!=(const Rect<T>& left, const Rect<T>& right);
 
-#include <SFML/Graphics/Rect.inl>
+
+/* Replace this:
+ * #include <SFML/Graphics/Rect.inl>
+ * With this: */
+#include "SFML-based/Rect.inl"
 
 // Create type aliases for the most common types
 using IntRect   = Rect<int>;

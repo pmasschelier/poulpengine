@@ -7,11 +7,10 @@
 #include <ranges>
 #include <utility>
 
+
+
 namespace plp
 {
-
-// extern const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
-extern const std::map<GLenum, std::string_view> TYPES;
 
 ShaderProgram::ShaderProgram() : m_ready(false)
 {
@@ -137,14 +136,19 @@ std::optional<ShaderProgram> ShaderProgram::createStandaloneShaderFromFile(std::
 
 void ShaderProgram::addFile(std::filesystem::path const &filename, GLenum shaderType)
 {
-	m_shaders.emplace_back(shaderType);
-	m_shaders.back().loadFromFile(filename);
+	m_shaders.push_back(std::make_shared<ShaderObject>(shaderType));
+	m_shaders.back()->loadFromFile(filename);
 }
 
-void ShaderProgram::addSource(std::string const &source, GLenum shaderType, std::string const &name)
+void ShaderProgram::addSource(std::string_view const &source, GLenum shaderType, std::string const &name)
 {
-	m_shaders.emplace_back(shaderType);
-	m_shaders.back().loadFromMemory(source, name);
+	m_shaders.push_back(std::make_shared<ShaderObject>(shaderType));
+	m_shaders.back()->loadFromMemory(source, name);
+}
+
+void ShaderProgram::addShader(std::shared_ptr<ShaderObject> const& shader)
+{
+	m_shaders.push_back(shader);
 }
 
 ShaderProgram::~ShaderProgram()
@@ -167,12 +171,12 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 	std::cout << "Linking shader program n°" << m_id << "..." << std::endl;
 #endif
 
-	for (ShaderObject &shader : m_shaders)
+	for (auto &shader : m_shaders)
 	{
 #ifdef DEBUG
-		std::cout << "Attach shader object n°" << shader.getID() << "..." << std::endl;
+		std::cout << "Attach shader object n°" << shader->getID() << "..." << std::endl;
 #endif
-		glAttachShader(m_id, shader.getID());
+		glAttachShader(m_id, shader->getID());
 	}
 
 	// can the program be bound for individual pipeline stages using UseProgramStages ?
@@ -187,8 +191,8 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 	if (!checkLink())
 		return false;
 
-	for (ShaderObject &shader : m_shaders)
-		glDetachShader(m_id, shader.getID());
+	for (auto& shader : m_shaders)
+		glDetachShader(m_id, shader->getID());
 
 	GLuint blockIndex = glGetUniformBlockIndex(m_id, "Camera");
 	if (blockIndex != GL_INVALID_INDEX)

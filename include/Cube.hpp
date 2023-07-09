@@ -105,7 +105,7 @@ public:
 	/*
 	 *	Ex: Cube::computeTexCoords(3, 1, {1, 1, 2, 2, 0, 0});
 	 */
-	static std::array<float, 72> computeTexCoords(unsigned width, unsigned height, std::array<unsigned, 6> const& index);
+	static std::array<float, 48> computeTexCoords(unsigned width, unsigned height, std::array<unsigned, 6> const& index);
 
 private:
 
@@ -113,7 +113,18 @@ private:
 
 public:
 
-	static std::shared_ptr<Cube> createColoredCube();
+	static std::shared_ptr<Cube>
+	createColoredCube(std::array<glm::vec3, 6> const& colors = {{
+		{ 1.0, 0.0, 0.0 },
+		{ 1.0, 0.0, 0.0 },
+		{ 0.0, 1.0, 0.0 },
+		{ 0.0, 1.0, 0.0 },
+		{ 0.0, 0.0, 1.0 },
+		{ 0.0, 0.0, 1.0 }
+	}});
+
+	static std::shared_ptr<Cube>
+	createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index);
 
 };
 

@@ -15,7 +15,7 @@ bool RawModel::addVertexAttribute(std::span<T, N> const& attributes, AttributeLa
 	StaticBufferStorage storage(attributes);
 	if(!storage.getVBO()) return false;
 
-	bool ret = addVertexAttribute(storage.getVBO(), layout);
+	bool ret = addVertexAttribute(storage.getVBO(), layout, attribute_size);
 	if(!ret) return false;
 
 	/* « When a buffer [...] is deleted, its name immediately becomes

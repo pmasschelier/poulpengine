@@ -37,6 +37,7 @@ int main(void)
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, true);
+	glfwWindowHint(GLFW_SAMPLES, 4);
 
 	constexpr glm::ivec2 WSIZE(800, 800);
 	GLFWwindow* window = glfwCreateWindow(WSIZE.x, WSIZE.y, "A Textured Cube", nullptr, nullptr);
@@ -61,13 +62,21 @@ int main(void)
 	camera->setPosition({ 0.f, 2.f, -5.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
-	auto cube = plp::Cube::createColoredCube();
 	auto shader = std::make_shared<plp::ShaderProgram>();
-	shader->addFile("ressources/shader.vert", GL_VERTEX_SHADER);
-	shader->addFile("ressources/shader.frag", GL_FRAGMENT_SHADER);
+	shader->addShader(plp::ShaderObject::getVertexShaderTexture());
+	shader->addShader(plp::ShaderObject::getFragmentShaderTexture());
 	shader->load();
 	shader->outputInterface(std::cout);
+
+	auto craftingTex = std::make_shared<plp::Texture>();
+	if(!craftingTex->loadFromFile("ressources/crafting_table.png")) {
+		return EXIT_FAILURE;
+	}
+
+	auto cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1});
+
 	plp::Model cubeModel(cube, shader);
+	cubeModel.addTexture(craftingTex);
 
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;

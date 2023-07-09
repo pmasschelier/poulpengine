@@ -42,10 +42,10 @@ endif()
 find_package(GLEW REQUIRED)
 
 # Add the include directories
-include_directories(include)
+include_directories(include externals/stb)
 
 # Add the source files for your library
-file(GLOB LIBRARY_SOURCES src/*.cpp)
+file(GLOB LIBRARY_SOURCES src/*.cpp src/SFML-based/*.cpp)
 
 # Create a library from the source files
 
