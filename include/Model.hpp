@@ -23,7 +23,9 @@ protected:
 
 	std::shared_ptr<RawModel> model;
 	std::shared_ptr<ShaderProgram> shader;
+
 	std::array<std::shared_ptr<Texture>, 16> textures;
+	std::array<GLuint, 16> texturesId;
 };
 
 }

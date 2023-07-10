@@ -7,8 +7,6 @@
 #include <ranges>
 #include <utility>
 
-
-
 namespace plp
 {
 
