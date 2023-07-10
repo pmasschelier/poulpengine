@@ -7,3 +7,16 @@ It was developped using [C++23](https://en.cppreference.com/w/cpp/23) and [OpenG
 
 The goal of the library is to provide a wrapper around OpenGL objects and more high-level concepts as HeightMaps or Camera to ease the developement of OpenGL based games.
 It is agnostic of the windowing API although GLFW was used for the examples.
+
+## Dependencies
+
+PoulpEngine was build upon :
+
+- OpenGL Mathematics (GLM) : [https://github.com/g-truc/glm](https://github.com/g-truc/glm)
+- GLEW - The OpenGL Extension Wrangler Library : [https://github.com/nigels-com/glew](https://github.com/nigels-com/glew)
+
+You better have these libraries installed, alongside with OpenGL 4.6 installed on your computer to be able to compile and use PoulpEngine.
+
+Moreover some headers and source file of the following libraries have been completely or partially reused :
+- stb : [https://github.com/nothings/stb](https://github.com/nothings/stb)
+- SFML : [https://github.com/SFML/SFML](https://github.com/SFML/SFML)
