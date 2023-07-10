@@ -1,9 +1,9 @@
 #include "ShaderObject.hpp"
 
 #include <algorithm>
-#include <array>
 #include <iostream>
 #include <fstream>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -12,13 +12,16 @@ namespace plp
 
 #include "ShaderSources.inl"
 
-constexpr std::array<GLenum, 6> gl_shader_types = {
-	GL_VERTEX_SHADER,
-	GL_TESS_CONTROL_SHADER,
-	GL_TESS_EVALUATION_SHADER,
-	GL_GEOMETRY_SHADER,
-	GL_FRAGMENT_SHADER,
-	GL_COMPUTE_SHADER
+
+#define STR_KEY_VALUE(a) { a, #a }
+
+const std::map<GLenum, std::string_view> SHADER_TYPES = {
+	STR_KEY_VALUE(GL_VERTEX_SHADER),
+	STR_KEY_VALUE(GL_TESS_CONTROL_SHADER),
+	STR_KEY_VALUE(GL_TESS_EVALUATION_SHADER),
+	STR_KEY_VALUE(GL_GEOMETRY_SHADER),
+	STR_KEY_VALUE(GL_FRAGMENT_SHADER),
+	STR_KEY_VALUE(GL_COMPUTE_SHADER)
 };
 
 std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_COLORS, ShaderObject::FRAGMENT_SHADER_COLORS;
@@ -93,6 +96,15 @@ ShaderObject::~ShaderObject()
 	}
 }
 
+void ShaderObject::outputInfoLog(std::ostream& out) const {
+	int InfoLogLength;
+	glGetShaderiv(id, GL_INFO_LOG_LENGTH, &InfoLogLength);
+
+	std::vector<char> shaderErrorMessage(InfoLogLength+1);
+	glGetShaderInfoLog(id, InfoLogLength, NULL, &shaderErrorMessage[0]);
+	out << &shaderErrorMessage[0] << std::endl;
+}
+
 bool ShaderObject::compile(std::string_view const& source)
 {
     const char* sourcePointer = source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
@@ -104,35 +116,25 @@ bool ShaderObject::compile(std::string_view const& source)
 	glCompileShader(id);
 
 	// Vérifie le vertex shader
-    GLint Result = GL_FALSE;
+    GLint result = isCompiled();
 
-	glGetShaderiv(id, GL_COMPILE_STATUS, &Result);
+	if (!result)
+		outputInfoLog(std::cerr);
 
-	if (!Result) {
-		int InfoLogLength;
-		glGetShaderiv(id, GL_INFO_LOG_LENGTH, &InfoLogLength);
-
-		std::vector<char> shaderErrorMessage(InfoLogLength+1);
-		glGetShaderInfoLog(id, InfoLogLength, NULL, &shaderErrorMessage[0]);
-        std::cerr << &shaderErrorMessage[0] << std::endl;
-		return false;
-	}
-
-    return true;
+    return result;
 }
 
 bool ShaderObject::loadFromFile(std::filesystem::path const& filename) {
 	std::string source = loadFile(filename);
-
 	return loadFromMemory(source, filename.c_str());
 }
 
 bool ShaderObject::loadFromMemory(std::string_view const& source, std::string_view const& name)
 {
 #ifdef DEBUG
-	if(std::find(gl_shader_types.begin(), gl_shader_types.end(), type) == gl_shader_types.end()) {
+	if(!SHADER_TYPES.contains(type)) {
         std::stringstream sstr;
-		sstr << "Shader type unknown for: " << name << std::endl;
+		sstr << "Shader type unknown for: " << name << " (type : " << std::hex	 << type << ")" << std::endl;
         throw std::runtime_error(sstr.str());
 	}
 
@@ -149,5 +151,36 @@ bool ShaderObject::isCompiled() const
 	glGetShaderiv(id, GL_COMPILE_STATUS, &compiled);
 	return compiled;
 }
-	
+
+static std::string_view glBooleanToString(GLint val) {
+	return val ? "GL_TRUE" : "GL_FALSE";
+}
+
+static void printGLShaderParam(GLuint id, std::ostream& out, std::pair<GLenum, std::string_view> pname, GLenum type) {
+	GLint param;
+	glGetShaderiv(id, pname.first, &param);
+	out << "\t" << pname.second << ": ";
+	if(type == GL_BOOL)
+		out << (param ? "GL_TRUE" : "GL_FALSE");
+	else if(type == GL_SHADER_TYPE)
+		out << SHADER_TYPES.at(param);
+	else
+		out << param;
+	out << std::endl;
+}
+
+void ShaderObject::outputProperties(std::ostream& out) const
+{
+	out << "Properties of " << filename << std::endl;
+	printGLShaderParam(id, out, STR_KEY_VALUE(GL_SHADER_TYPE), GL_SHADER_TYPE);
+	printGLShaderParam(id, out, STR_KEY_VALUE(GL_DELETE_STATUS), GL_BOOL);
+	printGLShaderParam(id, out, STR_KEY_VALUE(GL_COMPILE_STATUS), GL_BOOL);
+	printGLShaderParam(id, out, STR_KEY_VALUE(GL_INFO_LOG_LENGTH), GL_INT);
+	printGLShaderParam(id, out, STR_KEY_VALUE(GL_SHADER_SOURCE_LENGTH), GL_INT);
+	printGLShaderParam(id, out, STR_KEY_VALUE(GL_SPIR_V_BINARY), GL_BOOL);
+}
+
+
+#undef STR_KEY_VALUE
+
 } // namespace plp

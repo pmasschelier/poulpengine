@@ -500,6 +500,7 @@ void Texture::update(const Vector2u& size, const Vector2u& dest, unsigned int re
     if (m_texture)
     {
         // Copy pixels from the back-buffer to the texture
+		glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT);
         glCopyTextureSubImage2D(m_texture,
 								0,
 								static_cast<GLint>(dest.x),

@@ -62,10 +62,15 @@ int main(void)
 	camera->setPosition({ 0.f, 2.f, -5.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
+	plp::ShaderProgram::implementationLimits(std::cout);
+	plp::ShaderObject::getVertexShaderTexture()->outputProperties(std::cout);
+	plp::ShaderObject::getFragmentShaderTexture()->outputProperties(std::cout);
+
 	auto shader = std::make_shared<plp::ShaderProgram>();
 	shader->addShader(plp::ShaderObject::getVertexShaderTexture());
 	shader->addShader(plp::ShaderObject::getFragmentShaderTexture());
 	shader->load();
+	shader->outputProperties(std::cout);
 	shader->outputInterface(std::cout);
 
 	auto craftingTex = std::make_shared<plp::Texture>();

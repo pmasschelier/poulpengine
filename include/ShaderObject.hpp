@@ -8,7 +8,11 @@
 
 namespace plp {
 
+class ShaderProgram;
+
 class ShaderObject {
+
+	friend ShaderProgram;
 
 public:
 
@@ -28,12 +32,18 @@ public:
 
 	bool isCompiled() const;
 
-    /* \brief Retourne l'id du shader
+    /** @brief Retourne l'id du shader
      * L'id est celui renvoyé par glCreateShader()
-     * \return id du shader
+     * @return id du shader
      */
     GLuint getID() const { return id; }
 
+	/** @brief Output formatted properties of the shader object to out
+	 * @see https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glGetShaderiv.xhtml
+	 */
+	void outputProperties(std::ostream& out) const;
+
+	void outputInfoLog(std::ostream& out) const;
 
 	static std::shared_ptr<ShaderObject> getVertexShaderColors();
 	static std::shared_ptr<ShaderObject> getFragmentShaderColors();

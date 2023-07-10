@@ -55,7 +55,7 @@ public:
      * \param filename Chemin vers le fichier à charger
      * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
      */
-    void addFile(std::filesystem::path const& filename, GLenum shaderType);
+    bool addFile(std::filesystem::path const& filename, GLenum shaderType);
 
     /* \brief Ajoute un shader au pipeline
      * Compile le code source avant de l'ajouter à la liste des shaders
@@ -63,12 +63,12 @@ public:
      * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
      * \param name nom du shader (facultatif, uniquement à des fins de débogage)
      */
-    void addSource(std::string_view const& source, GLenum shaderType, std::string const& name = "");
+    bool addSource(std::string_view const& source, GLenum shaderType, std::string const& name = "");
 
     /* \brief Ajoute un shader au pipeline
      * \param shader Shader a ajouter
      */
-    void addShader(std::shared_ptr<ShaderObject> const& shader);
+    bool addShader(std::shared_ptr<ShaderObject> const& shader);
 
     /* \brief Link le shader
      * Seulement après l'appel de cette fonction le shader est prêt à être utilisé
@@ -81,10 +81,7 @@ public:
      */
     GLuint getID() const { return m_id; }
 
-    /* \brief Renvoie m_ready
-     * Renvoie true ssi load() a été appelée
-     */
-    bool ready() const;
+    bool linkedSuccessfully() const;
 
     void setUniform(const std::string &name, bool value);  
     void setUniform(const std::string &name, int value);   
@@ -95,6 +92,10 @@ public:
 
 	static void bind(GLuint id);
 
+	void outputProperties(std::ostream& out) const;
+	void outputInfoLog(std::ostream& out) const;
+	static void implementationLimits(std::ostream& out);
+
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
 	static const std::map<GLenum, std::string_view> TYPES;
@@ -102,14 +103,12 @@ public:
 private:
 
 	GLint getUniformLocation(std::string const &name) const;
-
-	bool checkLink() const;
 	
 private:
     std::vector<std::shared_ptr<ShaderObject>> m_shaders;
 
-	GLuint m_id;
-    bool m_ready;
+	GLuint m_id{};
+	GLuint m_types{};
 };
 
 }

@@ -289,3 +289,5 @@ const std::map<GLenum, std::string_view> ShaderProgram::TYPES = {
 };
 
 }
+
+#undef STR_KEY_VALUE
