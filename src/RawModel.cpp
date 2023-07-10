@@ -2,11 +2,6 @@
 
 namespace plp {
 
-RawModel::StaticBufferStorage::~StaticBufferStorage()
-{
-	glDeleteBuffers(1, &m_VBO);
-}
-
 RawModel::RawModel(/* args */) : m_hasElements(false)
 {
 	glCreateVertexArrays(1, &m_VAO);
@@ -17,12 +12,12 @@ RawModel::~RawModel()
 	glDeleteVertexArrays(1, &m_VAO);
 }
 
-bool RawModel::addVertexAttribute(GLuint vbo, AttributeLayout layout, std::size_t attribute_size)
+bool RawModel::addFloatVertexAttribute(GLuint vbo, AttributeLayout layout, GLint size)
 {
 	const GLuint vboIndex = layout, attributeIndex = layout;
-	glVertexArrayVertexBuffer(m_VAO, vboIndex, vbo, 0, attribute_size * sizeof(float));
+	glVertexArrayVertexBuffer(m_VAO, vboIndex, vbo, 0, size * sizeof(float));
 	glEnableVertexArrayAttrib(m_VAO, attributeIndex);
-	glVertexArrayAttribFormat(m_VAO, attributeIndex, attribute_size, GL_FLOAT, GL_FALSE, 0);
+	glVertexArrayAttribFormat(m_VAO, attributeIndex, size, GL_FLOAT, GL_FALSE, 0);
 	glVertexArrayAttribBinding(m_VAO, attributeIndex, vboIndex);
 	return glGetError() == GL_NO_ERROR;
 }

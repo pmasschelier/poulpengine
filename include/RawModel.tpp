@@ -1,21 +1,12 @@
 namespace plp {
 
-template<typename T, std::size_t N>
-RawModel::StaticBufferStorage::StaticBufferStorage(std::span<T, N> const& data)
-{
-	glCreateBuffers(1, &m_VBO);
-	// Unlike glNamedBufferData, glNamedBufferStorage allow to do persistent mapping
-	// see: https://stackoverflow.com/a/27840550
-	glNamedBufferStorage(m_VBO, data.size_bytes(), data.data(), 0);
-}
-
-template<typename T, std::size_t N>
-bool RawModel::addVertexAttribute(std::span<T, N> const& attributes, AttributeLayout layout, std::size_t attribute_size)
+template<std::size_t N>
+bool RawModel::addFloatVertexAttribute(std::span<float, N> const& attributes, AttributeLayout layout, GLint size)
 {
 	StaticBufferStorage storage(attributes);
 	if(!storage.getVBO()) return false;
 
-	bool ret = addVertexAttribute(storage.getVBO(), layout, attribute_size);
+	bool ret = addFloatVertexAttribute(storage.getVBO(), layout, size);
 	if(!ret) return false;
 
 	/* « When a buffer [...] is deleted, its name immediately becomes

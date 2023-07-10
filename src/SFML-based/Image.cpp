@@ -115,16 +115,7 @@ void Image::create(const Vector2u& size, const std::uint8_t* pixels)
 ////////////////////////////////////////////////////////////
 bool Image::loadFromFile(const std::filesystem::path& filename)
 {
-#ifndef SFML_SYSTEM_ANDROID
-
     return priv::ImageLoader::getInstance().loadImageFromFile(filename, m_pixels, m_size);
-
-#else
-
-    priv::ResourceStream stream(filename);
-    return loadFromStream(stream);
-
-#endif
 }
 
 
