@@ -2,7 +2,7 @@
 #define SHADER_HPP
 
 #include <array>
-#include <map>
+#include <unordered_map>
 #include <optional>
 #include <vector>
 
@@ -98,7 +98,7 @@ public:
 
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
-	static const std::map<GLenum, std::string_view> TYPES;
+	static const std::unordered_map<GLenum, std::string_view> TYPES;
 
 private:
 

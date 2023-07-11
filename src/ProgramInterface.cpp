@@ -173,7 +173,7 @@ const std::array<ProgramInterface, 21> ShaderProgram::PROGRAM_INTERFACES = {{
 	}},
 }};
 
-const std::map<GLenum, std::string_view> ShaderProgram::TYPES = {
+const std::unordered_map<GLenum, std::string_view> ShaderProgram::TYPES = {
 	STR_KEY_VALUE(GL_FLOAT),
 	STR_KEY_VALUE(GL_FLOAT_VEC2),
 	STR_KEY_VALUE(GL_FLOAT_VEC3),

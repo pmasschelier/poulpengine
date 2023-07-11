@@ -190,12 +190,12 @@ void ShaderProgram::bind(GLuint id)
 
 #define STR_KEY_VALUE(a) { a, #a }
 
-const std::map<GLint, std::string_view> TFBBM_MAP = {
+const std::unordered_map<GLint, std::string_view> TFBBM_MAP = {
 	STR_KEY_VALUE(GL_SEPARATE_ATTRIBS),
 	STR_KEY_VALUE(GL_INTERLEAVED_ATTRIBS),
 };
 
-const std::map<GLint, std::string_view> PRIMITIVE_TYPE = {
+const std::unordered_map<GLint, std::string_view> PRIMITIVE_TYPE = {
 	STR_KEY_VALUE(GL_POINTS),
 	STR_KEY_VALUE(GL_LINES),
 	STR_KEY_VALUE(GL_LINE_STRIP),
@@ -207,74 +207,74 @@ const std::map<GLint, std::string_view> PRIMITIVE_TYPE = {
 	STR_KEY_VALUE(GL_ISOLINES),
 };
 
-const std::map<GLint, std::string_view> TESS_GEN_SPACING_MAP = {
+const std::unordered_map<GLint, std::string_view> TESS_GEN_SPACING_MAP = {
 	STR_KEY_VALUE(GL_EQUAL),
 	STR_KEY_VALUE(GL_FRACTIONAL_EVEN),
 	STR_KEY_VALUE(GL_FRACTIONAL_ODD)
 };
 
-const std::map<GLint, std::string_view> TESS_GEN_VERTEX_ORDER_MAP = {
+const std::unordered_map<GLint, std::string_view> TESS_GEN_VERTEX_ORDER_MAP = {
 	STR_KEY_VALUE(GL_CCW),
 	STR_KEY_VALUE(GL_CW),
 };
 
-static void printGLProgramParam(GLuint id, std::ostream& out, std::pair<GLenum, std::string_view> pname, GLenum type) {
-	GLint param[3];
-	glGetProgramiv(id, pname.first, param);
-	out << "\t" << pname.second << ": ";
-	if(type == GL_BOOL)
-		out << (param[0] ? "GL_TRUE" : "GL_FALSE");
-	else if(type == GL_TRANSFORM_FEEDBACK_BUFFER_MODE)
-		out << TFBBM_MAP.at(param[0]);
-	else if(type == GL_GEOMETRY_INPUT_TYPE)
-		out << PRIMITIVE_TYPE.at(param[0]);
-	else if(type == GL_TESS_GEN_SPACING)
-		out << TESS_GEN_SPACING_MAP.at(param[0]);
-	else if(type == GL_TESS_GEN_VERTEX_ORDER)
-		out << TESS_GEN_VERTEX_ORDER_MAP.at(param[0]);
-	else if(type == GL_INT_VEC3)
-		out << "(" << param[0] << ", " << param[1] << ", " << param[2] << ")";
-	else
-		out << param[0];
-	out << std::endl;
-}
-
 void ShaderProgram::outputProperties(std::ostream& out) const
 {
+	auto printGLProgramParam = [this, &out](std::pair<GLenum, std::string_view> pname, GLenum type) {
+		GLint param[3];
+		glGetProgramiv(this->m_id, pname.first, param);
+		out << "\t" << pname.second << ": ";
+		if(type == GL_BOOL)
+			out << (param[0] ? "GL_TRUE" : "GL_FALSE");
+		else if(type == GL_TRANSFORM_FEEDBACK_BUFFER_MODE)
+			out << TFBBM_MAP.at(param[0]);
+		else if(type == GL_GEOMETRY_INPUT_TYPE)
+			out << PRIMITIVE_TYPE.at(param[0]);
+		else if(type == GL_TESS_GEN_SPACING)
+			out << TESS_GEN_SPACING_MAP.at(param[0]);
+		else if(type == GL_TESS_GEN_VERTEX_ORDER)
+			out << TESS_GEN_VERTEX_ORDER_MAP.at(param[0]);
+		else if(type == GL_INT_VEC3)
+			out << "(" << param[0] << ", " << param[1] << ", " << param[2] << ")";
+		else
+			out << param[0];
+		out << std::endl;
+	};
+
 	out << "Properties of " << std::endl;
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_DELETE_STATUS), GL_BOOL);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_LINK_STATUS), GL_BOOL);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_VALIDATE_STATUS), GL_BOOL);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_INFO_LOG_LENGTH), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_ATTACHED_SHADERS), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_ACTIVE_ATTRIBUTES), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_ACTIVE_ATTRIBUTE_MAX_LENGTH), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TRANSFORM_FEEDBACK_BUFFER_MODE), GL_TRANSFORM_FEEDBACK_BUFFER_MODE);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TRANSFORM_FEEDBACK_VARYINGS), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_ACTIVE_UNIFORM_BLOCKS), GL_INT);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_DELETE_STATUS), GL_BOOL);
+	printGLProgramParam(STR_KEY_VALUE(GL_LINK_STATUS), GL_BOOL);
+	printGLProgramParam(STR_KEY_VALUE(GL_VALIDATE_STATUS), GL_BOOL);
+	printGLProgramParam(STR_KEY_VALUE(GL_INFO_LOG_LENGTH), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_ATTACHED_SHADERS), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_ACTIVE_ATTRIBUTES), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_ACTIVE_ATTRIBUTE_MAX_LENGTH), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_TRANSFORM_FEEDBACK_BUFFER_MODE), GL_TRANSFORM_FEEDBACK_BUFFER_MODE);
+	printGLProgramParam(STR_KEY_VALUE(GL_TRANSFORM_FEEDBACK_VARYINGS), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_ACTIVE_UNIFORM_BLOCKS), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH), GL_INT);
 	if(m_types & GL_GEOMETRY_SHADER_BIT) {
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_GEOMETRY_VERTICES_OUT), GL_INT);
+		printGLProgramParam(STR_KEY_VALUE(GL_GEOMETRY_VERTICES_OUT), GL_INT);
 		// POINTS, LINES, LINES_ADJACENCY, TRIANGLES or TRIANGLES_ADJACENCY
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_GEOMETRY_INPUT_TYPE), GL_GEOMETRY_INPUT_TYPE);
+		printGLProgramParam(STR_KEY_VALUE(GL_GEOMETRY_INPUT_TYPE), GL_GEOMETRY_INPUT_TYPE);
 		// POINTS, LINE_STRIP or TRIANGLE_STRIP
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_GEOMETRY_OUTPUT_TYPE), GL_GEOMETRY_INPUT_TYPE);
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_GEOMETRY_SHADER_INVOCATIONS), GL_INT);
+		printGLProgramParam(STR_KEY_VALUE(GL_GEOMETRY_OUTPUT_TYPE), GL_GEOMETRY_INPUT_TYPE);
+		printGLProgramParam(STR_KEY_VALUE(GL_GEOMETRY_SHADER_INVOCATIONS), GL_INT);
 	}
 	if(m_types & GL_TESS_CONTROL_SHADER_BIT) {
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TESS_CONTROL_OUTPUT_VERTICES), GL_INT);
+		printGLProgramParam(STR_KEY_VALUE(GL_TESS_CONTROL_OUTPUT_VERTICES), GL_INT);
 	}
 	if(m_types & GL_TESS_EVALUATION_SHADER_BIT) {
 		// QUADS, TRIANGLES, or ISOLINES
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TESS_GEN_MODE), GL_GEOMETRY_INPUT_TYPE);
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TESS_GEN_SPACING), GL_TESS_GEN_SPACING);
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TESS_GEN_VERTEX_ORDER), GL_TESS_GEN_VERTEX_ORDER);
-		printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_TESS_GEN_POINT_MODE), GL_BOOL);
+		printGLProgramParam(STR_KEY_VALUE(GL_TESS_GEN_MODE), GL_GEOMETRY_INPUT_TYPE);
+		printGLProgramParam(STR_KEY_VALUE(GL_TESS_GEN_SPACING), GL_TESS_GEN_SPACING);
+		printGLProgramParam(STR_KEY_VALUE(GL_TESS_GEN_VERTEX_ORDER), GL_TESS_GEN_VERTEX_ORDER);
+		printGLProgramParam(STR_KEY_VALUE(GL_TESS_GEN_POINT_MODE), GL_BOOL);
 	}
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_PROGRAM_SEPARABLE), GL_BOOL);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_PROGRAM_BINARY_RETRIEVABLE_HINT), GL_BOOL);
-	printGLProgramParam(m_id, out, STR_KEY_VALUE(GL_ACTIVE_ATOMIC_COUNTER_BUFFERS), GL_INT);
+	printGLProgramParam(STR_KEY_VALUE(GL_PROGRAM_SEPARABLE), GL_BOOL);
+	printGLProgramParam(STR_KEY_VALUE(GL_PROGRAM_BINARY_RETRIEVABLE_HINT), GL_BOOL);
+	printGLProgramParam(STR_KEY_VALUE(GL_ACTIVE_ATOMIC_COUNTER_BUFFERS), GL_INT);
 }
 
 #undef STR_KEY_VALUE
