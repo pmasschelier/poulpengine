@@ -31,37 +31,37 @@ GLuint Cube::VBO::getID() const {
     return id;
 }
 
-Cube::VBO Cube::cubeVBO;
-Cube::VBO Cube::verticesBO;
-Cube::VBO Cube::normalsBO;
-Cube::VBO Cube::elementsBO(GL_ELEMENT_ARRAY_BUFFER);
+SharedBuffer Cube::cubeVBO;
+SharedBuffer Cube::verticesBO;
+SharedBuffer Cube::normalsBO;
+SharedBuffer Cube::elementsBO;
 
-GLuint Cube::getCubeVBO()
+SharedBuffer Cube::getCubeVBO()
 {
-    if(!cubeVBO.isLoaded())
-        cubeVBO.load(Cube::CUBE);
-    return cubeVBO.getID();
+    if(!cubeVBO)
+        cubeVBO = std::make_shared<StaticBufferStorage>(std::span(Cube::CUBE));
+    return cubeVBO;
 }
 
-GLuint Cube::getVerticesBO()
+SharedBuffer Cube::getVerticesBO()
 {
-    if(!verticesBO.isLoaded())
-        verticesBO.load(Cube::VERTICES);
-    return verticesBO.getID();
+    if(!verticesBO)
+        verticesBO = std::make_shared<StaticBufferStorage>(std::span(Cube::VERTICES));
+    return verticesBO;
 }
 
-GLuint Cube::getNormalsBO()
+SharedBuffer Cube::getNormalsBO()
 {
-    if(!normalsBO.isLoaded())
-        normalsBO.load(Cube::NORMALS);
-    return normalsBO.getID();
+    if(!normalsBO)
+        normalsBO = std::make_shared<StaticBufferStorage>(std::span(Cube::NORMALS));
+    return normalsBO;
 }
 
-GLuint Cube::getElementsBO()
+SharedBuffer Cube::getElementsBO()
 {
-    if(!elementsBO.isLoaded())
-        elementsBO.load(Cube::INDICES);
-    return elementsBO.getID();
+    if(!elementsBO)
+        elementsBO = std::make_shared<StaticBufferStorage>(std::span(Cube::INDICES));
+    return elementsBO;
 }
 
 
@@ -110,23 +110,23 @@ std::array<float, 48> Cube::computeTexCoords(unsigned widthTex, unsigned heightT
 std::shared_ptr<Cube> Cube::createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
 	std::shared_ptr<Cube> cube(new Cube());
-	cube->addFloatVertexAttribute(getVerticesBO(), RawModel::POSITIONS);
+	cube->addFloatVertexAttribute(getVerticesBO()->getVBO(), RawModel::POSITIONS);
 
 	auto colorVertices = computeColorsByFace(colors);
 
 	cube->addFloatVertexAttribute(std::span(colorVertices), RawModel::COLORS);
-	cube->addElementBuffer(getElementsBO(), INDICES.size());
+	cube->addElementBuffer(getElementsBO()->getVBO(), INDICES.size());
 	return cube;
 }
 
 std::shared_ptr<Cube> Cube::createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
 	std::shared_ptr<Cube> cube(new Cube());
-	cube->addFloatVertexAttribute(getVerticesBO(), RawModel::POSITIONS);
+	cube->addFloatVertexAttribute(getVerticesBO()->getVBO(), RawModel::POSITIONS);
 
 	auto uvs = computeTexCoords(widthTex, heightTex, index);
 
 	cube->addFloatVertexAttribute(std::span(uvs), RawModel::UVS, 2);
-	cube->addElementBuffer(getElementsBO(), INDICES.size());
+	cube->addElementBuffer(getElementsBO()->getVBO(), INDICES.size());
 	return cube;
 }
 

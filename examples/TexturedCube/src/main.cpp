@@ -73,7 +73,7 @@ int main(void)
 	shader->outputProperties(std::cout);
 	shader->outputInterface(std::cout);
 
-	auto craftingTex = std::make_shared<plp::Texture>();
+	auto craftingTex = std::make_shared<plp::Texture2D>();
 	if(!craftingTex->loadFromFile("ressources/crafting_table.png")) {
 		return EXIT_FAILURE;
 	}

@@ -10,7 +10,7 @@ Model::Model(std::shared_ptr<RawModel> model,
 	texturesId.fill(0);
 }
 
-void Model::addTexture(std::shared_ptr<Texture> const& texture, std::size_t unit)
+void Model::addTexture(std::shared_ptr<Texture2D> const& texture, std::size_t unit)
 {
 	if(unit < 0 || unit > 15)
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");

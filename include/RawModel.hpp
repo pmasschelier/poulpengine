@@ -3,7 +3,11 @@
 
 #include "StaticBufferStorage.hpp"
 
+#include <memory>
+
 namespace plp {
+
+using SharedBuffer = std::shared_ptr<StaticBufferStorage>;
 
 class RawModel
 {

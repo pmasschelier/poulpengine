@@ -2,9 +2,10 @@
 #define CUBE_HPP
 
 #include <array>
+#include <memory>
 
 #include "PoulpEngine.hpp"
-#include "Model.hpp"
+#include "RawModel.hpp"
 
 namespace plp {
 
@@ -87,18 +88,18 @@ public:
 
 private:
 
-	static VBO cubeVBO;
-	static VBO verticesBO;
-	static VBO normalsBO;
-	static VBO elementsBO;
+	static SharedBuffer cubeVBO;
+	static SharedBuffer verticesBO;
+	static SharedBuffer normalsBO;
+	static SharedBuffer elementsBO;
 
 
 public:
 
-	static GLuint getCubeVBO();
-	static GLuint getVerticesBO();
-	static GLuint getNormalsBO();
-	static GLuint getElementsBO();
+	static SharedBuffer getCubeVBO();
+	static SharedBuffer getVerticesBO();
+	static SharedBuffer getNormalsBO();
+	static SharedBuffer getElementsBO();
 
 	static std::array<float, 72> computeColorsByFace(std::array<glm::vec3, 6> const& colors);
 
