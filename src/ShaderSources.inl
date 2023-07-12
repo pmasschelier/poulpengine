@@ -35,10 +35,10 @@ constexpr std::string_view FRAGMENT_SHADER_COLORS_SOURCE = R"(
 
 in vec3 vertexColor;
 
-out vec4 color;
+out vec4 FragColor;
 
 void main() {
-	color = vec4(vertexColor, 1.0);
+	FragColor = vec4(vertexColor, 1.0);
 }
 )";
 
@@ -79,9 +79,9 @@ in vec2 texCoords;
 
 uniform sampler2D tex;
 
-out vec4 color;
+out vec4 FragColor;
 
 void main() {
-	color = texture(tex, texCoords);
+	FragColor = texture(tex, texCoords);
 }
 )";

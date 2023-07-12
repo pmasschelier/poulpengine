@@ -71,6 +71,7 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
             const std::uint8_t* pixels = image.getPixelsPtr() + 4 * (rectangle.left + (width * rectangle.top));
 			glTextureSubImage2D(m_texture, 0, 0, 0, rectangle.width, rectangle.height, GL_RGBA, GL_UNSIGNED_INT, pixels);
             glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+            m_hasMipmap = false;
         }
     }
 	return ret;
@@ -239,7 +240,7 @@ void Texture2D::update(const Texture2D& texture, const Vector2u& dest)
 	glDeleteFramebuffers(1, &destFrameBuffer);
 
 	// Set the parameters of this texture
-	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, isSmooth() ? GL_LINEAR : GL_NEAREST);
+	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
 	m_hasMipmap     = false;
 	m_pixelsFlipped = false;
 }

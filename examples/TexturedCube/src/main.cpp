@@ -10,6 +10,7 @@
 #include <Camera.hpp>
 #include <Cube.hpp>
 #include <Model.hpp>
+#include <Skybox.hpp>
 
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
@@ -51,7 +52,7 @@ int main(void)
 
 	glfwMakeContextCurrent(window);
 	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	//glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetCursorPosCallback(window, glfw_mouse_callback);  
 
 	if(!plp::init())
@@ -83,6 +84,27 @@ int main(void)
 	plp::Model cubeModel(cube, shader);
 	cubeModel.addTexture(craftingTex);
 
+	/*
+	plp::Skybox skybox;
+
+	skybox.loadFromFiles({
+		"ressources/skybox/left.png",
+		"ressources/skybox/right.png",
+		"ressources/skybox/top.png",
+		"ressources/skybox/bottom.png",
+		"ressources/skybox/front.png",
+		"ressources/skybox/back.png",
+	});
+
+	skybox.loadFromFiles({
+		"ressources/skybox2/skybox_px.jpg",
+		"ressources/skybox2/skybox_nx.jpg",
+		"ressources/skybox2/skybox_py.jpg",
+		"ressources/skybox2/skybox_ny.jpg",
+		"ressources/skybox2/skybox_pz.jpg",
+		"ressources/skybox2/skybox_nz.jpg",
+	});*/
+
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
 
@@ -97,6 +119,7 @@ int main(void)
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
 		cubeModel.render();
+		// skybox.render();
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();

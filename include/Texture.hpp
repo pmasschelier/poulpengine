@@ -6,7 +6,7 @@
 namespace plp
 {
 
-class TextureBase {
+class Texture {
 
 protected:
 
@@ -16,7 +16,7 @@ protected:
 	/// Does nothing and can't be called from outside
     ///
     ////////////////////////////////////////////////////////////
-    TextureBase() = default;
+    Texture() = default;
 
 public:
 
@@ -24,19 +24,19 @@ public:
     /// \brief Destructor
     ///
     ////////////////////////////////////////////////////////////
-    virtual ~TextureBase();
+    virtual ~Texture();
 
     ////////////////////////////////////////////////////////////
     /// \brief Move constructor
     ///
     ////////////////////////////////////////////////////////////
-    TextureBase(TextureBase&&) noexcept;
+    Texture(Texture&&) noexcept;
 
     ////////////////////////////////////////////////////////////
     /// \brief Move assignment operator
     ///
     ////////////////////////////////////////////////////////////
-    TextureBase& operator=(TextureBase&&) noexcept;
+    Texture& operator=(Texture&&) noexcept;
 
     ////////////////////////////////////////////////////////////
     /// \brief Enable or disable the smooth filter
@@ -164,7 +164,7 @@ public:
     /// \param right Instance to swap with
     ///
     ////////////////////////////////////////////////////////////
-    void swap(TextureBase& right) noexcept;
+    void swap(Texture& right) noexcept;
 
     ////////////////////////////////////////////////////////////
     /// \brief Get the underlying OpenGL handle of the texture.
@@ -205,6 +205,7 @@ protected:
 
 };
 
+/* 
 template<GLenum T>
 class Texture : public TextureBase
 {
@@ -236,6 +237,7 @@ Texture<T>::Texture()
 {
 	glCreateTextures(T, 1, &m_texture);
 }
+ */
 
 } // namespace plp
 

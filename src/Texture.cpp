@@ -6,14 +6,14 @@
 namespace plp {
 
 ////////////////////////////////////////////////////////////
-TextureBase::~TextureBase()
+Texture::~Texture()
 {
 	// Destroy the OpenGL texture
 	glDeleteTextures(1, &m_texture);
 }
 
 ////////////////////////////////////////////////////////////
-TextureBase::TextureBase(TextureBase&& right) noexcept :
+Texture::Texture(Texture&& right) noexcept :
 m_texture(std::exchange(right.m_texture, 0)),
 m_isSmooth(std::exchange(right.m_isSmooth, false)),
 m_sRgb(std::exchange(right.m_sRgb, false)),
@@ -23,7 +23,7 @@ m_fboAttachment(std::exchange(right.m_fboAttachment, false))
 }
 
 ////////////////////////////////////////////////////////////
-TextureBase& TextureBase::operator=(TextureBase&& right) noexcept
+Texture& Texture::operator=(Texture&& right) noexcept
 {
 	// Catch self-moving.
 	if (&right == this)
@@ -48,7 +48,7 @@ TextureBase& TextureBase::operator=(TextureBase&& right) noexcept
 }
 
 ////////////////////////////////////////////////////////////
-void TextureBase::setSmooth(bool smooth)
+void Texture::setSmooth(bool smooth)
 {
 	if (smooth == m_isSmooth)
 		return;
@@ -70,28 +70,28 @@ void TextureBase::setSmooth(bool smooth)
 
 
 ////////////////////////////////////////////////////////////
-bool TextureBase::isSmooth() const
+bool Texture::isSmooth() const
 {
 	return m_isSmooth;
 }
 
 
 ////////////////////////////////////////////////////////////
-void TextureBase::setSrgb(bool sRgb)
+void Texture::setSrgb(bool sRgb)
 {
 	m_sRgb = sRgb;
 }
 
 
 ////////////////////////////////////////////////////////////
-bool TextureBase::isSrgb() const
+bool Texture::isSrgb() const
 {
 	return m_sRgb;
 }
 
 
 ////////////////////////////////////////////////////////////
-void TextureBase::setRepeated(bool repeated)
+void Texture::setRepeated(bool repeated)
 {
 	if(repeated == m_isRepeated)
 		return;
@@ -108,14 +108,14 @@ void TextureBase::setRepeated(bool repeated)
 
 
 ////////////////////////////////////////////////////////////
-bool TextureBase::isRepeated() const
+bool Texture::isRepeated() const
 {
 	return m_isRepeated;
 }
 
 
 ////////////////////////////////////////////////////////////
-bool TextureBase::generateMipmap()
+bool Texture::generateMipmap()
 {
 	if (!m_texture)
 		return false;
@@ -131,7 +131,7 @@ bool TextureBase::generateMipmap()
 
 
 ////////////////////////////////////////////////////////////
-unsigned int TextureBase::getMaximumSize()
+unsigned int Texture::getMaximumSize()
 {
 	GLint value = 0;
 
@@ -142,7 +142,7 @@ unsigned int TextureBase::getMaximumSize()
 
 
 ////////////////////////////////////////////////////////////
-void TextureBase::swap(TextureBase& right) noexcept
+void Texture::swap(Texture& right) noexcept
 {
 	std::swap(m_texture, right.m_texture);
 	std::swap(m_isSmooth, right.m_isSmooth);
@@ -155,13 +155,13 @@ void TextureBase::swap(TextureBase& right) noexcept
 
 
 ////////////////////////////////////////////////////////////
-unsigned int TextureBase::getNativeHandle() const
+unsigned int Texture::getNativeHandle() const
 {
 	return m_texture;
 }
 
 ////////////////////////////////////////////////////////////
-void swap(TextureBase& left, TextureBase& right) noexcept
+void swap(Texture& left, Texture& right) noexcept
 {
 	left.swap(right);
 }

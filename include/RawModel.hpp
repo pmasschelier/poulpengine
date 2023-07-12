@@ -3,6 +3,7 @@
 
 #include "StaticBufferStorage.hpp"
 
+#include <cassert>
 #include <memory>
 
 namespace plp {
@@ -29,7 +30,7 @@ public:
 	template<std::size_t N>
 	bool addFloatVertexAttribute(std::span<float, N> const& attributes, AttributeLayout layout = POSITIONS, GLint size = 3);
 
-	bool addFloatVertexAttribute(GLuint vbo, AttributeLayout layout = POSITIONS, GLint size = 3);
+	bool addFloatVertexAttribute(GLuint vbo, GLsizei nb_vertex, AttributeLayout layout = POSITIONS, GLint size = 3);
 
 	bool addElementBuffer(std::span<unsigned int> const& elements);
 
@@ -48,7 +49,7 @@ private:
 
 	union
 	{
-		GLsizei m_nb_vertex;
+		GLsizei m_nb_vertex{};
 		GLsizei m_nb_elements;
 	};
 	

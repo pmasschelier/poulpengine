@@ -20,3 +20,7 @@ You better have these libraries installed, alongside with OpenGL 4.6 installed o
 Moreover some headers and source file of the following libraries have been completely or partially reused :
 - stb : [https://github.com/nothings/stb](https://github.com/nothings/stb)
 - SFML : [https://github.com/SFML/SFML](https://github.com/SFML/SFML)
+
+## TODO
+
+- Add more warnings at compilation

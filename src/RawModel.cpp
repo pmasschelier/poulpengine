@@ -12,8 +12,12 @@ RawModel::~RawModel()
 	glDeleteVertexArrays(1, &m_VAO);
 }
 
-bool RawModel::addFloatVertexAttribute(GLuint vbo, AttributeLayout layout, GLint size)
+bool RawModel::addFloatVertexAttribute(GLuint vbo, GLsizei nb_vertex, AttributeLayout layout, GLint size)
 {
+	if(!m_hasElements) {
+		assert(m_nb_vertex == 0 || m_nb_vertex == nb_vertex);
+		m_nb_vertex = nb_vertex;
+	}
 	const GLuint vboIndex = layout, attributeIndex = layout;
 	glVertexArrayVertexBuffer(m_VAO, vboIndex, vbo, 0, size * sizeof(float));
 	glEnableVertexArrayAttrib(m_VAO, attributeIndex);

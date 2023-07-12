@@ -8,7 +8,7 @@ namespace plp
 {
 
 template<GLenum T>
-class Texture2DStorage : public Texture<T>
+class Texture2DStorage : public Texture
 {
 	
 	static_assert(
@@ -42,12 +42,6 @@ public:
     [[nodiscard]] glm::uvec2 getSize() const;
 
 protected:
-
-	using Texture<T>::m_pixelsFlipped;
-	using Texture<T>::m_fboAttachment;
-	using Texture<T>::m_hasMipmap;
-	using Texture<T>::m_texture;
-
 
     glm::uvec2 m_size; //!< Public texture size
 

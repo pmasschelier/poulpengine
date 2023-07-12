@@ -127,6 +127,9 @@ public:
 	static std::shared_ptr<Cube>
 	createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index);
 
+	static std::shared_ptr<Cube>
+	createNudeCube();
+
 };
 
 }

@@ -138,6 +138,8 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 
 bool ShaderProgram::linkedSuccessfully() const
 {
+	if(!m_id)
+		return false;
 	GLint result = GL_FALSE;
 	glGetProgramiv(m_id, GL_LINK_STATUS, &result);
 	return result;
