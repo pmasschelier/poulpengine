@@ -16,11 +16,10 @@ PoulpEngine was build upon :
 - GLEW - The OpenGL Extension Wrangler Library : [https://github.com/nigels-com/glew](https://github.com/nigels-com/glew)
 
 You better have these libraries installed, alongside with OpenGL 4.6 installed on your computer to be able to compile and use PoulpEngine.
+To check if OpenGL 4.6 is installed on your machine :
+- On Linux : `glxinfo | grep -i "opengl core profile version"`
+- On Windows : IDK, you can try to use the glewinfo tool from [https://glew.sourceforge.net/](https://glew.sourceforge.net/)
 
 Moreover some headers and source file of the following libraries have been completely or partially reused :
 - stb : [https://github.com/nothings/stb](https://github.com/nothings/stb)
 - SFML : [https://github.com/SFML/SFML](https://github.com/SFML/SFML)
-
-## TODO
-
-- Add more warnings at compilation
