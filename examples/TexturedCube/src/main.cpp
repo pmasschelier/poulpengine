@@ -1,59 +1,16 @@
-// To make sure there will be no header conflicts
-// (should be fine even without that)
-#define GLFW_INCLUDE_NONE
-#include <GLFW/glfw3.h>
-#include <GL/glew.h>
-#include <iostream>
-#include <memory>
+#include "../../common/common.hpp"
 
-#include <PoulpEngine.hpp>
-#include <Camera.hpp>
 #include <Cube.hpp>
 #include <Model.hpp>
 #include <Skybox.hpp>
 
-std::unique_ptr<plp::Camera> camera;
-double elapsedTime;
-
-void glfw_error_callback([[maybe_unused]] int error, const char *description)
-{
-	std::cerr << "Error (GLFW) : " << description << std::endl;
-}
-void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos);
-void cameraPositionUpdate(GLFWwindow* window);
-
 int main(void)
 {
-	const char *vs = glfwGetVersionString();
-	std::cout << "GLFW version : " << vs << std::endl;
-	glfwSetErrorCallback(glfw_error_callback);
-
-	if (!glfwInit())
-	{
-		std::cerr << "Initialization of GLFW failed" << std::endl;
-		return EXIT_FAILURE;
-	}
-
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, true);
-	glfwWindowHint(GLFW_SAMPLES, 4);
-
 	constexpr glm::ivec2 WSIZE(800, 800);
-	GLFWwindow* window = glfwCreateWindow(WSIZE.x, WSIZE.y, "A Textured Cube", nullptr, nullptr);
-	
-	if (!window)
-	{
-		// Window or OpenGL context creation failed
-		std::cerr << "Window or OpenGL context creation failed" << std::endl;
-		return EXIT_FAILURE;
-	}
+	GLFWwindow* window = glfw_init("A Textured Cube", WSIZE);
 
-	glfwMakeContextCurrent(window);
-	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
-	//glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-	glfwSetCursorPosCallback(window, glfw_mouse_callback);  
+	if(!window)
+		return EXIT_FAILURE;
 
 	if(!plp::init())
         return EXIT_FAILURE;

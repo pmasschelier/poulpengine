@@ -13,10 +13,10 @@ find_package(glfw3 REQUIRED)
 include_directories(include)
 
 # Add the source files for the TexturedCube example
-file(GLOB EXAMPLE_SOURCES src/*.cpp)
+file(GLOB EXAMPLE_SOURCES src/*.cpp ../common/common.cpp)
 
 # Create an executable from the source files
-add_executable(TexturedCube ${EXAMPLE_SOURCES})
+add_executable(${PROJECT_NAME} ${EXAMPLE_SOURCES})
 
 add_custom_command(
 	TARGET ${PROJECT_NAME}
@@ -25,4 +25,4 @@ add_custom_command(
 )
 
 # Link the required libraries to the example executable
-target_link_libraries(TexturedCube PRIVATE PoulpEngine glfw) # GLEW::GLEW
+target_link_libraries(${PROJECT_NAME} PRIVATE PoulpEngine glfw) # GLEW::GLEW
