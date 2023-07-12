@@ -304,14 +304,12 @@ void ShaderProgram::outputInterface(std::ostream &out) const
 			{ return p.pname; });
 
 		bool active_prop = std::find(props.cbegin(), props.cend(), GL_ACTIVE_VARIABLES) != props.cend();
-		GLint params[props.size()];
 
 		for (int i = 0; i < nb_active; i++)
 		{
 			glGetProgramResourceName(m_id, interface.pname, i, max_name_length, nullptr, name);
 			out << "\t" << i << ": " << name << std::endl;
 
-			// GLint *params;
 			std::size_t params_size{props.size()};
 			if (active_prop)
 			{

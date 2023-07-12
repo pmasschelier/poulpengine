@@ -43,6 +43,8 @@ find_package(GLEW REQUIRED)
 # Add the include directories
 include_directories(include externals/stb)
 
+add_compile_options(-Wall)
+
 # Add the source files for your library
 file(GLOB LIBRARY_SOURCES src/*.cpp src/SFML-based/*.cpp)
 

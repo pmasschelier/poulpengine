@@ -12,7 +12,6 @@ void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos)
 {
 	static bool firstMouse = true;
 	static double lastX, lastY;
-	static double lastTime;
 
     if (firstMouse)
     {

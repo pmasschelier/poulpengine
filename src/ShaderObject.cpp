@@ -152,10 +152,6 @@ bool ShaderObject::isCompiled() const
 	return compiled;
 }
 
-static std::string_view glBooleanToString(GLint val) {
-	return val ? "GL_TRUE" : "GL_FALSE";
-}
-
 static void printGLShaderParam(GLuint id, std::ostream& out, std::pair<GLenum, std::string_view> pname, GLenum type) {
 	GLint param;
 	glGetShaderiv(id, pname.first, &param);

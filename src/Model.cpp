@@ -4,7 +4,7 @@ namespace plp {
 
 Model::Model(std::shared_ptr<RawModel> model,
 			std::shared_ptr<ShaderProgram> shader) :
-	shader(shader), model(model)
+	model(model), shader(shader)
 
 {
 	texturesId.fill(0);
@@ -12,7 +12,7 @@ Model::Model(std::shared_ptr<RawModel> model,
 
 void Model::addTexture(std::shared_ptr<Texture2D> const& texture, std::size_t unit)
 {
-	if(unit < 0 || unit > 15)
+	if(unit > 15)
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");
 	textures[unit] = texture;
 	texturesId[unit] = texture->getNativeHandle();

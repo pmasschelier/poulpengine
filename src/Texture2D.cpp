@@ -168,7 +168,7 @@ void Texture2D::update(const Texture2D& texture, const Vector2u& dest)
     assert(dest.y + texture.m_size.y <= m_size.y);
 
     if (!m_texture || !texture.m_texture)
-        return;
+		return;
 	
 
 	// Removed GLEXT_framebuffer_object test as it is code since 3.0
