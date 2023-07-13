@@ -12,17 +12,21 @@ namespace plp
 
 #include "ShaderSources.inl"
 
+#define CASE_VALUE(a) case a: return #a
 
-#define STR_KEY_VALUE(a) { a, #a }
-
-const std::map<GLenum, std::string_view> SHADER_TYPES = {
-	STR_KEY_VALUE(GL_VERTEX_SHADER),
-	STR_KEY_VALUE(GL_TESS_CONTROL_SHADER),
-	STR_KEY_VALUE(GL_TESS_EVALUATION_SHADER),
-	STR_KEY_VALUE(GL_GEOMETRY_SHADER),
-	STR_KEY_VALUE(GL_FRAGMENT_SHADER),
-	STR_KEY_VALUE(GL_COMPUTE_SHADER)
+constexpr std::string_view printShaderType(GLenum type) {
+	switch(type) {
+	CASE_VALUE(GL_VERTEX_SHADER);
+	CASE_VALUE(GL_TESS_CONTROL_SHADER);
+	CASE_VALUE(GL_TESS_EVALUATION_SHADER);
+	CASE_VALUE(GL_GEOMETRY_SHADER);
+	CASE_VALUE(GL_FRAGMENT_SHADER);
+	CASE_VALUE(GL_COMPUTE_SHADER);
+	default: return "UNKNOWN";
+	}
 };
+
+#undef CASE_VALUE
 
 std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_PASSTHROUGH;
 std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_COLORS, ShaderObject::FRAGMENT_SHADER_COLORS;
@@ -157,18 +161,21 @@ bool ShaderObject::isCompiled() const
 	return compiled;
 }
 
-static void printGLShaderParam(GLuint id, std::ostream& out, std::pair<GLenum, std::string_view> pname, GLenum type) {
+static void printGLShaderParam(GLuint id, std::ostream& out, std::pair<GLenum, std::string_view> const& pname, GLenum type) {
 	GLint param;
 	glGetShaderiv(id, pname.first, &param);
 	out << "\t" << pname.second << ": ";
 	if(type == GL_BOOL)
 		out << (param ? "GL_TRUE" : "GL_FALSE");
 	else if(type == GL_SHADER_TYPE)
-		out << SHADER_TYPES.at(param);
+		out << printShaderType(param);
 	else
 		out << param;
 	out << std::endl;
 }
+
+
+#define STR_KEY_VALUE(a) std::pair<GLenum, std::string_view>(a, #a)
 
 void ShaderObject::outputProperties(std::ostream& out) const
 {

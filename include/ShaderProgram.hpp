@@ -98,11 +98,11 @@ public:
 
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
-	static const std::unordered_map<GLenum, std::string_view> TYPES;
-
 private:
 
 	GLint getUniformLocation(std::string const &name) const;
+
+	static constexpr std::string_view printType(GLenum type);
 	
 private:
     std::vector<std::shared_ptr<ShaderObject>> m_shaders;

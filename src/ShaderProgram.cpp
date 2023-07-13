@@ -1,4 +1,5 @@
 #include "ShaderProgram.hpp"
+#include "ProgramInterface.hpp"
 
 #include <algorithm>
 #include <array>
@@ -6,6 +7,7 @@
 #include <map>
 #include <ranges>
 #include <utility>
+
 
 namespace plp
 {
@@ -228,11 +230,11 @@ enum {
 	VEC3
 };
 
-#define STR_KEY_VALUE(a) { a, #a }
+#define STR_KEY_VALUE(a) std::pair<GLenum, std::string_view>(a, #a)
 
 void ShaderProgram::outputProperties(std::ostream& out) const
 {
-	auto printGLProgramParam = [this, &out](std::pair<GLenum, std::string_view> pname, int format) {
+	auto printGLProgramParam = [this, &out](std::pair<GLenum, std::string_view> const& pname, int format) {
 		GLint param[3];
 		glGetProgramiv(this->m_id, pname.first, param);
 		out << "\t" << pname.second << ": ";
@@ -356,7 +358,7 @@ void ShaderProgram::outputInterface(std::ostream &out) const
 				if(p.pname == GL_ATOMIC_COUNTER_BUFFER_INDEX && params[pindex] == -1)
 					continue;
 				if(p.pname == GL_TYPE)
-					out << "\t\t" << p.name << ": " << TYPES.at(params[pindex]);
+					out << "\t\t" << p.name << ": " << printType(params[pindex]);
 				else
 					out << "\t\t" << p.name << ": " << params[pindex];
 				out << std::endl;
