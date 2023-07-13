@@ -39,8 +39,12 @@ int main(void)
 	shader->addShader(plp::ShaderObject::getVertexShaderPassthrough());
 	shader->addFile("ressources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
 	shader->addFile("ressources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
+	shader->addFile("ressources/shaders/teapot.geom", GL_GEOMETRY_SHADER);
 	shader->addFile("ressources/shaders/teapot.frag", GL_FRAGMENT_SHADER);
-	shader->load();
+	if(!shader->load()) {
+		shader->outputInfoLog(std::cerr);
+		return EXIT_FAILURE;
+	}
 
 	plp::Model teapotModel(rawteapot, shader);
 
