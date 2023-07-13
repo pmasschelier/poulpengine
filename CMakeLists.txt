@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.18)
 
 project(
 	PoulpEngine
@@ -43,7 +43,8 @@ find_package(GLEW REQUIRED)
 # Add the include directories
 include_directories(include externals/stb)
 
-add_compile_options(-Wall)
+add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla)
+set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FLAGS -Wno-extra)
 
 # Add the source files for your library
 file(GLOB LIBRARY_SOURCES src/*.cpp src/SFML-based/*.cpp)
