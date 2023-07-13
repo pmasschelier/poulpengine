@@ -97,6 +97,12 @@ void cameraPositionUpdate(GLFWwindow* window) {
 			w_pressed = true;
 			wireframe = !wireframe;
 			plp::setWireframeMode(wireframe);
+			plp::Image screenshot;
+			int width, height;
+			glfwGetWindowSize(window, &width, &height);
+			plp::screenshot(glm::uvec2(width, height), screenshot);
+			if(!screenshot.saveToFile("screenshot.png"))
+				std::cerr << "Le screenshot n'a pas pu être sauvegardé en tant que screenshot.png" << std::endl;
 		}
 	}
 	else {

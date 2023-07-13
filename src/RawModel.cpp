@@ -11,10 +11,10 @@ RawModel::RawModel()
 
 RawModel::RawModel(RawModel&& right) noexcept :
 	m_VAO(std::exchange(right.m_VAO, 0)),
-	m_hasElements(std::exchange(right.m_hasElements, false)),
-	m_isPatches(std::exchange(right.m_isPatches, false)),
 	m_patchSize(std::exchange(right.m_patchSize, 0)),
-	m_nb_vertices(std::exchange(right.m_nb_vertices, 0))
+	m_nb_vertices(std::exchange(right.m_nb_vertices, 0)),
+	m_hasElements(std::exchange(right.m_hasElements, false)),
+	m_isPatches(std::exchange(right.m_isPatches, false))
 {
 
 }

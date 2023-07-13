@@ -278,7 +278,7 @@ public:
     /// \param dest   Coordinates of the destination position
     ///
     ////////////////////////////////////////////////////////////
-    void update(const Vector2u& size, const Vector2u& dest = Vector2u(), unsigned int readFrameBufferId = 0);
+    void update(const Vector2u& size, const Vector2u& dest = Vector2u());
 
 };
 

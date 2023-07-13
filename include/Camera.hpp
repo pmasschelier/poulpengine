@@ -99,8 +99,8 @@ private:
     float m_ratio;
     float m_nearClipping, m_farClipping;
 
-	GLuint m_UBO; // Uniform Buffer Object
 	CameraUniformData* mappedUBO;
+	GLuint m_UBO; // Uniform Buffer Object
 };
 
 }

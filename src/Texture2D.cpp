@@ -261,7 +261,7 @@ void Texture2D::update(const Image& image, const Vector2u& dest)
 }
 
 ////////////////////////////////////////////////////////////
-void Texture2D::update(const Vector2u& size, const Vector2u& dest, unsigned int readFrameBufferId)
+void Texture2D::update(const Vector2u& size, const Vector2u& dest)
 {
     assert(dest.x + size.x <= m_size.x);
     assert(dest.y + size.y <= m_size.y);

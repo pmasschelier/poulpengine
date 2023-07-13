@@ -1,4 +1,5 @@
 #include "PoulpEngine.hpp"
+#include "Texture2D.hpp"
 
 #include <iostream>
 #include <stacktrace>
@@ -109,6 +110,15 @@ void setWireframeMode(bool activate) {
 	else
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
-	
+
+bool screenshot(glm::uvec2 wsize, Image& screen) {
+	Texture2D tex;
+	if(!tex.create(wsize))
+		return false;
+	tex.update(wsize);
+	screen = tex.copyToImage();
+	return true;
+}
+
 } // namespace plp
 

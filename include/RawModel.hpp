@@ -60,8 +60,6 @@ public:
 private:
 	
 	GLuint m_VAO{};
-	bool m_hasElements = false;
-	bool m_isPatches = false;
 	GLint m_patchSize{};
 
 	union
@@ -69,6 +67,9 @@ private:
 		GLsizei m_nb_vertices{};
 		GLsizei m_nb_elements;
 	};
+
+	bool m_hasElements = false;
+	bool m_isPatches = false;
 	
 	
 };
