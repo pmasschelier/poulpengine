@@ -1,10 +1,47 @@
 #include "RawModel.hpp"
 
+#include <utility>
+
 namespace plp {
 
-RawModel::RawModel(/* args */) : m_hasElements(false)
+RawModel::RawModel()
 {
 	glCreateVertexArrays(1, &m_VAO);
+}
+
+RawModel::RawModel(RawModel&& right) noexcept :
+	m_VAO(std::exchange(right.m_VAO, 0)),
+	m_hasElements(std::exchange(right.m_hasElements, false)),
+	m_isPatches(std::exchange(right.m_isPatches, false)),
+	m_patchSize(std::exchange(right.m_patchSize, 0)),
+	m_nb_vertices(std::exchange(right.m_nb_vertices, 0))
+{
+
+}
+
+////////////////////////////////////////////////////////////
+RawModel& RawModel::operator=(RawModel&& right) noexcept
+{
+	// Catch self-moving.
+	if (&right == this)
+	{
+		return *this;
+	}
+
+	// Destroy the OpenGL texture
+	if (m_VAO)
+	{
+		const GLuint VAO = m_VAO;
+		glDeleteVertexArrays(1, &VAO);
+	}
+
+	// Move old to new.
+	m_VAO 			= std::exchange(right.m_VAO, 0);
+	m_hasElements 	= std::exchange(right.m_hasElements, false);
+	m_isPatches 	= std::exchange(right.m_isPatches, false);
+	m_patchSize 	= std::exchange(right.m_patchSize, 0);
+	m_nb_vertices 	= std::exchange(right.m_nb_vertices, 0);
+	return *this;
 }
 
 RawModel::~RawModel()
@@ -15,8 +52,8 @@ RawModel::~RawModel()
 bool RawModel::addFloatVertexAttribute(GLuint vbo, GLsizei nb_vertex, AttributeLayout layout, GLint size)
 {
 	if(!m_hasElements) {
-		assert(m_nb_vertex == 0 || m_nb_vertex == nb_vertex);
-		m_nb_vertex = nb_vertex;
+		assert(m_nb_vertices == 0 || m_nb_vertices == nb_vertex);
+		m_nb_vertices = nb_vertex;
 	}
 	const GLuint vboIndex = layout, attributeIndex = layout;
 	glVertexArrayVertexBuffer(m_VAO, vboIndex, vbo, 0, size * sizeof(float));
@@ -48,6 +85,16 @@ bool RawModel::hasElements() const
 	return m_hasElements;
 }
 
+bool RawModel::isPatches() const
+{
+	return m_isPatches;
+}
+
+GLint RawModel::getPatchSize() const
+{
+	return m_patchSize;
+}
+
 GLuint RawModel::getVAO() const
 {
 	return m_VAO;
@@ -55,7 +102,7 @@ GLuint RawModel::getVAO() const
 
 GLsizei RawModel::getSize() const
 {
-	return m_hasElements ? m_nb_elements : m_nb_vertex;
+	return m_hasElements ? m_nb_elements : m_nb_vertices;
 }
 
 }

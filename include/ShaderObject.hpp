@@ -45,6 +45,7 @@ public:
 
 	void outputInfoLog(std::ostream& out) const;
 
+	static std::shared_ptr<ShaderObject> getVertexShaderPassthrough();
 	static std::shared_ptr<ShaderObject> getVertexShaderColors();
 	static std::shared_ptr<ShaderObject> getFragmentShaderColors();
 	static std::shared_ptr<ShaderObject> getVertexShaderTexture();
@@ -52,6 +53,7 @@ public:
 
 private:
 
+	static std::shared_ptr<ShaderObject> VERTEX_SHADER_PASSTHROUGH;
 	static std::shared_ptr<ShaderObject> VERTEX_SHADER_COLORS;
 	static std::shared_ptr<ShaderObject> FRAGMENT_SHADER_COLORS;
 	static std::shared_ptr<ShaderObject> VERTEX_SHADER_TEXTURE;

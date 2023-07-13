@@ -24,6 +24,7 @@ const std::map<GLenum, std::string_view> SHADER_TYPES = {
 	STR_KEY_VALUE(GL_COMPUTE_SHADER)
 };
 
+std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_PASSTHROUGH;
 std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_COLORS, ShaderObject::FRAGMENT_SHADER_COLORS;
 std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_TEXTURE, ShaderObject::FRAGMENT_SHADER_TEXTURE;
 
@@ -34,6 +35,10 @@ getStaticShader(std::shared_ptr<ShaderObject> shader, GLenum type, std::string_v
 		shader->loadFromMemory(source, name);
 	}
 	return shader;
+}
+
+std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderPassthrough() {
+	return getStaticShader(VERTEX_SHADER_PASSTHROUGH, GL_VERTEX_SHADER, VERTEX_SHADER_PASSTHROUGH_SOURCE, "Passthrough Vertex Shader");
 }
 
 std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderColors() {

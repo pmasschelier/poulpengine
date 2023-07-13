@@ -5,7 +5,7 @@
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
 
-void glfw_error_callback([[maybe_unused]] int error, const char *description);
+void glfw_error_callback(int error, const char *description);
 void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void glfw_framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
@@ -49,7 +49,7 @@ void glfw_error_callback([[maybe_unused]] int error, const char *description)
 	std::cerr << "Error (GLFW) : " << description << std::endl;
 }
 
-void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos)
+void glfw_mouse_callback([[maybe_unused]]GLFWwindow* window, double xpos, double ypos)
 {
 	static bool firstMouse = true;
 	static double lastX, lastY;
@@ -69,10 +69,10 @@ void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos)
     camera->moveView({ xoffset, yoffset }, elapsedTime);
 }
 
-void glfw_framebuffer_size_callback(GLFWwindow* window, int width, int height)
+void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, int height)
 {
     plp::setViewPort({0, 0, width, height});
-	camera->setRatio(width / height);
+	camera->setRatio(((float)width) / height);
 }
 
 void cameraPositionUpdate(GLFWwindow* window) {

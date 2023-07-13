@@ -1,8 +1,10 @@
 #include "../../common/common.hpp"
 
-#include <Cube.hpp>
-#include <Model.hpp>
 #include <Skybox.hpp>
+#include <Teapot.hpp>
+#include <Model.hpp>
+
+#include <ranges>
 
 int main(void)
 {
@@ -31,6 +33,17 @@ int main(void)
 		"ressources/skybox/skybox_nz.jpg",
 	});
 
+	auto rawteapot = std::make_shared<plp::RawModel>(plp::createTeapot());
+
+	auto shader = std::make_shared<plp::ShaderProgram>();
+	shader->addShader(plp::ShaderObject::getVertexShaderPassthrough());
+	shader->addFile("ressources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
+	shader->addFile("ressources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
+	shader->addFile("ressources/shaders/teapot.frag", GL_FRAGMENT_SHADER);
+	shader->load();
+
+	plp::Model teapotModel(rawteapot, shader);
+
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
 
@@ -44,6 +57,9 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		teapotModel.render();
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		skybox.render();
 
 		glfwSwapBuffers(window);

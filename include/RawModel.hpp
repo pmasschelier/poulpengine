@@ -25,10 +25,21 @@ public:
 public:
 
 	RawModel();
+
+	RawModel(RawModel&&) noexcept;
+
+	RawModel& operator=(RawModel&&) noexcept;
+
 	~RawModel();
 
 	template<std::size_t N>
 	bool addFloatVertexAttribute(std::span<float, N> const& attributes, AttributeLayout layout = POSITIONS, GLint size = 3);
+
+	template<std::size_t N>
+	bool addFloatVertexAttribute(std::span<glm::vec3, N> const& attributes, AttributeLayout layout = POSITIONS);
+
+	template<std::size_t N>
+	bool addPatches(std::span<glm::vec3, N> vertices, GLint patchSize);
 
 	bool addFloatVertexAttribute(GLuint vbo, GLsizei nb_vertex, AttributeLayout layout = POSITIONS, GLint size = 3);
 
@@ -38,26 +49,33 @@ public:
 
 	bool hasElements() const;
 
+	bool isPatches() const;
+
+	GLint getPatchSize() const;
+
 	GLuint getVAO() const;
 
 	GLsizei getSize() const;
 
 private:
 	
-	GLuint m_VAO;
-	bool m_hasElements;
+	GLuint m_VAO{};
+	bool m_hasElements = false;
+	bool m_isPatches = false;
+	GLint m_patchSize{};
 
 	union
 	{
-		GLsizei m_nb_vertex{};
+		GLsizei m_nb_vertices{};
 		GLsizei m_nb_elements;
 	};
 	
 	
 };
 
+#include "RawModel.tpp"
+
 }
 
-#include "RawModel.tpp"
 
 #endif

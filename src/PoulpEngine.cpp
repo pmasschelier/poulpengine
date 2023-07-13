@@ -6,7 +6,15 @@
 namespace plp
 {
 
-static void message_callback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, GLchar const* message, void const* user_param)
+static void message_callback(
+	GLenum source,
+	GLenum type,
+	GLuint id,
+	GLenum severity,
+	[[maybe_unused]] GLsizei length,
+	GLchar const* message,
+	[[maybe_unused]] void const* user_param
+)
 {
 	auto const src_str = [source]() {
 		switch (source)

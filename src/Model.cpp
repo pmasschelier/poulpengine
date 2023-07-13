@@ -25,10 +25,15 @@ void Model::render() const {
 	glBindTextures(0, texturesId.size(), texturesId.data());
 	
 	glBindVertexArray(model->getVAO());
-	if(!model->hasElements())
-		glDrawArrays(GL_TRIANGLES, 0, model->getSize());
-	else
+	if(model->isPatches()) {
+		glPatchParameteri(GL_PATCH_VERTICES, model->getPatchSize());
+		glDrawArrays(GL_PATCHES, 0, model->getSize());
+	}
+	else if(model->hasElements())
 		glDrawElements(GL_TRIANGLES, model->getSize(), GL_UNSIGNED_INT, nullptr);
+	else
+		glDrawArrays(GL_TRIANGLES, 0, model->getSize());
+	
 	glBindVertexArray(0);
 	
 	ShaderProgram::bind(0);
