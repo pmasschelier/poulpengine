@@ -3,8 +3,8 @@ layout (triangles) in;
 layout (line_strip, max_vertices = 6) out;
 
 in VS_OUT {
-	vec3 vPos;
-    vec3 vNormal;
+	vec3 wPos;
+    vec3 wNormal;
 } gs_in[];
 
 layout (std140) uniform Camera
@@ -18,11 +18,19 @@ layout (std140) uniform Camera
 const float MAGNITUDE = 0.4;
 
 void GenerateLine(int index)
-{
-    gl_Position = gl_in[index].gl_Position;
+{	
+	const mat3 normalMatrix = mat3(transpose(inverse(view)));
+
+	vec4 p = gl_in[index].gl_Position;
+
+	vec3 vNormal = normalize(vec3(vec4(normalMatrix * gs_in[index].wNormal, 0.0)));
+	vec4 n = projection * vec4(vNormal, 0.0) * MAGNITUDE;
+
+    gl_Position = p;
     EmitVertex();
-	vec4 n = vec4(gs_in[index].vNormal, 0.0) * MAGNITUDE;
-    gl_Position = projection * (vec4(gs_in[index].vPos, 1.0) + n);
+
+    gl_Position = p + n;
+
     EmitVertex();
     EndPrimitive();
 }

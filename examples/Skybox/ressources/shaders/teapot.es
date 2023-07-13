@@ -12,8 +12,8 @@ layout (std140) uniform Camera
 };
 
 out VS_OUT {
-	vec3 vPos;
-    vec3 vNormal;
+	vec3 wPos;
+	vec3 wNormal;
 };
 
 vec4 bezierSurface(const float Bu[4], const float Bv[4]) {
@@ -45,11 +45,11 @@ void main()
     float u = gl_TessCoord.x;
     float v = gl_TessCoord.y;
 
-
 	const float Bv[4] = {(1-v)*(1-v)*(1-v), 3*v*(1-v)*(1-v), 3*v*v*(1-v), v*v*v};
 	const float Bdv[4] = {-3*(1-v)*(1-v), 3*(1-v)*(1-v) - 6*v*(1-v), 6*v*(1-v) - 3*v*v, 3*v*v};
 	const float Bu[4] = {(1-u)*(1-u)*(1-u), 3*u*(1-u)*(1-u), 3*u*u*(1-u), u*u*u};
 	const float Bdu[4] = {-3*(1-u)*(1-u), 3*(1-u)*(1-u) - 6*u*(1-u), 6*u*(1-u) - 3*u*u, 3*u*u};
+
 	vec4 p = bezierSurface(Bu, Bv);
 	vec3 du = vec3(bezierSurface(Bdu, Bv));
 	vec3 dv = vec3(bezierSurface(Bu, Bdv));
@@ -57,10 +57,8 @@ void main()
     // ----------------------------------------------------------------------
     // output patch point position in clip space
 
-	vPos = vec3(view * p);
     gl_Position = projectionView * p;
 
-	const mat3 normalMatrix = mat3(transpose(inverse(view)));
-	const vec3 aNormal = cross(du, dv);
-	vNormal = normalize(vec3(vec4(normalMatrix * aNormal, 0.0)));
+	wPos = vec3(p);
+	wNormal = normalize(cross(du, dv));
 }

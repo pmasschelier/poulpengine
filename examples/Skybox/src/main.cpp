@@ -3,13 +3,14 @@
 #include <Skybox.hpp>
 #include <Teapot.hpp>
 #include <Model.hpp>
+#include <LightManager.hpp>
 
 #include <ranges>
 
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
-	GLFWwindow* window = glfw_init("SKybox reflection", WSIZE);
+	GLFWwindow* window = glfw_init("Skybox reflection", WSIZE);
 
 	if(!window)
 		return EXIT_FAILURE;
@@ -39,12 +40,16 @@ int main(void)
 	shader->addShader(plp::ShaderObject::getVertexShaderPassthrough());
 	shader->addFile("ressources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
 	shader->addFile("ressources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
-	shader->addFile("ressources/shaders/teapot.geom", GL_GEOMETRY_SHADER);
+	// shader->addFile("ressources/shaders/teapot.geom", GL_GEOMETRY_SHADER);
 	shader->addFile("ressources/shaders/teapot.frag", GL_FRAGMENT_SHADER);
+
 	if(!shader->load()) {
 		shader->outputInfoLog(std::cerr);
 		return EXIT_FAILURE;
 	}
+
+	plp::LightManager lightman;
+	lightman.addDirectionalLight({ 0.f, -2.f, 5.f }, { 1.0, 0.0, 0.0 });
 
 	plp::Model teapotModel(rawteapot, shader);
 
