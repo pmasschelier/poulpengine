@@ -98,6 +98,8 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 
 	m_id = glCreateProgram();
 
+	locations.clear();
+
 	// Link the program
 #ifdef DEBUG
 	std::cout << "Linking shader program n°" << m_id << "..." << std::endl;
@@ -152,7 +154,11 @@ inline GLint ShaderProgram::getUniformLocation(std::string const &name) const
 	// int GetUniformLocation(uint program, const char *name);
 	// is equivalent to :
 	// glGetProgramResourceLocation(program, UNIFORM, name);
-	return glGetUniformLocation(m_id, name.c_str());
+	if(locations.contains(name))
+		return locations[name];
+	GLint location = glGetUniformLocation(m_id, name.c_str());
+	locations[name] = location;
+	return location;
 }
 
 void ShaderProgram::setUniform(const std::string &name, bool value)

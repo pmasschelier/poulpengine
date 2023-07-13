@@ -33,7 +33,8 @@ class ShaderProgram {
 public:
 
 	enum UniformBlockBindingPoint {
-		CAMERA
+		CAMERA,
+		LIGHTS
 	};
 
 public:
@@ -109,6 +110,8 @@ private:
 
 	GLuint m_id{};
 	GLuint m_types{};
+
+	mutable std::unordered_map<std::string, GLint> locations;
 };
 
 }

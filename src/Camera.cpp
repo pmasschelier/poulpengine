@@ -6,7 +6,7 @@ namespace plp {
 using namespace std::numbers;
 
 constexpr GLbitfield 
-	mapping_flags = GL_MAP_WRITE_BIT | GL_MAP_READ_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT,
+	mapping_flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT,
 	storage_flags = GL_DYNAMIC_STORAGE_BIT | mapping_flags;
 
 Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle, float ratio, float FoV, float speed, float mouseSpeed, float nearClipping, float farClipping) :
