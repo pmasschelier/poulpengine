@@ -72,7 +72,7 @@ void glfw_mouse_callback([[maybe_unused]]GLFWwindow* window, double xpos, double
 void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, int height)
 {
     plp::setViewPort({0, 0, width, height});
-	camera->setRatio(((float)width) / height);
+	camera->setRatio((float) width/height);
 }
 
 void cameraPositionUpdate(GLFWwindow* window) {

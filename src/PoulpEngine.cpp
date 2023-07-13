@@ -100,7 +100,7 @@ void clear(glm::vec4 color) {
 }
 
 void setViewPort(glm::uvec4 const& viewport) {
-	glViewport(viewport.x, viewport.y, viewport.z, viewport.z);
+	glViewport(viewport.x, viewport.y, viewport.z, viewport.w);
 }
 	
 } // namespace plp
