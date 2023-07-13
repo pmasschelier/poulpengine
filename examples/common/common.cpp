@@ -5,7 +5,13 @@
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
 
+struct {
+	bool key[GLFW_KEY_LAST + 1];
+	bool ack = false;
+} keyboard;
+
 void glfw_error_callback(int error, const char *description);
+void glfw_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void glfw_mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void glfw_framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
@@ -38,6 +44,7 @@ GLFWwindow* glfw_init(std::string_view const& title, glm::ivec2 wsize) {
 	glfwMakeContextCurrent(window);
 	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetKeyCallback(window, glfw_key_callback);
 	glfwSetCursorPosCallback(window, glfw_mouse_callback); 
 	glfwSetFramebufferSizeCallback(window, glfw_framebuffer_size_callback);
 
@@ -69,6 +76,19 @@ void glfw_mouse_callback([[maybe_unused]]GLFWwindow* window, double xpos, double
     camera->moveView({ xoffset, yoffset }, elapsedTime);
 }
 
+void glfw_key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unused]] int scancode, int action, [[maybe_unused]] int mods)
+{
+    if (action == GLFW_PRESS) {
+		keyboard.key[key] = true;
+		keyboard.ack = false;
+	}
+	if(action == GLFW_RELEASE && keyboard.ack) {
+		keyboard.key[key] = false;
+	}
+}
+
+
+
 void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, int height)
 {
     plp::setViewPort({0, 0, width, height});
@@ -77,37 +97,39 @@ void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int wid
 
 void cameraPositionUpdate(GLFWwindow* window) {
 	static bool wireframe = false;
-	static bool w_pressed = false;
 	unsigned m{};
-	if(glfwGetKey(window, GLFW_KEY_UP))
+
+	if(keyboard.key[GLFW_KEY_UP])
 		m |= plp::Camera::FORWARD;
-	if(glfwGetKey(window, GLFW_KEY_DOWN))
+	if(keyboard.key[GLFW_KEY_DOWN])
 		m |= plp::Camera::BACKWARD;
-	if(glfwGetKey(window, GLFW_KEY_RIGHT))
+	if(keyboard.key[GLFW_KEY_RIGHT])
 		m |= plp::Camera::RIGHT;
-	if(glfwGetKey(window, GLFW_KEY_LEFT))
+	if(keyboard.key[GLFW_KEY_LEFT])
 		m |= plp::Camera::LEFT;
-	if(glfwGetKey(window, GLFW_KEY_SPACE))
+	if(keyboard.key[GLFW_KEY_SPACE])
 		m |= plp::Camera::UP;
-	if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT))
+	if(keyboard.key[GLFW_KEY_LEFT_SHIFT])
 		m |= plp::Camera::DOWN;
 	
-	if(glfwGetKey(window, GLFW_KEY_W) || glfwGetKey(window, GLFW_KEY_Z)) {
-		if(!w_pressed) {
-			w_pressed = true;
-			wireframe = !wireframe;
-			plp::setWireframeMode(wireframe);
-			plp::Image screenshot;
-			int width, height;
-			glfwGetWindowSize(window, &width, &height);
-			plp::screenshot(glm::uvec2(width, height), screenshot);
-			if(!screenshot.saveToFile("screenshot.png"))
-				std::cerr << "Le screenshot n'a pas pu être sauvegardé en tant que screenshot.png" << std::endl;
-		}
+	if(keyboard.key[GLFW_KEY_W] || keyboard.key[GLFW_KEY_Z]) {
+		keyboard.key[GLFW_KEY_W] = keyboard.key[GLFW_KEY_Z] = false;
+
+		wireframe = !wireframe;
+		plp::setWireframeMode(wireframe);
 	}
-	else {
-		w_pressed = false;
+	if(keyboard.key[GLFW_KEY_S]) {
+		keyboard.key[GLFW_KEY_S] = false;
+		plp::Image screenshot;
+		int width, height;
+		glfwGetWindowSize(window, &width, &height);
+		plp::screenshot(glm::uvec2(width, height), screenshot);
+		if(!screenshot.saveToFile("screenshot.png"))
+			std::cerr << "Screenshot couldn't be saved as screenshot.png" << std::endl;
+		else
+			std::cout << "Screenshot saved as screenshot.png" << std::endl;
 	}
+	keyboard.ack = true;
 
 	camera->move((plp::Camera::Movement) m, elapsedTime);
 }
