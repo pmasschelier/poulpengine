@@ -57,9 +57,9 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		// glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 		teapotModel.render();
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		// glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		skybox.render();
 
 		glfwSwapBuffers(window);

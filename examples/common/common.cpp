@@ -76,6 +76,8 @@ void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int wid
 }
 
 void cameraPositionUpdate(GLFWwindow* window) {
+	static bool wireframe = false;
+	static bool w_pressed = false;
 	unsigned m{};
 	if(glfwGetKey(window, GLFW_KEY_UP))
 		m |= plp::Camera::FORWARD;
@@ -89,5 +91,17 @@ void cameraPositionUpdate(GLFWwindow* window) {
 		m |= plp::Camera::UP;
 	if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT))
 		m |= plp::Camera::DOWN;
+	
+	if(glfwGetKey(window, GLFW_KEY_W) || glfwGetKey(window, GLFW_KEY_Z)) {
+		if(!w_pressed) {
+			w_pressed = true;
+			wireframe = !wireframe;
+			plp::setWireframeMode(wireframe);
+		}
+	}
+	else {
+		w_pressed = false;
+	}
+
 	camera->move((plp::Camera::Movement) m, elapsedTime);
 }

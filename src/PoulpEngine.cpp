@@ -102,6 +102,13 @@ void clear(glm::vec4 color) {
 void setViewPort(glm::uvec4 const& viewport) {
 	glViewport(viewport.x, viewport.y, viewport.z, viewport.w);
 }
+
+void setWireframeMode(bool activate) {
+	if(activate)
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+	else
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+}
 	
 } // namespace plp
 
