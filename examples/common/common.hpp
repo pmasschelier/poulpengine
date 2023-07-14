@@ -13,10 +13,17 @@
 #include <PoulpEngine.hpp>
 #include <Camera.hpp>
 
+struct Keyboard {
+	bool key[GLFW_KEY_LAST + 1];
+	bool ack = false;
+};
+
+extern Keyboard keyboard;
+
 extern std::unique_ptr<plp::Camera> camera;
 extern double elapsedTime;
 
 GLFWwindow* glfw_init(std::string_view const& title, glm::ivec2 wsize);
-void cameraPositionUpdate(GLFWwindow* window);
+void commonKeyboardUpdate(GLFWwindow* window);
 
 #endif

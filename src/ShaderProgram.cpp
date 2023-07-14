@@ -141,6 +141,10 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 	if (blockIndex != GL_INVALID_INDEX)
 		glUniformBlockBinding(m_id, blockIndex, LIGHTS);
 
+	blockIndex = glGetUniformBlockIndex(m_id, "Material");
+	if (blockIndex != GL_INVALID_INDEX)
+		glUniformBlockBinding(m_id, blockIndex, MATERIAL);
+
 	return true;
 }
 

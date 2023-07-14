@@ -4,6 +4,11 @@
 #include <Model.hpp>
 #include <Skybox.hpp>
 
+void update(GLFWwindow* window) {
+	commonKeyboardUpdate(window);
+	keyboard.ack = true;
+}
+
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
@@ -51,16 +56,7 @@ int main(void)
 		"ressources/skybox/bottom.png",
 		"ressources/skybox/front.png",
 		"ressources/skybox/back.png",
-	});
-
-	skybox.loadFromFiles({
-		"ressources/skybox2/skybox_px.jpg",
-		"ressources/skybox2/skybox_nx.jpg",
-		"ressources/skybox2/skybox_py.jpg",
-		"ressources/skybox2/skybox_ny.jpg",
-		"ressources/skybox2/skybox_pz.jpg",
-		"ressources/skybox2/skybox_nz.jpg",
-	});*/
+	}); */
 
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
@@ -71,7 +67,7 @@ int main(void)
 		elapsedTime = currentTime - lastTime;
 		lastTime = currentTime;
 
-		cameraPositionUpdate(window);
+		update(window);
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 

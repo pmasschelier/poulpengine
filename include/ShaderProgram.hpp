@@ -34,7 +34,8 @@ public:
 
 	enum UniformBlockBindingPoint {
 		CAMERA,
-		LIGHTS
+		LIGHTS,
+		MATERIAL
 	};
 
 public:

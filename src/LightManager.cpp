@@ -31,7 +31,7 @@ bool LightManager::addDirectionalLight(glm::vec3 direction, glm::vec3 color)
 	std::size_t size = lights.size();
 	if(size >= MAX_LIGHT_NUMBER)
 		return false;
-	
+
 	Light light = {
 		.type = DIRECTIONAL,
 		.direction = glm::vec4(glm::normalize(direction), 0.0),
@@ -41,12 +41,7 @@ bool LightManager::addDirectionalLight(glm::vec3 direction, glm::vec3 color)
 	lights.push_back(light);
 	m_mappedUBO->lights[size] = light;
 	m_mappedUBO->nb_lights = size + 1;
-
-	std::cout << "Nb lights: " << m_mappedUBO->nb_lights << std::endl;
-	std::cout << "Color: " << m_mappedUBO->lights[m_mappedUBO->nb_lights-1].color.x
-		<< ", " << m_mappedUBO->lights[m_mappedUBO->nb_lights-1].color.y
-		<< ", " << m_mappedUBO->lights[m_mappedUBO->nb_lights-1].color.z << std::endl;
-	std::cout << "Alignment: " << offsetof(LightsUniformData, lights) << std::endl;
+	
 	return true;
 }
 

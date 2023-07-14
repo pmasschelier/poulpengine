@@ -5,10 +5,7 @@
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
 
-struct {
-	bool key[GLFW_KEY_LAST + 1];
-	bool ack = false;
-} keyboard;
+Keyboard keyboard;
 
 void glfw_error_callback(int error, const char *description);
 void glfw_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
@@ -95,7 +92,7 @@ void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int wid
 	camera->setRatio((float) width/height);
 }
 
-void cameraPositionUpdate(GLFWwindow* window) {
+void commonKeyboardUpdate(GLFWwindow* window) {
 	static bool wireframe = false;
 	unsigned m{};
 
@@ -107,10 +104,10 @@ void cameraPositionUpdate(GLFWwindow* window) {
 		m |= plp::Camera::RIGHT;
 	if(keyboard.key[GLFW_KEY_LEFT])
 		m |= plp::Camera::LEFT;
-	if(keyboard.key[GLFW_KEY_SPACE])
+	/* if(keyboard.key[GLFW_KEY_SPACE])
 		m |= plp::Camera::UP;
 	if(keyboard.key[GLFW_KEY_LEFT_SHIFT])
-		m |= plp::Camera::DOWN;
+		m |= plp::Camera::DOWN; */
 	
 	if(keyboard.key[GLFW_KEY_W] || keyboard.key[GLFW_KEY_Z]) {
 		keyboard.key[GLFW_KEY_W] = keyboard.key[GLFW_KEY_Z] = false;
@@ -129,7 +126,6 @@ void cameraPositionUpdate(GLFWwindow* window) {
 		else
 			std::cout << "Screenshot saved as screenshot.png" << std::endl;
 	}
-	keyboard.ack = true;
 
 	camera->move((plp::Camera::Movement) m, elapsedTime);
 }
