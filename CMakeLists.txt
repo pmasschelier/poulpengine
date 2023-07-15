@@ -36,12 +36,12 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
 endif()
 
 
-# Find required packages (glfw and glew)
-# find_package(glfw3 REQUIRED)
+# Find required packages
 find_package(GLEW REQUIRED)
 
 # Add the include directories
 include_directories(include externals/stb)
+include_directories(include externals/freetype2/include)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla)
 set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FLAGS -Wno-extra)
@@ -57,7 +57,8 @@ add_library(${PROJECT_NAME} ${LIBRARY_SOURCES})
 target_link_libraries(${PROJECT_NAME}
 	PUBLIC GLEW::GLEW
 	PUBLIC GL
-	PRIVATE stdc++_libbacktrace)
+	PRIVATE stdc++_libbacktrace
+	PRIVATE freetype)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR})
 

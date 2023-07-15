@@ -36,7 +36,7 @@
  * #include <SFML/Graphics/Rect.hpp>
  * With this: */
 #include "CompatibilityTypes.hpp"
-#include "Rect.hpp"
+#include "SFML-based/Rect.hpp"
 
 ////////////////////////////////////////////////////////////
 
