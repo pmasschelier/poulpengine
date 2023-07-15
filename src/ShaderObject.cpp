@@ -10,8 +10,6 @@
 namespace plp
 {
 
-#include "ShaderSources.inl"
-
 #define CASE_VALUE(a) case a: return #a
 
 constexpr std::string_view printShaderType(GLenum type) {
@@ -28,37 +26,16 @@ constexpr std::string_view printShaderType(GLenum type) {
 
 #undef CASE_VALUE
 
-std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_PASSTHROUGH;
-std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_COLORS, ShaderObject::FRAGMENT_SHADER_COLORS;
-std::shared_ptr<ShaderObject> ShaderObject::VERTEX_SHADER_TEXTURE, ShaderObject::FRAGMENT_SHADER_TEXTURE;
+std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderObject::common_shaders;
 
-static std::shared_ptr<ShaderObject>
-getStaticShader(std::shared_ptr<ShaderObject> shader, GLenum type, std::string_view source, std::string_view name) {
-	if(!shader) {
-		shader = std::make_shared<ShaderObject>(type);
+std::shared_ptr<ShaderObject> ShaderObject::getShader(CommonShaderSource num) {
+	if(!common_shaders.at(num)) {
+		const auto& [type, name, source] = getSource(num);
+		auto shader = std::make_shared<ShaderObject>(type);
 		shader->loadFromMemory(source, name);
+		common_shaders[num] = shader;
 	}
-	return shader;
-}
-
-std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderPassthrough() {
-	return getStaticShader(VERTEX_SHADER_PASSTHROUGH, GL_VERTEX_SHADER, VERTEX_SHADER_PASSTHROUGH_SOURCE, "Passthrough Vertex Shader");
-}
-
-std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderColors() {
-	return getStaticShader(VERTEX_SHADER_COLORS, GL_VERTEX_SHADER, VERTEX_SHADER_COLORS_SOURCE, "Simple Color Vertex Shader");
-}
-
-std::shared_ptr<ShaderObject> ShaderObject::getFragmentShaderColors() {
-	return getStaticShader(FRAGMENT_SHADER_COLORS, GL_FRAGMENT_SHADER, FRAGMENT_SHADER_COLORS_SOURCE, "Simple Color Fragment Shader");
-}
-
-std::shared_ptr<ShaderObject> ShaderObject::getVertexShaderTexture() {
-	return getStaticShader(VERTEX_SHADER_TEXTURE, GL_VERTEX_SHADER, VERTEX_SHADER_TEXTURE_SOURCE, "Simple Texture Vertex Shader");
-}
-
-std::shared_ptr<ShaderObject> ShaderObject::getFragmentShaderTexture() {
-	return getStaticShader(FRAGMENT_SHADER_TEXTURE, GL_FRAGMENT_SHADER, FRAGMENT_SHADER_TEXTURE_SOURCE, "Simple Texture Fragment Shader");
+	return common_shaders[num];
 }
 
 std::string loadFile(std::filesystem::path const& path)

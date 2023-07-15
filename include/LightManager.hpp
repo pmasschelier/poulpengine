@@ -20,11 +20,11 @@ public:
 	};
 
 	struct Light {
-		uint32_t type;
-		uint32_t padding[3];
-		glm::vec4 position;
-		glm::vec4 direction;
-		glm::vec4 color;
+		uint32_t type{};
+		uint32_t padding[3] = {};
+		glm::vec4 position{};
+		glm::vec4 direction{};
+		glm::vec4 color{};
 	};
 
 	struct LightsUniformData {

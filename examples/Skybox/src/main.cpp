@@ -93,7 +93,7 @@ int main(void)
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::createTeapot());
 
 	auto shaderCommon = std::make_shared<plp::ShaderProgram>();
-	shaderCommon->addShader(plp::ShaderObject::getVertexShaderPassthrough());
+	shaderCommon->addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	shaderCommon->addFile("ressources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
 	shaderCommon->addFile("ressources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
 

@@ -4,9 +4,19 @@
 
 #include <GL/glew.h>
 
+#include <array>
 #include <filesystem>
 
 namespace plp {
+
+enum CommonShaderSource {
+	VERTEX_PASSTHROUGH_SOURCE,
+	VERTEX_COLORS_SOURCE,
+	FRAGMENT_COLORS_SOURCE,
+	VERTEX_TEXTURE_SOURCE,
+	FRAGMENT_TEXTURE_SOURCE,
+	NUM_SHADER_SOURCES
+};
 
 class ShaderProgram;
 
@@ -15,16 +25,6 @@ class ShaderObject {
 	friend ShaderProgram;
 
 public:
-
-	/* enum Stage {
-		VERTEX_STAGE,
-		TESS_CONTROL_STAGE,
-		TESS_EVALUATION_STAGE,
-		GEOMETRY_STAGE,
-		FRAGMENT_STAGE,
-		COMPUTE_STAGE,
-		NUM_SHADER_STAGE,
-	}; */
 
 	ShaderObject(GLenum shaderType);
 
@@ -55,19 +55,11 @@ public:
 
 	void outputInfoLog(std::ostream& out) const;
 
-	static std::shared_ptr<ShaderObject> getVertexShaderPassthrough();
-	static std::shared_ptr<ShaderObject> getVertexShaderColors();
-	static std::shared_ptr<ShaderObject> getFragmentShaderColors();
-	static std::shared_ptr<ShaderObject> getVertexShaderTexture();
-	static std::shared_ptr<ShaderObject> getFragmentShaderTexture();
+	static std::shared_ptr<ShaderObject> getShader(CommonShaderSource num);
 
 private:
 
-	static std::shared_ptr<ShaderObject> VERTEX_SHADER_PASSTHROUGH;
-	static std::shared_ptr<ShaderObject> VERTEX_SHADER_COLORS;
-	static std::shared_ptr<ShaderObject> FRAGMENT_SHADER_COLORS;
-	static std::shared_ptr<ShaderObject> VERTEX_SHADER_TEXTURE;
-	static std::shared_ptr<ShaderObject> FRAGMENT_SHADER_TEXTURE;
+	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
 
 protected:
 
@@ -77,18 +69,7 @@ protected:
 
 };
 
-/* constexpr GLenum getGLStage(ShaderObject::Stage stage) {
-	switch (stage)
-	{
-	case 			ShaderObject::VERTEX_STAGE: return GL_VERTEX_SHADER;
-	case 	  ShaderObject::TESS_CONTROL_STAGE: return GL_TESS_CONTROL_SHADER;
-	case   ShaderObject::TESS_EVALUATION_STAGE: return GL_TESS_EVALUATION_SHADER;
-	case 		  ShaderObject::GEOMETRY_STAGE: return GL_GEOMETRY_SHADER;
-	case 		  ShaderObject::FRAGMENT_STAGE: return GL_FRAGMENT_SHADER;
-	case 		   ShaderObject::COMPUTE_STAGE: return GL_COMPUTE_SHADER;
-	default: return 0;
-	}
-} */
+#include "ShaderSources.inl"
 
 }
 

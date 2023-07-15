@@ -26,13 +26,19 @@ int main(void)
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
 	plp::ShaderProgram::implementationLimits(std::cout);
-	plp::ShaderObject::getVertexShaderTexture()->outputProperties(std::cout);
-	plp::ShaderObject::getFragmentShaderTexture()->outputProperties(std::cout);
 
 	auto shader = std::make_shared<plp::ShaderProgram>();
-	shader->addShader(plp::ShaderObject::getVertexShaderTexture());
-	shader->addShader(plp::ShaderObject::getFragmentShaderTexture());
+
+	auto vert = plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE);
+	vert->outputProperties(std::cout);
+	shader->addShader(vert);
+
+	auto frag = plp::ShaderObject::getShader(plp::FRAGMENT_TEXTURE_SOURCE);
+	frag->outputProperties(std::cout);
+	shader->addShader(frag);
+
 	shader->load();
+	
 	shader->outputProperties(std::cout);
 	shader->outputInterface(std::cout);
 
