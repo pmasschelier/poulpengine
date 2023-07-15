@@ -11,6 +11,19 @@ layout (std140) uniform Camera
 	vec3 position;
 };
 
+in gl_PerVertex
+{
+	vec4 gl_Position;
+	float gl_PointSize;
+	float gl_ClipDistance[];
+} gl_in[gl_MaxPatchVertices];
+
+out gl_PerVertex {
+	vec4 gl_Position;
+	float gl_PointSize;
+	float gl_ClipDistance[];
+};
+
 out VS_OUT {
 	vec3 wPos;
 	vec3 wNormal;

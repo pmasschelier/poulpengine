@@ -12,6 +12,13 @@ in gl_PerVertex
 	float gl_ClipDistance[];
 } gl_in[gl_MaxPatchVertices];
 
+out gl_PerVertex
+{
+	vec4 gl_Position;
+	float gl_PointSize;
+	float gl_ClipDistance[];
+} gl_out[];
+
 layout (std140) uniform Camera
 {
 	mat4 projection;
@@ -22,7 +29,6 @@ layout (std140) uniform Camera
 
 void main()
 {
-
     // ----------------------------------------------------------------------
     // pass attributes through
     gl_out[gl_InvocationID].gl_Position = gl_in[gl_InvocationID].gl_Position;

@@ -2,6 +2,20 @@
 layout (triangles) in;
 layout (line_strip, max_vertices = 6) out;
 
+in gl_PerVertex
+{
+	vec4 gl_Position;
+	float gl_PointSize;
+	float gl_ClipDistance[];
+} gl_in[];
+
+out gl_PerVertex
+{
+	vec4 gl_Position;
+	float gl_PointSize;
+	float gl_ClipDistance[];
+};
+
 in VS_OUT {
 	vec3 wPos;
     vec3 wNormal;

@@ -12,23 +12,24 @@ Model::Model(std::shared_ptr<RawModel> model,
 
 
 
+Model::Model(std::shared_ptr<RawModel> model,
+			std::shared_ptr<ProgramPipeline> pipeline) :
+	model(model), pipeline(pipeline)
+{
+	texturesId.fill(0);
+}
+
 constexpr GLbitfield 
 	mapping_flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT,
 	storage_flags = GL_DYNAMIC_STORAGE_BIT | mapping_flags;
 
-Model::Model(std::shared_ptr<RawModel> model,
-			std::shared_ptr<ShaderProgram> shader,
-			Material const& material) :
-	material(material), model(model), shader(shader)
-{
-	texturesId.fill(0);
-
-	glCreateBuffers(1, &m_materialUBO);
-	glNamedBufferStorage(m_materialUBO, sizeof(Material), &material, storage_flags);
-}
-
 void Model::setMaterial(Material const& material)
 {
+	if(!m_materialUBO) {
+		glCreateBuffers(1, &m_materialUBO);
+		glNamedBufferStorage(m_materialUBO, sizeof(Material), &material, storage_flags);
+	}
+
 	this->material = material;
 	glNamedBufferSubData(m_materialUBO, 0, sizeof(Material), &material);
 }
@@ -43,7 +44,11 @@ void Model::addTexture(std::shared_ptr<Texture2D> const& texture, std::size_t un
 
 void Model::render() const {
 	// shader->setUniform("model", transform);
-	ShaderProgram::bind(shader->getID());
+	if(shader)
+		ShaderProgram::bind(shader->getID());
+	if(pipeline)
+		ProgramPipeline::bind(pipeline->getId());
+
 
 	[[unlikely]] if(!cullFace)
 		glDisable(GL_CULL_FACE);
@@ -76,7 +81,10 @@ void Model::render() const {
 	[[unlikely]] if(!cullFace)
 		glEnable(GL_CULL_FACE);
 	
-	ShaderProgram::bind(0);
+	if(shader)
+		ShaderProgram::bind(0);
+	if(pipeline)
+		ProgramPipeline::bind(0);
 }
 
 void Model::setCullFace(bool activate)

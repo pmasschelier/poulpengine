@@ -15,8 +15,8 @@ struct Light {
 
 layout (std140) uniform Lights
 {
-	Light lights[128];	// 64 bytes, align 16
 	uint nb_lights;		// 4 bytes = align 4
+	Light lights[32];	// 64 bytes, align 16
 };
 
 layout (std140) uniform Camera
@@ -67,23 +67,11 @@ vec3 CalcLight(Light light, vec3 viewDir)
 	return (ambient + diffuse + specular) * light.color;
 } 
 
-
 void main()
 {
-    /*float ambientStrength = 0.1;
-    float ambient = ambientStrength;
-
-	float diff = max(- dot(wNormal, lights[0].direction), 0.0);
-	float diffuse = diff;
-
-	vec3 viewDir = normalize(position - wPos);
-	vec3 reflectDir = reflect(-lights[0].direction, wNormal);
-
-	float spec = pow(max(-dot(viewDir, reflectDir), 0.0), 32);
-	float specularStrength = 0.5;
-	float specular = specularStrength * spec; 
-
-	float intensity = ambient + diffuse + specular;*/
-	vec3 color = CalcLight(lights[0], normalize(wPos - position));
+	vec3 color = vec3(0.0);
+	vec3 viewDir = normalize(wPos - position);
+	for(uint i = 0; i < nb_lights; i++)
+		color += CalcLight(lights[i], viewDir);
 	FragColor = vec4(color, 1.0);
 }

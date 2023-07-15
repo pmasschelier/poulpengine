@@ -3,7 +3,6 @@
 
 #include <array>
 #include <unordered_map>
-#include <optional>
 #include <vector>
 
 #include "ShaderObject.hpp"
@@ -47,8 +46,8 @@ public:
 
     ~ShaderProgram();
 
-	static std::optional<ShaderProgram>
-	createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType);
+	static std::shared_ptr<ShaderProgram>
+	createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType, bool retrievable = false);
 
 	void outputInterface(std::ostream& out) const;
 
@@ -85,6 +84,10 @@ public:
 
     bool linkedSuccessfully() const;
 
+	bool isSeparable() const;
+
+	bool isRetrievable() const;
+
     void setUniform(const std::string &name, bool value);  
     void setUniform(const std::string &name, int value);   
     void setUniform(const std::string &name, float value);
@@ -111,6 +114,9 @@ private:
 
 	GLuint m_id{};
 	GLuint m_types{};
+
+	bool separable = false;
+	bool retrievable = false;
 
 	mutable std::unordered_map<std::string, GLint> locations;
 };

@@ -83,7 +83,7 @@ std::string loadFile(std::filesystem::path const& path)
 ShaderObject::ShaderObject(GLenum shaderType) : type(shaderType)
 {
 	id = glCreateShader(shaderType);
-#ifdef DEBUG
+#ifndef NDEBUG
 	std::cout << "Shader object n°" << id << " created." << std::endl;
 #endif
 }
@@ -99,7 +99,7 @@ ShaderObject::~ShaderObject()
 {
 	if(glIsShader(id)) {
 		glDeleteShader(id);
-#ifdef DEBUG
+#ifndef NDEBUG
 		std::cout << "Shader object n°" << id << " deleted." << std::endl;
 #endif
 	}
@@ -138,15 +138,23 @@ bool ShaderObject::loadFromFile(std::filesystem::path const& filename) {
 	return loadFromMemory(source, filename.c_str());
 }
 
+inline bool isShaderType(GLenum type) {
+	return type == GL_VERTEX_SHADER 
+	|| type == GL_TESS_CONTROL_SHADER 
+	|| type == GL_TESS_EVALUATION_SHADER 
+	|| type == GL_GEOMETRY_SHADER
+	|| type == GL_FRAGMENT_SHADER
+	|| type == GL_COMPUTE_SHADER;
+}
+
 bool ShaderObject::loadFromMemory(std::string_view const& source, std::string_view const& name)
 {
-#ifdef DEBUG
-	if(!SHADER_TYPES.contains(type)) {
+#ifndef NDEBUG
+	if(!isShaderType(type)) {
         std::stringstream sstr;
 		sstr << "Shader type unknown for: " << name << " (type : " << std::hex	 << type << ")" << std::endl;
-        throw std::runtime_error(sstr.str());
+        return false;
 	}
-
 	std::cout << "Reading shader source: " << (name.empty() ? source : name) << std::endl;
 #endif
 	

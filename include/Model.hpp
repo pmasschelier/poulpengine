@@ -3,7 +3,7 @@
 
 #include "RawModel.hpp"
 #include "SceneNode.hpp"
-#include "ShaderProgram.hpp"
+#include "ProgramPipeline.hpp"
 #include "Texture2D.hpp"
 
 #include <array>
@@ -25,8 +25,7 @@ public:
 			std::shared_ptr<ShaderProgram> shader);
 
 	Model  (std::shared_ptr<RawModel> model,
-			std::shared_ptr<ShaderProgram> shader,
-			Material const& material);
+			std::shared_ptr<ProgramPipeline> shader);
 
 	void setMaterial(Material const& material);
 	
@@ -44,7 +43,9 @@ protected:
 	GLuint m_materialUBO{};
 
 	std::shared_ptr<RawModel> model;
+
 	std::shared_ptr<ShaderProgram> shader;
+	std::shared_ptr<ProgramPipeline> pipeline;
 
 	std::array<std::shared_ptr<Texture2D>, 16> textures;
 	std::array<GLuint, 16> texturesId;

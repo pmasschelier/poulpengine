@@ -28,8 +28,9 @@ public:
 	};
 
 	struct LightsUniformData {
-		Light lights[MAX_LIGHT_NUMBER];
 		uint32_t nb_lights;
+		uint32_t padding[3];
+		Light lights[MAX_LIGHT_NUMBER];
 	};
 
 	LightManager();
