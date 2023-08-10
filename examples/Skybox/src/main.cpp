@@ -90,6 +90,15 @@ int main(void)
 		"ressources/skybox/skybox_nz.jpg",
 	});
 
+	/* skybox.loadFromFiles({
+		"ressources/skybox/left.png",
+		"ressources/skybox/right.png",
+		"ressources/skybox/top.png",
+		"ressources/skybox/bottom.png",
+		"ressources/skybox/front.png",
+		"ressources/skybox/back.png",
+	}); */
+
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::createTeapot());
 
 	auto shaderCommon = std::make_shared<plp::ShaderProgram>();

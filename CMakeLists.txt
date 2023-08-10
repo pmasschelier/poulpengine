@@ -39,6 +39,8 @@ endif()
 # Find required packages
 find_package(GLEW REQUIRED)
 
+add_subdirectory(externals/freetype2)
+
 # Add the include directories
 include_directories(include externals/stb)
 include_directories(include externals/freetype2/include)

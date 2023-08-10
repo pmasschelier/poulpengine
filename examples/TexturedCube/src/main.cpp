@@ -52,18 +52,6 @@ int main(void)
 	plp::Model cubeModel(cube, shader);
 	cubeModel.addTexture(craftingTex);
 
-	/*
-	plp::Skybox skybox;
-
-	skybox.loadFromFiles({
-		"ressources/skybox/left.png",
-		"ressources/skybox/right.png",
-		"ressources/skybox/top.png",
-		"ressources/skybox/bottom.png",
-		"ressources/skybox/front.png",
-		"ressources/skybox/back.png",
-	}); */
-
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
 
@@ -78,7 +66,6 @@ int main(void)
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
 		cubeModel.render();
-		// skybox.render();
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
