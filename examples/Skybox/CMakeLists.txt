@@ -11,12 +11,18 @@ find_package(glfw3 REQUIRED)
 
 # Add the include directories
 include_directories(include)
+include_directories(../../externals/imgui ../../externals/imgui/backends)
 
 # Add the source files for the TexturedCube example
 file(GLOB EXAMPLE_SOURCES src/*.cpp ../common/common.cpp)
+file(GLOB IMGUI_SOURCES
+	../../externals/imgui/*.cpp
+	../../externals/imgui/backends/imgui_impl_glfw.cpp
+	../../externals/imgui/backends/imgui_impl_opengl3.cpp
+)
 
 # Create an executable from the source files
-add_executable(${PROJECT_NAME} ${EXAMPLE_SOURCES})
+add_executable(${PROJECT_NAME} ${EXAMPLE_SOURCES} ${IMGUI_SOURCES})
 
 add_custom_command(
 	TARGET ${PROJECT_NAME}

@@ -50,7 +50,7 @@
 namespace plp
 {
 ////////////////////////////////////////////////////////////
-void Image::create(const Vector2u& size, const Color& color)
+void Image::create(const Vector2u& size, const ByteColor& color)
 {
     if (size.x && size.y)
     {
@@ -154,7 +154,7 @@ Vector2u Image::getSize() const
 
 
 ////////////////////////////////////////////////////////////
-void Image::createMaskFromColor(const Color& color, std::uint8_t alpha)
+void Image::createMaskFromColor(const ByteColor& color, std::uint8_t alpha)
 {
     // Make sure that the image is not empty
     if (!m_pixels.empty())
@@ -261,7 +261,7 @@ void Image::createMaskFromColor(const Color& color, std::uint8_t alpha)
 
 
 ////////////////////////////////////////////////////////////
-void Image::setPixel(const Vector2u& coords, const Color& color)
+void Image::setPixel(const Vector2u& coords, const ByteColor& color)
 {
     std::uint8_t* pixel = &m_pixels[(coords.x + coords.y * m_size.x) * 4];
     *pixel++            = color.r;
@@ -272,10 +272,10 @@ void Image::setPixel(const Vector2u& coords, const Color& color)
 
 
 ////////////////////////////////////////////////////////////
-Color Image::getPixel(const Vector2u& coords) const
+ByteColor Image::getPixel(const Vector2u& coords) const
 {
     const std::uint8_t* pixel = &m_pixels[(coords.x + coords.y * m_size.x) * 4];
-    return Color(pixel[0], pixel[1], pixel[2], pixel[3]);
+    return ByteColor({pixel[0], pixel[1], pixel[2], pixel[3]});
 }
 
 

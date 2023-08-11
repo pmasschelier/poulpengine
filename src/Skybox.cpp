@@ -52,8 +52,8 @@ void main()
 Skybox::Skybox()
 {
     if(!shader.linkedSuccessfully()) {
-        shader.addSource(vertexShader, GL_VERTEX_SHADER);
-        shader.addSource(fragmentShader, GL_FRAGMENT_SHADER);
+        shader.addSource(vertexShader, GL_VERTEX_SHADER, "Default Skybox Vertex Shader");
+        shader.addSource(fragmentShader, GL_FRAGMENT_SHADER, "Default Skybox Fragment Shader");
         shader.load();
     }
 

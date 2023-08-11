@@ -64,7 +64,7 @@ public:
     /// \param color Fill color
     ///
     ////////////////////////////////////////////////////////////
-    void create(const Vector2u& size, const Color& color = Color());
+    void create(const Vector2u& size, const ByteColor& color = ByteColor());
 
     ////////////////////////////////////////////////////////////
     /// \brief Create the image from an array of pixels
@@ -186,7 +186,7 @@ public:
     /// \param alpha Alpha value to assign to transparent pixels
     ///
     ////////////////////////////////////////////////////////////
-    void createMaskFromColor(const Color& color, std::uint8_t alpha = 0);
+    void createMaskFromColor(const ByteColor& color, std::uint8_t alpha = 0);
 
     ////////////////////////////////////////////////////////////
     /// \brief Copy pixels from another image onto this one
@@ -238,7 +238,7 @@ public:
     /// \see getPixel
     ///
     ////////////////////////////////////////////////////////////
-    void setPixel(const Vector2u& coords, const Color& color);
+    void setPixel(const Vector2u& coords, const ByteColor& color);
 
     ////////////////////////////////////////////////////////////
     /// \brief Get the color of a pixel
@@ -254,7 +254,7 @@ public:
     /// \see setPixel
     ///
     ////////////////////////////////////////////////////////////
-    Color getPixel(const Vector2u& coords) const;
+    ByteColor getPixel(const Vector2u& coords) const;
 
     ////////////////////////////////////////////////////////////
     /// \brief Get a read-only pointer to the array of pixels

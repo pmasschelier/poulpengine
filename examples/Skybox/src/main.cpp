@@ -9,10 +9,13 @@
 
 #include <ranges>
 
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
 
-std::vector<std::string> names;
+std::vector<const char*> names;
 std::vector<plp::Model::Material> materials;
-std::size_t currentMaterial{};
+int currentMaterial{};
 
 void loadMaterial(std::filesystem::path const& filename) {
 	std::ifstream file(filename);
@@ -20,44 +23,59 @@ void loadMaterial(std::filesystem::path const& filename) {
     std::string str;
 
     if(file) {
+#ifndef NDEBUG
+		std::cout << std::endl;
+		std::cout << std::setfill('-') << std::setw(20) << "";
+		std::cout << " Materials ";
+		std::cout << std::setfill('-') << std::setw(20) << "" << std::endl;
+#endif
         std::getline(file, str);
         while(!file.eof()) {
             plp::Model::Material m;
             char c;
             std::stringstream name;
-            while(file.get(c) && c != '\t')
+            while(file.get(c) && c != '\t') {
+				if(c == '\n') continue;
                 name << c;
+			}
             file >> m.ambient.x >> m.ambient.y >> m.ambient.z;
             file >> m.diffuse.x >> m.diffuse.y >> m.diffuse.z;
             file >> m.specular.x >> m.specular.y >> m.specular.z;
             file >> m.shininess;
             m.shininess *= 128.f;
-#ifdef DEBUG
-            std::cout << name.str() << std::endl;
-            std::cout << m.ambiant.x << " - " << m.ambiant.y << " - " << m.ambiant.z << std::endl;
-            std::cout << m.diffuse.x << " - " << m.diffuse.y << " - " << m.diffuse.z << std::endl;
-            std::cout << m.specular.x << " - " << m.specular.y << " - " << m.specular.z << std::endl;
-            std::cout << m.shininess << std::endl;
+#ifndef NDEBUG
+            std::cout << name.str() << " : " << std::endl;
+            std::cout << "\tambient:\t" << m.ambient.x << " - " << m.ambient.y << " - " << m.ambient.z << std::endl;
+            std::cout << "\tdiffuse:\t" << m.diffuse.x << " - " << m.diffuse.y << " - " << m.diffuse.z << std::endl;
+            std::cout << "\tspecular:\t" << m.specular.x << " - " << m.specular.y << " - " << m.specular.z << std::endl;
+            std::cout << "\tshininess:\t" << m.shininess << std::endl;
 #endif
-			names.push_back(name.str());
+			names.push_back(strdup(name.str().c_str()));
             materials.push_back(m);
         }
     }
 }
 
 bool showNormals = false;
+extern bool wireframeMode;
+extern bool captureInput;
 
 void update(GLFWwindow* window, plp::Model& teapot) {
+	static int lastMaterial = currentMaterial;
+	
 	commonKeyboardUpdate(window);
 
-	if(keyboard.key[GLFW_KEY_SPACE]) {
-		keyboard.key[GLFW_KEY_SPACE] = false;
-		currentMaterial = (currentMaterial + 1) % materials.size();
-		teapot.setMaterial(materials[currentMaterial]);
-	}
 	if(keyboard.key[GLFW_KEY_N]) {
 		keyboard.key[GLFW_KEY_N] = false;
 		showNormals = !showNormals;
+	}
+	if(keyboard.key[GLFW_KEY_B]) {
+		keyboard.key[GLFW_KEY_B] = false;
+		currentMaterial = (currentMaterial + 1) % materials.size();
+	}
+	if(currentMaterial != lastMaterial) {
+		teapot.setMaterial(materials[currentMaterial]);
+		lastMaterial = currentMaterial;
 	}
 
 	keyboard.ack = true;
@@ -66,7 +84,7 @@ void update(GLFWwindow* window, plp::Model& teapot) {
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
-	GLFWwindow* window = glfw_init("Skybox reflection", WSIZE);
+	GLFWwindow* window = glfw_init("Teapot and skybox", WSIZE);
 
 	if(!window)
 		return EXIT_FAILURE;
@@ -76,7 +94,7 @@ int main(void)
 	
 	camera = std::make_unique<plp::Camera>();
 	camera->setRatio(WSIZE.x / WSIZE.y);
-	camera->setPosition({ 0.f, 2.f, -5.f });
+	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
 	plp::Skybox skybox;
@@ -138,6 +156,15 @@ int main(void)
 	teapotModel.setMaterial(materials[currentMaterial]);
 	teapotModel.setCullFace(false);
 
+	// Setup Dear ImGui context
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+
+	// Setup Platform/Renderer backends
+	ImGui_ImplGlfw_InitForOpenGL(window, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
+	ImGui_ImplOpenGL3_Init();
+
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
 
@@ -147,7 +174,42 @@ int main(void)
 		elapsedTime = currentTime - lastTime;
 		lastTime = currentTime;
 
+		glfwPollEvents();
 		update(window, teapotModel);
+
+		if(captureInput) {
+			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;     // Disable Keyboard Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;     // Disable Gamepad Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NoMouse;     // Disable Mouse Controls
+		}
+		else {
+			io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;     // Enable Gamepad Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;     // Disable Mouse Controls
+		}
+
+		// Start the Dear ImGui frame
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		{
+			ImGui::Begin("Teapot options");
+
+			ImGui::Checkbox("Capture events (Press P)", &captureInput);
+			ImGui::Checkbox("Show normals (Press N)", &showNormals);
+			ImGui::Checkbox("Wireframe mode (Press W)", &wireframeMode);
+
+			ImGui::SeparatorText("Teapot material");
+			ImGui::Combo("##Teapot material", &currentMaterial, names.data(), names.size());
+
+			ImGui::SeparatorText("Statistics");
+			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+
+			ImGui::End();
+		}
+		
+		//ImGui::ShowDemoWindow(); // Show demo window! :)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
@@ -160,10 +222,16 @@ int main(void)
 		}
 		
 		skybox.render();
+		
+		ImGui::Render();
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 		glfwSwapBuffers(window);
-		glfwPollEvents();
 	}
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
 	
 	return EXIT_SUCCESS;
 }

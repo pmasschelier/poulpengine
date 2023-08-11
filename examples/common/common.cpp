@@ -1,6 +1,8 @@
 
 #include "common.hpp"
 
+bool wireframeMode = false;
+bool captureInput = true;
 
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
@@ -39,7 +41,7 @@ GLFWwindow* glfw_init(std::string_view const& title, glm::ivec2 wsize) {
 	}
 
 	glfwMakeContextCurrent(window);
-	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
+	//glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetKeyCallback(window, glfw_key_callback);
 	glfwSetCursorPosCallback(window, glfw_mouse_callback); 
@@ -58,6 +60,11 @@ void glfw_mouse_callback([[maybe_unused]]GLFWwindow* window, double xpos, double
 	static bool firstMouse = true;
 	static double lastX, lastY;
 
+	glfwSetInputMode(window, GLFW_CURSOR, captureInput ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+
+	if(!captureInput)
+		return;
+
     if (firstMouse)
     {
         lastX = xpos;
@@ -65,11 +72,10 @@ void glfw_mouse_callback([[maybe_unused]]GLFWwindow* window, double xpos, double
         firstMouse = false;
     }
   
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos; 
+    float xoffset = std::clamp(xpos - lastX, -200., 200.);
+    float yoffset = std::clamp(lastY - ypos, -200., 200.); 
     lastX = xpos;
     lastY = ypos;
-
     camera->moveView({ xoffset, yoffset }, elapsedTime);
 }
 
@@ -84,8 +90,6 @@ void glfw_key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unu
 	}
 }
 
-
-
 void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, int height)
 {
     plp::setViewPort({0, 0, width, height});
@@ -93,7 +97,33 @@ void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int wid
 }
 
 void commonKeyboardUpdate(GLFWwindow* window) {
-	static bool wireframe = false;
+
+	if(keyboard.key[GLFW_KEY_P]) {
+		keyboard.key[GLFW_KEY_P] = false;
+		captureInput = !captureInput;
+	}
+	
+	if(keyboard.key[GLFW_KEY_W] || keyboard.key[GLFW_KEY_Z]) {
+		keyboard.key[GLFW_KEY_W] = keyboard.key[GLFW_KEY_Z] = false;
+		wireframeMode = !wireframeMode;
+	}
+	plp::setWireframeMode(wireframeMode); // Need to be here to be triggered by ImGUI too
+
+	if(keyboard.key[GLFW_KEY_S]) {
+		keyboard.key[GLFW_KEY_S] = false;
+		plp::Image screenshot;
+		int width, height;
+		glfwGetWindowSize(window, &width, &height);
+		plp::screenshot(glm::uvec2(width, height), screenshot);
+		if(!screenshot.saveToFile("screenshot.png"))
+			std::cerr << "Screenshot couldn't be saved as screenshot.png" << std::endl;
+		else
+			std::cout << "Screenshot saved as screenshot.png" << std::endl;
+	}
+
+	if(!captureInput)
+		return;
+
 	unsigned m{};
 
 	if(keyboard.key[GLFW_KEY_UP])
@@ -109,23 +139,5 @@ void commonKeyboardUpdate(GLFWwindow* window) {
 	if(keyboard.key[GLFW_KEY_LEFT_SHIFT])
 		m |= plp::Camera::DOWN; */
 	
-	if(keyboard.key[GLFW_KEY_W] || keyboard.key[GLFW_KEY_Z]) {
-		keyboard.key[GLFW_KEY_W] = keyboard.key[GLFW_KEY_Z] = false;
-
-		wireframe = !wireframe;
-		plp::setWireframeMode(wireframe);
-	}
-	if(keyboard.key[GLFW_KEY_S]) {
-		keyboard.key[GLFW_KEY_S] = false;
-		plp::Image screenshot;
-		int width, height;
-		glfwGetWindowSize(window, &width, &height);
-		plp::screenshot(glm::uvec2(width, height), screenshot);
-		if(!screenshot.saveToFile("screenshot.png"))
-			std::cerr << "Screenshot couldn't be saved as screenshot.png" << std::endl;
-		else
-			std::cout << "Screenshot saved as screenshot.png" << std::endl;
-	}
-
 	camera->move((plp::Camera::Movement) m, elapsedTime);
 }
