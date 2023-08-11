@@ -49,7 +49,7 @@ vec3 CalcLight(Light light, vec3 viewDir)
 
 	// specular shading
 	vec3 reflectDir = reflect(lightDir, wNormal);
-	float spec = pow(max(- dot(viewDir, reflectDir), 0.0), 32);// material.shininess);
+	float spec = pow(max(- dot(viewDir, reflectDir), 0.0), material.shininess);
 
 	// attenuation
 	/*float distance    = length(light.position - wPos);

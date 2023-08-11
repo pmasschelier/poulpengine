@@ -15,6 +15,7 @@
 
 std::vector<const char*> names;
 std::vector<plp::Model::Material> materials;
+plp::Model::Material currentMaterialCopy;
 int currentMaterial{};
 
 void loadMaterial(std::filesystem::path const& filename) {
@@ -43,6 +44,7 @@ void loadMaterial(std::filesystem::path const& filename) {
             file >> m.specular.x >> m.specular.y >> m.specular.z;
             file >> m.shininess;
             m.shininess *= 128.f;
+			//m.shininess = 0.f;
 #ifndef NDEBUG
             std::cout << name.str() << " : " << std::endl;
             std::cout << "\tambient:\t" << m.ambient.x << " - " << m.ambient.y << " - " << m.ambient.z << std::endl;
@@ -53,6 +55,8 @@ void loadMaterial(std::filesystem::path const& filename) {
 			names.push_back(strdup(name.str().c_str()));
             materials.push_back(m);
         }
+
+		currentMaterialCopy = materials[currentMaterial];
     }
 }
 
@@ -74,9 +78,10 @@ void update(GLFWwindow* window, plp::Model& teapot) {
 		currentMaterial = (currentMaterial + 1) % materials.size();
 	}
 	if(currentMaterial != lastMaterial) {
-		teapot.setMaterial(materials[currentMaterial]);
+		currentMaterialCopy = materials[currentMaterial];
 		lastMaterial = currentMaterial;
 	}
+	teapot.setMaterial(currentMaterialCopy);
 
 	keyboard.ack = true;
 }
@@ -153,7 +158,7 @@ int main(void)
 
 	loadMaterial("ressources/materials.csv");
 	plp::Model teapotModel(rawteapot, pipeline);
-	teapotModel.setMaterial(materials[currentMaterial]);
+	teapotModel.setMaterial(currentMaterialCopy);
 	teapotModel.setCullFace(false);
 
 	// Setup Dear ImGui context
@@ -178,14 +183,14 @@ int main(void)
 		update(window, teapotModel);
 
 		if(captureInput) {
-			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;     // Disable Keyboard Controls
-			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;     // Disable Gamepad Controls
-			io.ConfigFlags |= ImGuiConfigFlags_NoMouse;     // Disable Mouse Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;	// Disable Keyboard Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;	// Disable Gamepad Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NoMouse;				// Disable Mouse Controls
 		}
 		else {
-			io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
-			io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;     // Enable Gamepad Controls
-			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;     // Disable Mouse Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;	// Enable Keyboard Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;	// Enable Gamepad Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;			// Disable Mouse Controls
 		}
 
 		// Start the Dear ImGui frame
@@ -202,14 +207,20 @@ int main(void)
 
 			ImGui::SeparatorText("Teapot material");
 			ImGui::Combo("##Teapot material", &currentMaterial, names.data(), names.size());
+			ImGui::Text("Ambient color");
+			ImGui::ColorEdit3("##AmbientEdit", &currentMaterialCopy.ambient.r, ImGuiColorEditFlags_Float);
+			ImGui::Text("Diffuse color");
+			ImGui::ColorEdit3("##DiffuseEdit", &currentMaterialCopy.diffuse.r, ImGuiColorEditFlags_Float);
+			ImGui::Text("Specular color");
+			ImGui::ColorEdit3("##SpecularEdit", &currentMaterialCopy.specular.r, ImGuiColorEditFlags_Float);
+			ImGui::Text("Shininess");
+			ImGui::SliderFloat("##ShininessEdit", &currentMaterialCopy.shininess, 0.f, 128.f, "%.f");
 
 			ImGui::SeparatorText("Statistics");
 			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
 			ImGui::End();
 		}
-		
-		//ImGui::ShowDemoWindow(); // Show demo window! :)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
