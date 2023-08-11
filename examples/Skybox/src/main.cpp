@@ -73,8 +73,8 @@ void update(GLFWwindow* window, plp::Model& teapot) {
 		keyboard.key[GLFW_KEY_N] = false;
 		showNormals = !showNormals;
 	}
-	if(keyboard.key[GLFW_KEY_B]) {
-		keyboard.key[GLFW_KEY_B] = false;
+	if(keyboard.key[GLFW_KEY_SPACE]) {
+		keyboard.key[GLFW_KEY_SPACE] = false;
 		currentMaterial = (currentMaterial + 1) % materials.size();
 	}
 	if(currentMaterial != lastMaterial) {
@@ -90,6 +90,7 @@ int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
 	GLFWwindow* window = glfw_init("Teapot and skybox", WSIZE);
+	glfwMaximizeWindow(window);
 
 	if(!window)
 		return EXIT_FAILURE;
@@ -172,6 +173,7 @@ int main(void)
 
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
+	plp::Model::QueryData data;
 
 	while(!glfwWindowShouldClose(window)) {
 
@@ -205,7 +207,7 @@ int main(void)
 			ImGui::Checkbox("Show normals (Press N)", &showNormals);
 			ImGui::Checkbox("Wireframe mode (Press W)", &wireframeMode);
 
-			ImGui::SeparatorText("Teapot material");
+			ImGui::SeparatorText("Teapot material (Press Space)");
 			ImGui::Combo("##Teapot material", &currentMaterial, names.data(), names.size());
 			ImGui::Text("Ambient color");
 			ImGui::ColorEdit3("##AmbientEdit", &currentMaterialCopy.ambient.r, ImGuiColorEditFlags_Float);
@@ -217,6 +219,8 @@ int main(void)
 			ImGui::SliderFloat("##ShininessEdit", &currentMaterialCopy.shininess, 0.f, 128.f, "%.f");
 
 			ImGui::SeparatorText("Statistics");
+			ImGui::Text("Patches passed : %d", data.tess_control_shader_patches);
+			ImGui::Text("Primitives generated : %d", data.primitives_generated);;
 			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
 			ImGui::End();
@@ -224,7 +228,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		teapotModel.render();
+		teapotModel.render(plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED, &data);
 		if(showNormals){
 			pipeline->useProgramStages(shaderNormals, GL_GEOMETRY_SHADER_BIT | GL_FRAGMENT_SHADER_BIT);
 			teapotModel.render();
