@@ -27,7 +27,11 @@ struct ProgramInterface
 	std::vector<Prop> props;
 };
 
+class ProgramPipeline;
+
 class ShaderProgram {
+
+	friend ProgramPipeline;
 
 public:
 

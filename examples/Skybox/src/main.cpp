@@ -145,8 +145,8 @@ int main(void)
 	}
 
 	auto pipeline = std::make_shared<plp::ProgramPipeline>();
-	pipeline->useProgramStages(shaderCommon, GL_VERTEX_SHADER_BIT | GL_TESS_CONTROL_SHADER_BIT | GL_TESS_EVALUATION_SHADER_BIT);
-	pipeline->useProgramStages(teapotLighting, GL_FRAGMENT_SHADER_BIT);
+	pipeline->useProgram(shaderCommon);
+	pipeline->useProgram(teapotLighting);
 	
 	plp::LightManager lightman;
 	lightman.addDirectionalLight({ 0.f, -2.f, 5.f }, glm::vec3(1.f));

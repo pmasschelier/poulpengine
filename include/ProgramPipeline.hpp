@@ -16,6 +16,8 @@ public:
 
 	~ProgramPipeline();
 
+	bool useProgram(std::shared_ptr<ShaderProgram> const& program);
+
 	bool useProgramStages(std::shared_ptr<ShaderProgram> const& program, GLbitfield stages);
 
 	void removeProgram(std::shared_ptr<ShaderProgram> const& program);
