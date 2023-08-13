@@ -533,10 +533,6 @@ void Text::ensureGeometryUpdate() const
     m_bounds.width  = maxX - minX;
     m_bounds.height = maxY - minY;
 
-	for(glm::vec4& vert : m_vertices) {
-		std::cout << vert.x << ", " << vert.y << ", " << vert.z << ", " << vert.w << std::endl;
-	}
-
 	m_rawmodel.updateStreamingVertexAttribute(std::span(m_vertices));
 }
 

@@ -51,3 +51,11 @@ glm::uvec2 Texture2DStorage<T>::getSize() const
 {
 	return m_size;
 }
+
+////////////////////////////////////////////////////////////
+template<GLenum T>
+void Texture2DStorage<T>::swap(Texture2DStorage<T>& right) noexcept
+{
+	Texture::swap(right);
+	std::swap(m_size, right.m_size);
+}

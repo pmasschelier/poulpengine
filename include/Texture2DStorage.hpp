@@ -41,6 +41,15 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard]] glm::uvec2 getSize() const;
 
+	////////////////////////////////////////////////////////////
+    /// \brief Swap the contents of this texture with those of another
+    ///
+    /// \param right Instance to swap with
+    ///
+    ////////////////////////////////////////////////////////////
+	using Texture::swap;
+    void swap(Texture2DStorage<T>& right) noexcept;
+
 protected:
 
     glm::uvec2 m_size; //!< Public texture size

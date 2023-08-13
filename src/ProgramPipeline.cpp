@@ -16,7 +16,6 @@ ProgramPipeline::~ProgramPipeline()
 
 bool ProgramPipeline::useProgram(std::shared_ptr<ShaderProgram> const& program)
 {
-	std::cout << "TYPES : " << program->m_types << std::endl;
 	GLbitfield stages = program->m_types;
 	return useProgramStages(program, stages);
 }

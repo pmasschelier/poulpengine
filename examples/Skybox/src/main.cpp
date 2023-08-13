@@ -180,7 +180,7 @@ int main(void)
 	/* plp::Font font;
 	font.loadFromFile("ressources/arial.ttf");
 	plp::Text text(font);
-	text.setString("Petit texte"); */
+	text.setString("AVCDEFGHIJKLMNOP"); */
 
 	while(!glfwWindowShouldClose(window)) {
 
