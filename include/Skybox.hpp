@@ -26,8 +26,6 @@ public:
 private:
     std::shared_ptr<CubemapTexture> m_cubemapTex;
 
-    GLuint m_vertexbuffer, m_VAO;
-
     static ShaderProgram shader;
 };
 	

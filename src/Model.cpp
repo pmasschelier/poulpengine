@@ -119,27 +119,16 @@ void Model::render(const std::uint32_t queries, QueryData* data) const {
 
 	glBindTextures(0, texturesId.size(), texturesId.data());
 	
-	glBindVertexArray(model->getVAO());
 
 	if(m_materialUBO) {
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
 	}
 
-	if(model->isPatches()) {
-		glPatchParameteri(GL_PATCH_VERTICES, model->getPatchSize());
-		glDrawArrays(GL_PATCHES, 0, model->getSize());
-	}
-	else if(model->hasElements())
-		glDrawElements(GL_TRIANGLES, model->getSize(), GL_UNSIGNED_INT, nullptr);
-	else
-		glDrawArrays(GL_TRIANGLES, 0, model->getSize());
-
+	model->draw();
 	
 	if(m_materialUBO) {
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, 0);
 	}
-	
-	glBindVertexArray(0);
 
 
 	[[unlikely]] if(!cullFace)

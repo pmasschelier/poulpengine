@@ -170,74 +170,11 @@ void Texture2D::update(const Texture2D& texture, const Vector2u& dest)
     if (!m_texture || !texture.m_texture)
 		return;
 	
-
-	// Removed GLEXT_framebuffer_object test as it is code since 3.0
-	// Removed GLEXT_framebuffer_blit test as it is core since 3.0
-	
-	// Save the current bindings so we can restore them after we are done
-	GLint readFramebuffer = 0;
-	GLint drawFramebuffer = 0;
-
-	glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
-	glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
-
-	// Create the framebuffers
-	GLuint sourceFrameBuffer = 0;
-	GLuint destFrameBuffer   = 0;
-	glCreateFramebuffers(1, &sourceFrameBuffer);
-	glCreateFramebuffers(1, &destFrameBuffer);
-
-	if (!sourceFrameBuffer || !destFrameBuffer)
-	{
-		std::cerr << "Cannot copy texture, failed to create a frame buffer object" << std::endl;
-		return;
-	}
-
-	// Link the source texture to the source frame buffer
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, sourceFrameBuffer);
-	glFramebufferTexture2D( GL_READ_FRAMEBUFFER,
-							GL_COLOR_ATTACHMENT0,
-							GL_TEXTURE_2D,
-							m_texture,
-							0);
-
-	// Link the destination texture to the destination frame buffer
-	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, destFrameBuffer);
-	glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture, 0);
-
-	// A final check, just to be sure...
-	GLenum sourceStatus;
-	sourceStatus = glCheckFramebufferStatus(GL_READ_FRAMEBUFFER);
-
-	GLenum destStatus;
-	destStatus = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER);
-
-	if ((sourceStatus == GL_FRAMEBUFFER_COMPLETE) && (destStatus == GL_FRAMEBUFFER_COMPLETE))
-	{
-		// Blit the texture contents from the source to the destination texture
-		glBlitFramebuffer(0,
-			texture.m_pixelsFlipped ? static_cast<GLint>(texture.m_size.y) : 0,
-			static_cast<GLint>(texture.m_size.x),
-			texture.m_pixelsFlipped ? 0 : static_cast<GLint>(texture.m_size.y), // Source rectangle, flip y if source is flipped
-			static_cast<GLint>(dest.x),
-			static_cast<GLint>(dest.y),
-			static_cast<GLint>(dest.x + texture.m_size.x),
-			static_cast<GLint>(dest.y + texture.m_size.y), // Destination rectangle
-			GL_COLOR_BUFFER_BIT,
-			GL_NEAREST);
-	}
-	else
-	{
-		std::cerr << "Cannot copy texture, failed to link texture to frame buffer" << std::endl;
-	}
-
-	// Restore previously bound framebuffers
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFramebuffer));
-	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
-
-	// Delete the framebuffers
-	glDeleteFramebuffers(1, &sourceFrameBuffer);
-	glDeleteFramebuffers(1, &destFrameBuffer);
+	glCopyImageSubData(
+		texture.getNativeHandle(), GL_TEXTURE_2D, 0, 0, 0, 0, 
+		getNativeHandle(), GL_TEXTURE_2D, 0, dest.x, dest.y, 0,
+		texture.getSize().x, texture.getSize().y, 1
+	);
 
 	// Set the parameters of this texture
 	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);

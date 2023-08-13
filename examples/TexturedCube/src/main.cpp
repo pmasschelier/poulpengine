@@ -3,6 +3,8 @@
 #include <Cube.hpp>
 #include <Model.hpp>
 #include <Skybox.hpp>
+#include <SFML-based/Font.hpp>
+#include <SFML-based/Text.hpp>
 
 void update(GLFWwindow* window) {
 	commonKeyboardUpdate(window);
@@ -46,10 +48,11 @@ int main(void)
 	if(!craftingTex->loadFromFile("ressources/crafting_table.png")) {
 		return EXIT_FAILURE;
 	}
+	// craftingTex->setSmooth(true);
 
 	auto cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1});
 
-	plp::Model cubeModel(cube, shader);
+	plp::Model cubeModel(cube, shader);	
 	cubeModel.addTexture(craftingTex);
 
 	double currentTime = glfwGetTime();

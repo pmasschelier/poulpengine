@@ -6,6 +6,8 @@
 #include <Teapot.hpp>
 #include <Model.hpp>
 #include <LightManager.hpp>
+#include <SFML-based/Font.hpp>
+#include <SFML-based/Text.hpp>
 
 #include <ranges>
 
@@ -175,6 +177,11 @@ int main(void)
 	double lastTime = currentTime;
 	plp::Model::QueryData data;
 
+	/* plp::Font font;
+	font.loadFromFile("ressources/arial.ttf");
+	plp::Text text(font);
+	text.setString("Petit texte"); */
+
 	while(!glfwWindowShouldClose(window)) {
 
 		currentTime = glfwGetTime();
@@ -221,7 +228,7 @@ int main(void)
 			ImGui::SeparatorText("Statistics");
 			ImGui::Text("Patches passed : %d", data.tess_control_shader_patches);
 			ImGui::Text("Primitives generated : %d", data.primitives_generated);;
-			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+			ImGui::Text("ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
 			ImGui::End();
 		}
@@ -237,7 +244,7 @@ int main(void)
 		}
 		
 		skybox.render();
-		
+
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 

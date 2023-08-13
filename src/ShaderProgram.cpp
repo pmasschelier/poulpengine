@@ -224,6 +224,11 @@ void ShaderProgram::setUniform(const std::string &name, glm::vec3 vec)
 	glProgramUniform3f(m_id, getUniformLocation(name), vec.x, vec.y, vec.z);
 }
 
+void ShaderProgram::setUniform(const std::string &name, glm::vec4 vec)
+{
+	glProgramUniform4f(m_id, getUniformLocation(name), vec.x, vec.y, vec.z, vec.w);
+}
+
 void ShaderProgram::setUniform(const std::string &name, glm::mat4 mat)
 {
 	glProgramUniformMatrix4fv(m_id, getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(mat));

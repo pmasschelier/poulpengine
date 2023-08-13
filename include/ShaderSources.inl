@@ -3,7 +3,7 @@
 namespace Sources {
 
 constexpr std::string_view VERTEX_PASSTHROUGH = R"(
-#version 460
+#version 460 core
 
 layout (location = 0) in vec3 aPos;
 
@@ -20,8 +20,43 @@ void main()
 }
 )";
 
+constexpr std::string_view VERTEX_2D_SPRITE = R"(
+#version 460 core
+
+layout(location = 0) in vec4 aVertex;
+
+uniform mat4 projection;
+
+out vec2 texCoords;
+
+void main()
+{
+	gl_Position = projection * vec4(aVertex.xy, 0.0, 1.0);
+	texCoords = aVertex.zw;
+}
+)";
+
+constexpr std::string_view FRAGMENT_COLOR_TEXTURE = R"(
+#version 460 core
+
+in vec2 texCoords;
+
+uniform sampler2D sampler;
+uniform vec4 color;
+
+out vec4 FragColor;
+
+void main()
+{
+	vec4 texel = texture(sampler, texCoords);
+	if(texel.a == 0.0)
+		discard;
+	FragColor = texel;
+}
+)";
+
 constexpr std::string_view VERTEX_COLORS = R"(
-#version 460
+#version 460 core
 
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec3 aColor;
@@ -51,7 +86,7 @@ void main()
 )";
 
 constexpr std::string_view FRAGMENT_COLORS = R"(
-#version 460
+#version 460 core
 
 in vec3 vertexColor;
 
@@ -63,7 +98,7 @@ void main() {
 )";
 
 constexpr std::string_view VERTEX_TEXTURE = R"(
-#version 460
+#version 460 core
 
 layout (location = 0) in vec3 aPos;
 layout (location = 2) in vec2 aTex;
@@ -93,7 +128,7 @@ void main()
 )";
 
 constexpr std::string_view FRAGMENT_TEXTURE = R"(
-#version 460
+#version 460 core
 
 in vec2 texCoords;
 
@@ -113,6 +148,10 @@ constexpr std::tuple<int, std::string_view, std::string_view> getSource(CommonSh
 	switch(src) {
 		case VERTEX_PASSTHROUGH_SOURCE:
 			return std::make_tuple(GL_VERTEX_SHADER, "Passthrough Vertex Shader", Sources::VERTEX_PASSTHROUGH);
+		case VERTEX_2D_SPRITE_SOURCE:
+			return std::make_tuple(GL_VERTEX_SHADER, "Simple Sprite Vertex Shader", Sources::VERTEX_2D_SPRITE);
+		case FRAGMENT_COLOR_TEXTURE_SOURCE:
+			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Texture Color Fragment Shader", Sources::FRAGMENT_COLOR_TEXTURE);
 		case VERTEX_COLORS_SOURCE:
 			return std::make_tuple(GL_VERTEX_SHADER, "Simple Color Vertex Shader", Sources::VERTEX_COLORS);
 		case FRAGMENT_COLORS_SOURCE:
