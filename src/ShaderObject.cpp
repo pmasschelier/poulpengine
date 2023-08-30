@@ -10,6 +10,31 @@
 namespace plp
 {
 
+#include "ShaderSources.inl"
+
+constexpr std::tuple<int, std::string_view, std::string_view> getSource(CommonShaderSource src)
+{
+	switch(src) {
+		case VERTEX_PASSTHROUGH_SOURCE:
+			return std::make_tuple(GL_VERTEX_SHADER, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
+		case VERTEX_2D_SPRITE_SOURCE:
+			return std::make_tuple(GL_VERTEX_SHADER, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
+		case FRAGMENT_COLOR_TEXTURE_SOURCE:
+			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Texture Color Fragment Shader", Sources::COLOR_TEXTURE_FRAG);
+		case VERTEX_COLORS_SOURCE:
+			return std::make_tuple(GL_VERTEX_SHADER, "Simple Color Vertex Shader", Sources::COLORS_VERT);
+		case FRAGMENT_COLORS_SOURCE:
+			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
+		case VERTEX_TEXTURE_SOURCE:
+			return std::make_tuple(GL_VERTEX_SHADER, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
+		case FRAGMENT_TEXTURE_SOURCE:
+			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
+		case NUM_SHADER_SOURCES:
+		default:
+			throw std::runtime_error("Common shader couldn't be found");
+	}
+}
+
 #define CASE_VALUE(a) case a: return #a
 
 constexpr std::string_view printShaderType(GLenum type) {

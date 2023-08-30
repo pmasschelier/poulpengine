@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
+include(CMakePrintHelpers)
 
 project(
 	PoulpEngine
@@ -8,7 +9,11 @@ project(
 
 # Set C++ standard to C++23
 set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_COLOR_MAKEFILE ON)
+# set(CMAKE_VERBOSE_MAKEFILE ON)
 
 # Only do these if this is the main project, and not if it is included through add_subdirectory
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
@@ -45,15 +50,28 @@ add_subdirectory(externals/freetype2)
 include_directories(include externals/stb)
 include_directories(include externals/freetype2/include)
 
+# Add the source files for your library
+file(GLOB_RECURSE LIBRARY_SOURCES src/*.cpp)
+file(GLOB SHADER_DEPS shaders/*)
+
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla)
 set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FLAGS -Wno-extra)
 
-# Add the source files for your library
-file(GLOB LIBRARY_SOURCES src/*.cpp src/SFML-based/*.cpp)
-
 # Create a library from the source files
-
 add_library(${PROJECT_NAME} ${LIBRARY_SOURCES})
+
+set(SHADER_OUTPUT_SOURCEFILE ${CMAKE_CURRENT_SOURCE_DIR}/src/ShaderSources.inl)
+set(SHADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_shaders.sh)
+
+add_custom_command(
+	OUTPUT ${SHADER_OUTPUT_SOURCEFILE}
+	PRE_BUILD
+	COMMAND sh ${SHADER_SCRIPT} > ${SHADER_OUTPUT_SOURCEFILE}
+	DEPENDS ${SHADER_DEPS} ${SHADER_SCRIPT}
+	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/shaders
+)
+add_custom_target(resources DEPENDS ${SHADER_OUTPUT_SOURCEFILE})
+add_dependencies(${PROJECT_NAME} resources)
 
 # Link the required libraries to your library
 target_link_libraries(${PROJECT_NAME}
@@ -62,10 +80,10 @@ target_link_libraries(${PROJECT_NAME}
 	PRIVATE stdc++_libbacktrace
 	PRIVATE freetype)
 
-set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR})
-
 # Conditional compilation of the example projects
 option(BUILD_EXAMPLES "Build example projects" ON)
 if(BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
+
+set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR})

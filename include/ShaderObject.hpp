@@ -71,8 +71,6 @@ protected:
 
 };
 
-#include "ShaderSources.inl"
-
 }
 
 #endif
