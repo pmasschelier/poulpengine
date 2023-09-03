@@ -54,22 +54,21 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
         // Load a sub-area of the image
 
         // Adjust the rectangle to the size of the image
-        IntRect rectangle = area;
-        if (rectangle.left < 0)
-            rectangle.left = 0;
-        if (rectangle.top < 0)
-            rectangle.top = 0;
-        if (rectangle.left + rectangle.width > width)
-            rectangle.width = width - rectangle.left;
-        if (rectangle.top + rectangle.height > height)
-            rectangle.height = height - rectangle.top;
+        IntRect rect = area;
+        if (rect.left < 0)
+            rect.left = 0;
+        if (rect.top < 0)
+            rect.top = 0;
+        if (rect.left + rect.width > width)
+            rect.width = width - rect.left;
+        if (rect.top + rect.height > height)
+            rect.height = height - rect.top;
 
         // Create the texture and upload the pixels
-		ret = create(Vector2u(rectangle.getSize()));
+		ret = create(Vector2u(rect.getSize()));
         if (ret)
         {
-            const std::uint8_t* pixels = image.getPixelsPtr() + 4 * (rectangle.left + (width * rectangle.top));
-			glTextureSubImage2D(m_texture, 0, 0, 0, rectangle.width, rectangle.height, GL_RGBA, GL_UNSIGNED_INT, pixels);
+			glTextureSubImage2D(m_texture, 0, rect.left, rect.top, rect.width, rect.height, GL_RGBA, GL_UNSIGNED_INT, image.getPixelsPtr());
             glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
             m_hasMipmap = false;
         }

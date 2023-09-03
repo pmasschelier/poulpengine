@@ -129,6 +129,10 @@ bool Texture::generateMipmap()
 	return true;
 }
 
+void Texture::bindToUnit(GLuint unit) const
+{
+	glBindTextureUnit(unit, m_texture);
+}
 
 ////////////////////////////////////////////////////////////
 unsigned int Texture::getMaximumSize()
@@ -140,6 +144,10 @@ unsigned int Texture::getMaximumSize()
 	return static_cast<unsigned int>(value);
 }
 
+void Texture::resetUnit(GLuint unit)
+{
+	glBindTextureUnit(unit, 0);
+}
 
 ////////////////////////////////////////////////////////////
 void Texture::swap(Texture& right) noexcept

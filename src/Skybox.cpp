@@ -84,7 +84,7 @@ void Skybox::render() const
     glDepthFunc(GL_LEQUAL);
     glCullFace(GL_FRONT);
 
-	glBindTextureUnit(0, m_cubemapTex->getNativeHandle());
+	m_cubemapTex->bindToUnit(0);
 
 	glBindVertexArray(Cube::createNudeCube()->getVAO());
 
@@ -92,7 +92,7 @@ void Skybox::render() const
 	
 	glBindVertexArray(0);
 
-	glBindTextureUnit(0, 0);
+	Texture::resetUnit(0);
 	
     glCullFace(GL_BACK);
     glDepthFunc(GL_LESS);

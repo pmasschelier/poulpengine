@@ -343,8 +343,8 @@ void Text::render(glm::vec2 const& screen) const {
 	shader.setUniform("projection", projection);
 	shader.setUniform("color", FloatColor::Red);
 
-	glBindTexture(GL_TEXTURE_2D, m_font->getTexture(m_characterSize).getNativeHandle());
-
+	m_font->getTexture(m_characterSize).bindToUnit(0);
+	
 	ShaderProgram::bind(shader.getID());
 
 	glDisable(GL_CULL_FACE);
@@ -353,7 +353,7 @@ void Text::render(glm::vec2 const& screen) const {
 
 	ShaderProgram::bind(0);
 
-	glBindTexture(GL_TEXTURE_2D, 0);
+	Texture::resetUnit(0);
 
 }
 
