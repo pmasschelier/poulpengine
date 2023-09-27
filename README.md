@@ -23,3 +23,21 @@ To check if OpenGL 4.6 is installed on your machine :
 Moreover some headers and source file of the following libraries have been completely or partially reused :
 - stb : [https://github.com/nothings/stb](https://github.com/nothings/stb)
 - SFML : [https://github.com/SFML/SFML](https://github.com/SFML/SFML)
+
+## Build process
+
+For the first build you have to install the submodules:
+```sh
+cd poulpengine
+git submodule init
+git submodule update
+```
+
+Then you can build the whole project with cmake:
+```sh
+cmake -B build
+cd build
+make
+```
+
+You can then found the library at build/libPoulpEngine.a and the examples in build/examples.
