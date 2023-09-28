@@ -1,7 +1,7 @@
 #ifndef PROGRAMPIPELINE_HPP
 #define PROGRAMPIPELINE_HPP
 
-#include "ShaderProgram.hpp"
+#include "Shaders/ShaderProgram.hpp"
 #include <unordered_map>
 
 namespace plp

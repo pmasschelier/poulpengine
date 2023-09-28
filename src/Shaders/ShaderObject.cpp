@@ -1,4 +1,4 @@
-#include "ShaderObject.hpp"
+#include "Shaders/ShaderObject.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -10,7 +10,7 @@
 namespace plp
 {
 
-#include "ShaderSources.inl"
+#include "Shaders/ShaderSources.inl"
 
 constexpr std::tuple<int, std::string_view, std::string_view> getSource(CommonShaderSource src)
 {

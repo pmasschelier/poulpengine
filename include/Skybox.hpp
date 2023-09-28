@@ -2,7 +2,7 @@
 #define SKYBOX_HPP
 
 #include "CubemapTexture.hpp"
-#include "ShaderProgram.hpp"
+#include "Shaders/ShaderProgram.hpp"
 #include "Cube.hpp"
 
 namespace plp

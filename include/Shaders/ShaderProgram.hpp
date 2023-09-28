@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "ShaderObject.hpp"
+#include "Shaders/ShaderObject.hpp"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -14,20 +14,8 @@
 
 namespace plp {
 
-struct ProgramInterface
-{
-	struct Prop
-	{
-		GLenum pname;
-		std::string_view name;
-	};
-
-	GLenum pname;
-	std::string_view name;
-	std::vector<Prop> props;
-};
-
 class ProgramPipeline;
+class ProgramInterface;
 
 class ShaderProgram {
 
@@ -101,6 +89,9 @@ public:
     void setUniform(const std::string &name, glm::mat4 mat);
 
 	static void bind(GLuint id);
+
+	bool bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const;
+	void setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode = GL_INTERLEAVED_ATTRIBS) const;
 
 	void outputProperties(std::ostream& out) const;
 	void outputInfoLog(std::ostream& out) const;

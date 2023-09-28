@@ -1,5 +1,5 @@
 #include "Camera.hpp"
-#include "ShaderProgram.hpp"
+#include "Shaders/ShaderProgram.hpp"
 
 namespace plp {
 
@@ -74,48 +74,11 @@ void Camera::updateDirectionRightUp()
     m_up = glm::cross( m_right, m_direction );
 }
 
-/*
-glm::mat4 Camera::update(Input const& in, sf::Time const& elapsedTime)
-{
-    bool viewChanged(false);
-
-    if(in.mouseMoved())
-    {
-        m_horizontalAngle -= m_mouseSpeed * elapsedTime.asSeconds() * in.getMouseRel().x;
-        m_verticalAngle   -= m_mouseSpeed * elapsedTime.asSeconds() * in.getMouseRel().y;
-
-        const float lim_angle = 19./40.*pi;
-        if(m_verticalAngle < -lim_angle) m_verticalAngle = -lim_angle;
-        if(m_verticalAngle > lim_angle) m_verticalAngle = lim_angle;
-
-        updateDirectionRightUp();
-
-        viewChanged = true;
-    }
-
-    if(in.getKey(sf::Keyboard::Up)) {
-        position += m_speed * elapsedTime.asSeconds() * m_direction;
-        viewChanged = true;
-    }
-    if(in.getKey(sf::Keyboard::Down)) {
-        position -= m_speed * elapsedTime.asSeconds() * m_direction;
-        viewChanged = true;
-    }
-    if(in.getKey(sf::Keyboard::Right)) {
-        position += m_speed * elapsedTime.asSeconds() * m_right;
-        viewChanged = true;
-    }
-    if(in.getKey(sf::Keyboard::Left)) {
-        position -= m_speed * elapsedTime.asSeconds() * m_right;
-        viewChanged = true;
-    }
-
-    if(viewChanged) 
-        updateView();
-    
-    return projectionView;
+std::pair<glm::vec3, glm::vec3> Camera::computeBillboardingVectors() const {
+	const auto hvec = glm::normalize(glm::cross(m_direction, m_up));
+	const auto vvec = glm::normalize(glm::cross(m_direction, -hvec));
+	return {hvec, vvec};
 }
-*/
 
 glm::mat4 Camera::setPosition(glm::vec3 const& pos) {
     mappedUBO->position = position = pos;

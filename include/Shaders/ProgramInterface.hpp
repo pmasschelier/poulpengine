@@ -3,11 +3,24 @@
 
 #include <array>
 
-#include "ShaderProgram.hpp"
+#include "Shaders/ShaderProgram.hpp"
 
 #define STR_KEY_VALUE(a) { a, #a }
 
 namespace plp {
+
+struct ProgramInterface
+{
+	struct Prop
+	{
+		GLenum pname;
+		std::string_view name;
+	};
+
+	GLenum pname;
+	std::string_view name;
+	std::vector<Prop> props;
+};
 
 const std::array<ProgramInterface, 21> ShaderProgram::PROGRAM_INTERFACES = {{
 	{GL_UNIFORM, "GL_UNIFORM", {

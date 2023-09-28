@@ -78,6 +78,8 @@ public:
     glm::mat4 getProjectionMatrix() const;
     glm::mat4 getProjectionViewMatrix() const;
 
+	std::pair<glm::vec3, glm::vec3> computeBillboardingVectors() const;
+
 private:
 
     glm::mat4 updateProjection();

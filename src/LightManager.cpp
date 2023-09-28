@@ -1,5 +1,5 @@
 #include "LightManager.hpp"
-#include "ShaderProgram.hpp"
+#include "Shaders/ShaderProgram.hpp"
 
 #include <iostream>
 

@@ -3,7 +3,7 @@
 
 #include "RawModel.hpp"
 #include "SceneNode.hpp"
-#include "ProgramPipeline.hpp"
+#include "Shaders/ProgramPipeline.hpp"
 #include "Texture2D.hpp"
 
 #include <array>

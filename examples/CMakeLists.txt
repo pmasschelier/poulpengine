@@ -3,3 +3,4 @@ project(Examples)
 
 add_subdirectory(TexturedCube)
 add_subdirectory(Skybox)
+add_subdirectory(Village)

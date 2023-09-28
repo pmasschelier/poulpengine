@@ -177,11 +177,6 @@ int main(void)
 	double lastTime = currentTime;
 	plp::Model::QueryData data;
 
-	/* plp::Font font;
-	font.loadFromFile("ressources/arial.ttf");
-	plp::Text text(font);
-	text.setString("AVCDEFGHIJKLMNOP"); */
-
 	while(!glfwWindowShouldClose(window)) {
 
 		currentTime = glfwGetTime();

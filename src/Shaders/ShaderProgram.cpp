@@ -1,5 +1,5 @@
-#include "ShaderProgram.hpp"
-#include "ProgramInterface.hpp"
+#include "Shaders/ShaderProgram.hpp"
+#include "Shaders/ProgramInterface.hpp"
 
 #include <algorithm>
 #include <array>
@@ -43,7 +43,7 @@ static void bindCommonUniformBlocks(GLuint id) {
 	GLuint blockIndex = glGetUniformBlockIndex(id, "Camera");
 	if (blockIndex != GL_INVALID_INDEX)
 		glUniformBlockBinding(id, blockIndex, ShaderProgram::CAMERA);
-
+	
 	blockIndex = glGetUniformBlockIndex(id, "Lights");
 	if (blockIndex != GL_INVALID_INDEX)
 		glUniformBlockBinding(id, blockIndex, ShaderProgram::LIGHTS);
@@ -238,6 +238,27 @@ void ShaderProgram::bind(GLuint id)
 {
 	glUseProgram(id);
 }
+
+bool ShaderProgram::bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const
+{
+    const auto blockIndex = glGetUniformBlockIndex(m_id, uniformBlockName.c_str());
+    if (blockIndex != GL_INVALID_INDEX) {
+        glUniformBlockBinding(m_id, blockIndex, bindingPoint);
+		return false;
+	}
+    return true;
+}
+
+void ShaderProgram::setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode) const
+{
+	std::vector<const char*> recordedVarNamesPtrs;
+	std::transform(recordedVarNames.cbegin(), recordedVarNames.cend(), 
+		std::back_inserter(recordedVarNamesPtrs), [](std::string const& s) { return s.c_str(); }
+	);
+
+	glTransformFeedbackVaryings(m_id, static_cast<GLsizei>(recordedVarNamesPtrs.size()), recordedVarNamesPtrs.data(), bufferMode);
+}
+
 
 /// PRINT INFORMATIONS
 

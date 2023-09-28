@@ -60,7 +60,7 @@ set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FL
 # Create a library from the source files
 add_library(${PROJECT_NAME} ${LIBRARY_SOURCES})
 
-set(SHADER_OUTPUT_SOURCEFILE ${CMAKE_CURRENT_SOURCE_DIR}/src/ShaderSources.inl)
+set(SHADER_OUTPUT_SOURCEFILE ${CMAKE_CURRENT_SOURCE_DIR}/include/Shaders/ShaderSources.inl)
 set(SHADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_shaders.sh)
 
 add_custom_command(
