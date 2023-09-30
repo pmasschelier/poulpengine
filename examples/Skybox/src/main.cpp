@@ -108,12 +108,12 @@ int main(void)
 	plp::Skybox skybox;
 
 	skybox.loadFromFiles({
-		"ressources/skybox/skybox_px.jpg",
-		"ressources/skybox/skybox_nx.jpg",
-		"ressources/skybox/skybox_py.jpg",
-		"ressources/skybox/skybox_ny.jpg",
-		"ressources/skybox/skybox_pz.jpg",
-		"ressources/skybox/skybox_nz.jpg",
+		"resources/skybox/skybox_px.jpg",
+		"resources/skybox/skybox_nx.jpg",
+		"resources/skybox/skybox_py.jpg",
+		"resources/skybox/skybox_ny.jpg",
+		"resources/skybox/skybox_pz.jpg",
+		"resources/skybox/skybox_nz.jpg",
 	});
 
 	/* skybox.loadFromFiles({
@@ -129,23 +129,23 @@ int main(void)
 
 	auto shaderCommon = std::make_shared<plp::ShaderProgram>();
 	shaderCommon->addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
-	shaderCommon->addFile("ressources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
-	shaderCommon->addFile("ressources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
+	shaderCommon->addFile("resources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
+	shaderCommon->addFile("resources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
 
 	if(!shaderCommon->load(true)) {
 		shaderCommon->outputInfoLog(std::cerr);
 		return EXIT_FAILURE;
 	}
 
-	auto teapotLighting = plp::ShaderProgram::createStandaloneShaderFromFile("ressources/shaders/teapot.frag", GL_FRAGMENT_SHADER);
+	auto teapotLighting = plp::ShaderProgram::createStandaloneShaderFromFile("resources/shaders/teapot.frag", GL_FRAGMENT_SHADER);
 	if(!teapotLighting->linkedSuccessfully()) {
 		teapotLighting->outputInfoLog(std::cerr);
 		return EXIT_FAILURE;
 	}
 
 	auto shaderNormals = std::make_shared<plp::ShaderProgram>();
-	shaderNormals->addFile("ressources/shaders/normals.geom", GL_GEOMETRY_SHADER);
-	shaderNormals->addFile("ressources/shaders/normals.frag", GL_FRAGMENT_SHADER);
+	shaderNormals->addFile("resources/shaders/normals.geom", GL_GEOMETRY_SHADER);
+	shaderNormals->addFile("resources/shaders/normals.frag", GL_FRAGMENT_SHADER);
 
 	if(!shaderNormals->load(true)) {
 		shaderNormals->outputInfoLog(std::cerr);
@@ -159,7 +159,7 @@ int main(void)
 	plp::LightManager lightman;
 	lightman.addDirectionalLight({ 0.f, -2.f, 5.f }, glm::vec3(1.f));
 
-	loadMaterial("ressources/materials.csv");
+	loadMaterial("resources/materials.csv");
 	plp::Model teapotModel(rawteapot, pipeline);
 	teapotModel.setMaterial(currentMaterialCopy);
 	teapotModel.setCullFace(false);

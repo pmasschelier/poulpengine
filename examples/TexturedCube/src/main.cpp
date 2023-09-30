@@ -45,7 +45,7 @@ int main(void)
 	shader->outputInterface(std::cout);
 
 	auto craftingTex = std::make_shared<plp::Texture2D>();
-	if(!craftingTex->loadFromFile("ressources/crafting_table.png")) {
+	if(!craftingTex->loadFromFile("resources/crafting_table.png")) {
 		return EXIT_FAILURE;
 	}
 	// craftingTex->setSmooth(true);
