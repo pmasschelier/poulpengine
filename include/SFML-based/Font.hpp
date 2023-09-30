@@ -39,7 +39,7 @@
 #include "CompatibilityTypes.hpp"
 #include "SFML-based/Glyph.hpp"
 #include "SFML-based/Rect.hpp"
-#include "Texture2D.hpp"
+#include "Textures/Texture2D.hpp"
 ////////////////////////////////////////////////////////////
 
 #include <memory>

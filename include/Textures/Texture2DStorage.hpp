@@ -8,9 +8,14 @@ namespace plp
 {
 
 template<GLenum T>
+class TextureBinder;
+
+template<GLenum T>
 class Texture2DStorage : public Texture
 {
 	
+	friend TextureBinder<T>;
+
 	static_assert(
 		T == GL_TEXTURE_2D ||
 		T == GL_TEXTURE_1D_ARRAY ||
@@ -49,6 +54,12 @@ public:
     ////////////////////////////////////////////////////////////
 	using Texture::swap;
     void swap(Texture2DStorage<T>& right) noexcept;
+
+private:
+
+	GLuint bind(GLuint unit, bool save = false) const;
+
+	void unbind(GLuint unit, GLuint resetValue = 0) const;
 
 protected:
 

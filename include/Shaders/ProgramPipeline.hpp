@@ -2,12 +2,13 @@
 #define PROGRAMPIPELINE_HPP
 
 #include "Shaders/ShaderProgram.hpp"
+#include "../Binder.hpp"
 #include <unordered_map>
 
 namespace plp
 {
 
-class ProgramPipeline
+class ProgramPipeline : public Bindable
 {
 
 public:
@@ -24,10 +25,11 @@ public:
 
 	GLuint getId() const;
 
-	static void bind(GLuint id);
-
-
 private:
+
+	GLuint bind(bool save = false) const;
+
+	void unbind(GLuint resetValue = 0) const;
 
 	GLuint m_id;
 

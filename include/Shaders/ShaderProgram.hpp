@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../Binder.hpp"
 #include "Shaders/ShaderObject.hpp"
 
 #include <GL/glew.h>
@@ -17,7 +18,7 @@ namespace plp {
 class ProgramPipeline;
 class ProgramInterface;
 
-class ShaderProgram {
+class ShaderProgram : public Bindable {
 
 	friend ProgramPipeline;
 
@@ -37,6 +38,8 @@ public:
 	ShaderProgram(ShaderProgram& other) = delete;
 
     ~ShaderProgram();
+
+	void create();
 
 	static std::shared_ptr<ShaderProgram>
 	createStandaloneShaderFromFile(std::filesystem::path const& filename, GLenum shaderType, bool retrievable = false);
@@ -88,10 +91,8 @@ public:
 	void setUniform(const std::string &name, glm::vec4 vec);
     void setUniform(const std::string &name, glm::mat4 mat);
 
-	static void bind(GLuint id);
-
 	bool bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const;
-	void setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode = GL_INTERLEAVED_ATTRIBS) const;
+	void setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode = GL_INTERLEAVED_ATTRIBS);
 
 	void outputProperties(std::ostream& out) const;
 	void outputInfoLog(std::ostream& out) const;
@@ -100,6 +101,12 @@ public:
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
 private:
+
+	void checkProgramCreated() const;
+
+	GLuint bind(bool save = false) const;
+
+	void unbind(GLuint resetValue = 0) const;
 
 	GLint getUniformLocation(std::string const &name) const;
 

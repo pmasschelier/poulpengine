@@ -57,7 +57,7 @@ file(GLOB SHADER_DEPS shaders/*)
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla)
 set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FLAGS -Wno-extra)
 
-# Create a library from the source files
+# Create a library from the source tut025-particle-system-tffiles
 add_library(${PROJECT_NAME} ${LIBRARY_SOURCES})
 
 set(SHADER_OUTPUT_SOURCEFILE ${CMAKE_CURRENT_SOURCE_DIR}/include/Shaders/ShaderSources.inl)

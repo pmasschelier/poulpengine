@@ -1,6 +1,5 @@
-#include "CubemapTexture.hpp"
-
 #include "SFML-based/Image.hpp"
+#include "Textures/CubemapTexture.hpp"
 
 namespace plp
 {

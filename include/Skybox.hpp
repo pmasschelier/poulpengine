@@ -1,7 +1,7 @@
 #ifndef SKYBOX_HPP
 #define SKYBOX_HPP
 
-#include "CubemapTexture.hpp"
+#include "Textures/CubemapTexture.hpp"
 #include "Shaders/ShaderProgram.hpp"
 #include "Cube.hpp"
 

@@ -108,10 +108,11 @@ void Model::render(const std::uint32_t queries, QueryData* data) const {
 		}
 	}
 
+	std::unique_ptr<Binder> binder;
 	if(shader)
-		ShaderProgram::bind(shader->getID());
+		binder = std::make_unique<Binder>(*shader);
 	if(pipeline)
-		ProgramPipeline::bind(pipeline->getId());
+		binder = std::make_unique<Binder>(*pipeline);
 
 
 	[[unlikely]] if(!cullFace)
@@ -133,11 +134,6 @@ void Model::render(const std::uint32_t queries, QueryData* data) const {
 
 	[[unlikely]] if(!cullFace)
 		glEnable(GL_CULL_FACE);
-	
-	if(shader)
-		ShaderProgram::bind(0);
-	if(pipeline)
-		ProgramPipeline::bind(0);
 	
 	for(auto& obj: queryObjects) {
 		glEndQuery(obj.first);

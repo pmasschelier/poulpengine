@@ -1,4 +1,5 @@
 #include "Skybox.hpp"
+#include "Textures/TextureBinder.hpp"
 
 namespace plp {
 
@@ -79,25 +80,17 @@ bool Skybox::loadFromFiles(std::array<std::string, 6> const& filenames)
 void Skybox::render() const
 {
     // Utilise le shader
-	glUseProgram(shader.getID());
+	Binder shader_binder(shader);
 
     glDepthFunc(GL_LEQUAL);
     glCullFace(GL_FRONT);
 
-	m_cubemapTex->bindToUnit(0);
+	TextureBinder texture_binder(*m_cubemapTex);
 
-	glBindVertexArray(Cube::createNudeCube()->getVAO());
-
-	glDrawArrays(GL_TRIANGLES, 0, Cube::createNudeCube()->getSize());
-	
-	glBindVertexArray(0);
-
-	Texture::resetUnit(0);
+	Cube::createNudeCube()->draw();
 	
     glCullFace(GL_BACK);
     glDepthFunc(GL_LESS);
-	
-    glUseProgram(0);
 }
 
 }

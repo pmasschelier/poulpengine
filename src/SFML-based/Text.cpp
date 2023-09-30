@@ -34,7 +34,8 @@
  * With this: */
 #include "SFML-based/Font.hpp"
 #include "SFML-based/Text.hpp"
-#include "Texture2D.hpp"
+#include "Textures/TextureBinder.hpp"
+#include "Textures/Texture2D.hpp"
 ////////////////////////////////////////////////////////////
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -343,17 +344,13 @@ void Text::render(glm::vec2 const& screen) const {
 	shader.setUniform("projection", projection);
 	shader.setUniform("color", FloatColor::Red);
 
-	m_font->getTexture(m_characterSize).bindToUnit(0);
+	TextureBinder tex_binder(m_font->getTexture(m_characterSize));
 	
-	ShaderProgram::bind(shader.getID());
+	Binder binder(shader);
 
 	glDisable(GL_CULL_FACE);
 	m_rawmodel.draw();
 	glEnable(GL_CULL_FACE);
-
-	ShaderProgram::bind(0);
-
-	Texture::resetUnit(0);
 
 }
 

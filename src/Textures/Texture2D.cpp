@@ -1,4 +1,4 @@
-#include "Texture2D.hpp"
+#include "Textures/Texture2D.hpp"
 
 #include <cassert>
 #include <iostream>

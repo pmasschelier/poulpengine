@@ -1,4 +1,5 @@
 #include "Shaders/ShaderObject.hpp"
+#include "Utils.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -63,25 +64,6 @@ std::shared_ptr<ShaderObject> ShaderObject::getShader(CommonShaderSource num) {
 	return common_shaders[num];
 }
 
-std::string loadFile(std::filesystem::path const& path)
-{
-    std::string code;
-    std::ifstream file(path, std::ios::in);
-    std::stringstream sstr;
-    
-    if(file.is_open()) {
-		sstr << file.rdbuf();
-		code = sstr.str();
-		file.close();
-    }
-    else{
-        sstr << "Impossible d'ouvrir " << path << ", vérifiez que vous êtes dans le bon dossier." << std::endl;
-        throw std::runtime_error(sstr.str());
-	}
-
-    return code;
-}
-
 ShaderObject::ShaderObject(GLenum shaderType) : type(shaderType)
 {
 	id = glCreateShader(shaderType);
@@ -124,7 +106,10 @@ bool ShaderObject::compile(std::string_view const& source)
 #ifdef DEBUG
 	std::cout << "Compiling shader object n°" << id << std::endl;
 #endif
-	glCompileShader(id);
+	if(GLEW_ARB_shading_language_include)
+		glCompileShaderIncludeARB(id, 0, nullptr, nullptr);
+	else
+		glCompileShader(id);
 
 	// Vérifie le vertex shader
     GLint result = isCompiled();
@@ -136,7 +121,7 @@ bool ShaderObject::compile(std::string_view const& source)
 }
 
 bool ShaderObject::loadFromFile(std::filesystem::path const& filename) {
-	std::string source = loadFile(filename);
+	std::string source = readFile(filename);
 	return loadFromMemory(source, filename.c_str());
 }
 

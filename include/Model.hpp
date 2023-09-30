@@ -4,7 +4,7 @@
 #include "RawModel.hpp"
 #include "SceneNode.hpp"
 #include "Shaders/ProgramPipeline.hpp"
-#include "Texture2D.hpp"
+#include "Textures/Texture2D.hpp"
 
 #include <array>
 

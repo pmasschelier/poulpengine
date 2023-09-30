@@ -1,5 +1,6 @@
 #include "Shaders/ShaderProgram.hpp"
 #include "Shaders/ProgramInterface.hpp"
+#include "Utils.hpp"
 
 #include <algorithm>
 #include <array>
@@ -25,7 +26,19 @@ ShaderProgram::ShaderProgram(ShaderProgram &&other) :
 {
 }
 
-std::string loadFile(std::filesystem::path const &path);
+void ShaderProgram::create() {
+	if (glIsProgram(m_id) == GL_FALSE)
+		m_id = glCreateProgram();
+}
+
+void ShaderProgram::checkProgramCreated() const {
+	if(!m_id)
+		throw std::runtime_error("ShaderProgram::create should be called before this operation");
+}
+
+#ifndef NDEBUG
+#define CHECKCREATED checkProgramCreated
+#endif
 
 static constexpr GLuint shaderTypeToBit(GLenum type) {
 	switch (type)
@@ -57,7 +70,7 @@ std::shared_ptr<ShaderProgram>
 ShaderProgram::createStandaloneShaderFromFile(std::filesystem::path const &filename, GLenum shaderType, bool retrievable)
 {
 	auto program = std::make_shared<ShaderProgram>();
-	std::string source = loadFile(filename);
+	std::string source = readFile(filename);
 	const char* c_source = source.c_str();
 	program->m_id = glCreateShaderProgramv(shaderType, 1, &c_source);
 
@@ -111,6 +124,7 @@ ShaderProgram::~ShaderProgram()
 
 void ShaderProgram::outputInfoLog(std::ostream& out) const
 {
+	CHECKCREATED();
 	int InfoLogLength;
 	glGetProgramiv(m_id, GL_INFO_LOG_LENGTH, &InfoLogLength);
 	std::vector<char> ProgramErrorMessage(InfoLogLength + 1);
@@ -120,10 +134,7 @@ void ShaderProgram::outputInfoLog(std::ostream& out) const
 
 bool ShaderProgram::load(bool separable, bool retrievable)
 {
-	if (glIsProgram(m_id) == GL_TRUE)
-		glDeleteProgram(m_id);
-
-	m_id = glCreateProgram();
+	create();
 
 	locations.clear();
 
@@ -187,11 +198,27 @@ bool ShaderProgram::isRetrievable() const
 	return retrievable;
 }
 
+GLuint ShaderProgram::bind(bool save) const {
+	CHECKCREATED();
+	GLint current{};
+	if(save)
+		glGetIntegerv(GL_CURRENT_PROGRAM, &current);
+	glUseProgram(m_id);
+	return current;
+}
+
+void ShaderProgram::unbind(GLuint resetValue) const {
+	glUseProgram(resetValue);
+}
+
 inline GLint ShaderProgram::getUniformLocation(std::string const &name) const
 {
+	CHECKCREATED();
+
 	// int GetUniformLocation(uint program, const char *name);
 	// is equivalent to :
 	// glGetProgramResourceLocation(program, UNIFORM, name);
+	
 	if(locations.contains(name))
 		return locations[name];
 	GLint location = glGetUniformLocation(m_id, name.c_str());
@@ -201,46 +228,49 @@ inline GLint ShaderProgram::getUniformLocation(std::string const &name) const
 
 void ShaderProgram::setUniform(const std::string &name, bool value)
 {
+	CHECKCREATED();
 	glProgramUniform1i(m_id, getUniformLocation(name), (int)value);
 }
 
 void ShaderProgram::setUniform(const std::string &name, int value)
 {
+	CHECKCREATED();
 	glProgramUniform1i(m_id, getUniformLocation(name), value);
 }
 
 void ShaderProgram::setUniform(const std::string &name, float value)
 {
+	CHECKCREATED();
 	glProgramUniform1f(m_id, getUniformLocation(name), value);
 }
 
 void ShaderProgram::setUniform(const std::string &name, glm::vec2 vec)
 {
+	CHECKCREATED();
 	glProgramUniform2f(m_id, getUniformLocation(name), vec.x, vec.y);
 }
 
 void ShaderProgram::setUniform(const std::string &name, glm::vec3 vec)
 {
+	CHECKCREATED();
 	glProgramUniform3f(m_id, getUniformLocation(name), vec.x, vec.y, vec.z);
 }
 
 void ShaderProgram::setUniform(const std::string &name, glm::vec4 vec)
 {
+	CHECKCREATED();
 	glProgramUniform4f(m_id, getUniformLocation(name), vec.x, vec.y, vec.z, vec.w);
 }
 
 void ShaderProgram::setUniform(const std::string &name, glm::mat4 mat)
 {
+	CHECKCREATED();
 	glProgramUniformMatrix4fv(m_id, getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(mat));
-}
-
-void ShaderProgram::bind(GLuint id)
-{
-	glUseProgram(id);
 }
 
 bool ShaderProgram::bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const
 {
+	CHECKCREATED();
     const auto blockIndex = glGetUniformBlockIndex(m_id, uniformBlockName.c_str());
     if (blockIndex != GL_INVALID_INDEX) {
         glUniformBlockBinding(m_id, blockIndex, bindingPoint);
@@ -249,8 +279,9 @@ bool ShaderProgram::bindUniformBlockToBindingPoint(const std::string& uniformBlo
     return true;
 }
 
-void ShaderProgram::setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode) const
+void ShaderProgram::setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode)
 {
+	create();
 	std::vector<const char*> recordedVarNamesPtrs;
 	std::transform(recordedVarNames.cbegin(), recordedVarNames.cend(), 
 		std::back_inserter(recordedVarNamesPtrs), [](std::string const& s) { return s.c_str(); }

@@ -158,8 +158,6 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard]] bool generateMipmap();
 
-	void bindToUnit(GLuint unit) const;
-
     ////////////////////////////////////////////////////////////
     /// \brief Swap the contents of this texture with those of another
     ///
@@ -191,8 +189,6 @@ public:
     ///
     ////////////////////////////////////////////////////////////
     static unsigned int getMaximumSize();
-
-	static void resetUnit(GLuint unit);
 
 protected:
 

@@ -61,8 +61,16 @@ GLuint ProgramPipeline::getId() const {
 	return m_id;
 }
 
-void ProgramPipeline::bind(GLuint id) {
-	glBindProgramPipeline(id);
+GLuint ProgramPipeline::bind(bool save) const {
+	GLint current{};
+	if(save)
+		glGetIntegerv(GL_PROGRAM_PIPELINE_BINDING, &current);
+	glBindProgramPipeline(m_id);
+	return current;
+}
+
+void ProgramPipeline::unbind(GLuint resetValue) const {
+	glBindProgramPipeline(resetValue);
 }
 
 } // namespace plp
