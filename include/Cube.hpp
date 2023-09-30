@@ -69,23 +69,7 @@ public:
 		16, 17, 18,		18, 19, 16,
 		20, 21, 22,		22, 23, 20
 	};
-
-	class VBO {
-	public:
-		VBO(GLenum type = GL_ARRAY_BUFFER);
-		~VBO();
-
-		template <typename T, std::size_t N>
-		void load(std::array<T, N> data);
-		bool isLoaded() const;
-		GLuint getID() const;
-
-	private:
-		GLenum m_type;
-		GLuint id;
-		bool loaded;
-	};
-
+	
 private:
 
 	static SharedBuffer cubeVBO;

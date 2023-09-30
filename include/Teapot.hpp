@@ -9,6 +9,8 @@
 
 #include <glm/vec3.hpp>
 
+#include "RawModel.hpp"
+
 namespace plp {
 
 consteval std::array<glm::vec3, 32 * 16> teapotPatches();

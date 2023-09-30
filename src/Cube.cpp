@@ -2,35 +2,6 @@
 
 namespace plp {
 
-Cube::VBO::VBO(GLenum type) : m_type(type), id(0), loaded(false) {}
-
-Cube::VBO::~VBO()
-{
-    if(glIsBuffer(id) == GL_TRUE)
-        glDeleteBuffers(1, &id);
-}
-
-template <typename T, std::size_t N>
-void Cube::VBO::load(std::array<T, N> data)
-{
-    if(glIsBuffer(id) == GL_TRUE)
-        glDeleteBuffers(1, &id);
-    
-    // Génère un buffer, stock l'indice du buffer dans m_vertexbuffer
-    glCreateBuffers(1, &id);
-	glNamedBufferData(id, data.size() * sizeof(T), &data[0], GL_STATIC_DRAW);
-
-    loaded = true;
-}
-
-bool Cube::VBO::isLoaded() const {
-    return loaded;
-}
-
-GLuint Cube::VBO::getID() const {
-    return id;
-}
-
 SharedBuffer Cube::cubeVBO;
 SharedBuffer Cube::verticesBO;
 SharedBuffer Cube::normalsBO;
