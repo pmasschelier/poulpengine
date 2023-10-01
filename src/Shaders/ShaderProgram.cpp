@@ -139,13 +139,13 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 	locations.clear();
 
 	// Link the program
-#ifdef DEBUG
+#ifndef NDEBUG
 	std::cout << "Linking shader program n°" << m_id << "..." << std::endl;
 #endif
 
 	for (auto &shader : m_shaders)
 	{
-#ifdef DEBUG
+#ifndef NDEBUG
 		std::cout << "Attach shader object n°" << shader->getID() << "..." << std::endl;
 #endif
 		glAttachShader(m_id, shader->getID());
@@ -161,7 +161,7 @@ bool ShaderProgram::load(bool separable, bool retrievable)
 	glLinkProgram(m_id);
 
 	if (!linkedSuccessfully()) {
-#ifdef DEBUG
+#ifndef NDEBUG
 		std::cout << "Error while linking." << std::endl;
 #endif
 		outputInfoLog(std::cerr);

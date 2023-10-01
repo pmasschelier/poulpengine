@@ -103,7 +103,7 @@ bool ShaderObject::compile(std::string_view const& source)
     const char* sourcePointer = source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
 	glShaderSource(id, 1, &sourcePointer, NULL); // shader id, count, string, length 
 	
-#ifdef DEBUG
+#ifndef NDEBUG
 	std::cout << "Compiling shader object n°" << id << std::endl;
 #endif
 	if(GLEW_ARB_shading_language_include)

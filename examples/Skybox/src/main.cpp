@@ -46,7 +46,6 @@ void loadMaterial(std::filesystem::path const& filename) {
             file >> m.specular.x >> m.specular.y >> m.specular.z;
             file >> m.shininess;
             m.shininess *= 128.f;
-			//m.shininess = 0.f;
 #ifndef NDEBUG
             std::cout << name.str() << " : " << std::endl;
             std::cout << "\tambient:\t" << m.ambient.x << " - " << m.ambient.y << " - " << m.ambient.z << std::endl;

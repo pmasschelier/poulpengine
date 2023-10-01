@@ -73,7 +73,7 @@ bool init() {
 		return false;
 	}
 
-#ifdef DEBUG
+#ifndef NDEBUG
 	std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
 	std::cout << "GLSL version: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << std::endl;
 	std::cout << "GL implementation vendor: " << glGetString(GL_VENDOR) << std::endl;
