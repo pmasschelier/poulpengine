@@ -190,7 +190,7 @@ GLsizei TransformFeedbackParticleSystem::RecordedVariable::getByteSize() const
     throw std::runtime_error("Unsupported GL data type for transform feedback particle system!");
 }
 
-void TransformFeedbackParticleSystem::enableAndSetupRecordedVariable(GLuint vao, GLuint index, GLsizei stride, GLsizeiptr byteOffset) const
+void TransformFeedbackParticleSystem::enableAndSetupRecordedVariable(GLuint vao, GLuint index, GLsizeiptr byteOffset) const
 {
 	glEnableVertexArrayAttrib(vao, index);
 	const auto glType = recordedVariables[index].type;
@@ -230,7 +230,7 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
         GLsizeiptr byteOffset = 0;
         for (size_t j = 0; j < recordedVariables.size(); j++)
         {
-			enableAndSetupRecordedVariable(updateVAOs[i], j, particleByteSize, byteOffset);
+			enableAndSetupRecordedVariable(updateVAOs[i], j, byteOffset);
             byteOffset += recordedVariables[j].getByteSize();
         }
     }
@@ -248,7 +248,7 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
             // Enable vertex attribute only if it's needed for rendering
             // Some properties (like type of particle or velocity might not be needed)
             if (recordedVariables[j].neededForRendering)
-				enableAndSetupRecordedVariable(renderVAOs[i], j, particleByteSize, byteOffset);
+				enableAndSetupRecordedVariable(renderVAOs[i], j, byteOffset);
 
             byteOffset += recordedVariables[j].getByteSize();
         }

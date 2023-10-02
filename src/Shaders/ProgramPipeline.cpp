@@ -6,18 +6,26 @@ namespace plp {
 
 ProgramPipeline::ProgramPipeline()
 {
-	glCreateProgramPipelines(1, &m_id);
+	glCreateProgramPipelines(1, &id);
 }
 
 ProgramPipeline::~ProgramPipeline()
 {
-	glDeleteProgramPipelines(1, &m_id);
+	glDeleteProgramPipelines(1, &id);
 }
 
 bool ProgramPipeline::useProgram(std::shared_ptr<ShaderProgram> const& program)
 {
 	GLbitfield stages = program->m_types;
 	return useProgramStages(program, stages);
+}
+
+void ProgramPipeline::foreachStage(GLbitfield stages, std::function<void(unsigned)> action)
+{
+	for(unsigned i = 0; i < m_stages.size(); i++) {
+		if(stages & (1 << i))
+			action(i);
+	}
 }
 
 bool ProgramPipeline::useProgramStages(std::shared_ptr<ShaderProgram> const& program, GLbitfield stages)
@@ -34,13 +42,10 @@ bool ProgramPipeline::useProgramStages(std::shared_ptr<ShaderProgram> const& pro
 			return false;
 		}
 
-		for(unsigned i = 0; i < m_stages.size(); i++) {
-			if(stages & (1 << i))
-				m_stages[i] = program;
-		}
+		foreachStage(stages, [this, program](unsigned i) { m_stages[i] = program; });
 	}
 	
-	glUseProgramStages(m_id, stages, program ? program->getID() : 0);
+	glUseProgramStages(id, stages, program ? program->getID() : 0);
 	return true;
 }
 
@@ -54,18 +59,19 @@ void ProgramPipeline::removeProgram(std::shared_ptr<ShaderProgram> const& progra
 		}
 	}
 
-	glUseProgramStages(m_id, stages, 0);
+	glUseProgramStages(id, stages, 0);
 }
 
 GLuint ProgramPipeline::getId() const {
-	return m_id;
+	return id;
 }
 
-GLuint ProgramPipeline::bind(bool save) const {
+GLuint ProgramPipeline::bind(bool save) const
+{
 	GLint current{};
 	if(save)
 		glGetIntegerv(GL_PROGRAM_PIPELINE_BINDING, &current);
-	glBindProgramPipeline(m_id);
+	glBindProgramPipeline(id);
 	return current;
 }
 

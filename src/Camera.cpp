@@ -54,6 +54,7 @@ glm::mat4 Camera::updateView()
 {
     mappedUBO->view = view = glm::lookAt(position, position+m_direction, glm::vec3(0.f, 1.f, 0.f));
     mappedUBO->projectionView = projectionView = projection * view;
+	mappedUBO->inversedTransposedView = glm::transpose(glm::inverse(view));
     return projectionView;
 }
 

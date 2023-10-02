@@ -73,7 +73,7 @@ public:
 	
 	void addTexture(std::shared_ptr<Texture2D> const& texture, std::size_t unit = 0);
 
-	virtual void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const;
+	virtual void render(const std::uint32_t queries = 0, QueryData* data = nullptr);
 
 	void setCullFace(bool activate = true);
 

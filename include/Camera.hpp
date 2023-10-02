@@ -13,6 +13,7 @@ struct CameraUniformData {
 	glm::mat4 projection;
 	glm::mat4 view;
 	glm::mat4 projectionView;
+	glm::mat4 inversedTransposedView;
 	glm::vec3 position;
 };
 

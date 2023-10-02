@@ -89,8 +89,7 @@ static void writeQueryResult(std::pair<GLenum, GLuint> query, Model::QueryData* 
 	if(query.first == GL_COMPUTE_SHADER_INVOCATIONS) data->compute_shader_invocations = value;
 }
 
-void Model::render(const std::uint32_t queries, QueryData* data) const {
-	// shader->setUniform("model", transform);
+void Model::render(const std::uint32_t queries, QueryData* data) {
 
 	std::vector<std::pair<GLenum, GLuint>> queryObjects;
 
@@ -108,11 +107,20 @@ void Model::render(const std::uint32_t queries, QueryData* data) const {
 		}
 	}
 
+	const glm::mat4 modelMatrix = getGlobalTransformMatrix();
+	const glm::mat3 inversedTransposedModelMatrix = getInversedTransposedGlobalTransformMatrix();
 	std::unique_ptr<Binder> binder;
-	if(shader)
+
+	if(shader) {
+		shader->setUniform("model", modelMatrix);
+		// shader->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
 		binder = std::make_unique<Binder>(*shader);
-	if(pipeline)
+	}
+	if(pipeline) {
+		pipeline->setUniform(GL_ALL_SHADER_BITS, "model", modelMatrix);
+		// pipeline->setUniform(GL_ALL_SHADER_BITS, "inversedTransposedModel", inversedTransposedModelMatrix);
 		binder = std::make_unique<Binder>(*pipeline);
+	}
 
 
 	[[unlikely]] if(!cullFace)

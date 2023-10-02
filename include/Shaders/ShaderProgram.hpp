@@ -83,13 +83,14 @@ public:
 
 	bool isRetrievable() const;
 
-    void setUniform(const std::string &name, bool value);  
-    void setUniform(const std::string &name, int value);   
-    void setUniform(const std::string &name, float value);
-	void setUniform(const std::string &name, glm::vec2 vec);
-    void setUniform(const std::string &name, glm::vec3 vec);
-	void setUniform(const std::string &name, glm::vec4 vec);
-    void setUniform(const std::string &name, glm::mat4 mat);
+    bool setUniform(const std::string &name, bool value);  
+    bool setUniform(const std::string &name, int value);   
+    bool setUniform(const std::string &name, float value);
+	bool setUniform(const std::string &name, glm::vec2 vec);
+    bool setUniform(const std::string &name, glm::vec3 vec);
+	bool setUniform(const std::string &name, glm::vec4 vec);
+    bool setUniform(const std::string &name, glm::mat3 mat);
+    bool setUniform(const std::string &name, glm::mat4 mat);
 
 	bool bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const;
 	void setTransformFeedbackRecordedVariables(const std::vector<std::string>& recordedVarNames, const GLenum bufferMode = GL_INTERLEAVED_ATTRIBS);

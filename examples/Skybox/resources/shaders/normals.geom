@@ -23,21 +23,22 @@ in VS_OUT {
 
 layout (std140) uniform Camera
 {
-	mat4 projection;
-	mat4 view;
-	mat4 projectionView;
-	vec3 position;
+	mat4 projection; // 4 * 4 * 4 bytes = align 16
+	mat4 view; // 4 * 4 * 4 bytes = align 16
+	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
+	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
+	vec3 position; // 3 * 3 bytes = align 12
 };
+
+// uniform mat3 inversedTransposedModel;
 
 const float MAGNITUDE = 0.4;
 
 void GenerateLine(int index)
-{	
-	const mat3 normalMatrix = mat3(transpose(inverse(view)));
-
+{
 	vec4 p = gl_in[index].gl_Position;
 
-	vec3 vNormal = normalize(vec3(vec4(normalMatrix * gs_in[index].wNormal, 0.0)));
+	vec3 vNormal = normalize(vec3(vec4(mat3(inversedTransposedView) * gs_in[index].wNormal, 0.0)));
 	vec4 n = projection * vec4(vNormal, 0.0) * MAGNITUDE;
 
     gl_Position = p;

@@ -15,6 +15,8 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 
+#include "glm/glm.hpp"
+
 std::vector<const char*> names;
 std::vector<plp::Model::Material> materials;
 plp::Model::Material currentMaterialCopy;
@@ -124,6 +126,8 @@ int main(void)
 		"ressources/skybox/back.png",
 	}); */
 
+	float teapotAngle = 0.f;
+
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::createTeapot());
 
 	auto shaderCommon = std::make_shared<plp::ShaderProgram>();
@@ -176,6 +180,13 @@ int main(void)
 	double lastTime = currentTime;
 	plp::Model::QueryData data;
 
+	/* plp::Camera::CameraUniformData d;
+	std::cout << "Sizeof " << sizeof(d.projection) << ", offset " << offsetof(plp::Camera::CameraUniformData, projection) << std::endl;
+	std::cout << "Sizeof " << sizeof(d.view) << ", offset " << offsetof(plp::Camera::CameraUniformData, view) << std::endl;
+	std::cout << "Sizeof " << sizeof(d.projectionView) << ", offset " << offsetof(plp::Camera::CameraUniformData, projectionView) << std::endl;
+	std::cout << "Sizeof " << sizeof(d.inversedTransposedView) << ", offset " << offsetof(plp::Camera::CameraUniformData, inversedTransposedView) << std::endl;
+	std::cout << "Sizeof " << sizeof(d.position) << ", offset " << offsetof(plp::Camera::CameraUniformData, position) << std::endl; */
+
 	while(!glfwWindowShouldClose(window)) {
 
 		currentTime = glfwGetTime();
@@ -208,6 +219,8 @@ int main(void)
 			ImGui::Checkbox("Show normals (Press N)", &showNormals);
 			ImGui::Checkbox("Wireframe mode (Press W)", &wireframeMode);
 
+			ImGui::SeparatorText("Teapot rotation");
+			ImGui::SliderAngle("Y-axis angle", &teapotAngle);
 			ImGui::SeparatorText("Teapot material (Press Space)");
 			ImGui::Combo("##Teapot material", &currentMaterial, names.data(), names.size());
 			ImGui::Text("Ambient color");
@@ -226,6 +239,9 @@ int main(void)
 
 			ImGui::End();
 		}
+
+		teapotAngle = teapotAngle + elapsedTime * 3.14f / 6.f;
+		teapotModel.setRotation(glm::angleAxis(teapotAngle, glm::vec3(0.0, 1.0, 0.0)));
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 

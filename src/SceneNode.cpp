@@ -2,4 +2,85 @@
 
 namespace plp {
 
+void SceneNode::addChild(std::shared_ptr<SceneNode> const& child)
+{
+	child->parent = this;
+	children.insert(child);
+}
+
+void SceneNode::setPosition(glm::vec3 const& position)
+{
+	this->position = position;
+	transformMatrixNeedUpdate = true;
+}
+
+void SceneNode::move(glm::vec3 const& displacement)
+{
+	this->position += displacement;
+	transformMatrixNeedUpdate = true;
+}
+
+void SceneNode::setRotation(glm::quat const& rotation)
+{
+	this->rotation = rotation;
+	transformMatrixNeedUpdate = true;
+}
+
+void SceneNode::rotate(glm::quat const& rotation)
+{
+	this->rotation = rotation * this->rotation;
+	transformMatrixNeedUpdate = true;
+}
+
+void SceneNode::setScale(glm::vec3 const& scaleFactor)
+{
+	this->scaleFactor = scaleFactor;
+	transformMatrixNeedUpdate = true;
+}
+
+void SceneNode::scale(glm::vec3 const& scaleFactor)
+{
+	this->scaleFactor *= scaleFactor;
+	transformMatrixNeedUpdate = true;
+}
+
+glm::mat4 SceneNode::getLocalTransformMatrix() {
+	if(!transformMatrixNeedUpdate) 
+		return localTransform;
+	const glm::mat4 mat_position = glm::translate(glm::mat4(1.f), position);
+	const glm::mat4 mat_rotation = glm::mat4_cast(rotation);
+	const glm::mat4 mat_scale = glm::scale(glm::mat4(1.f), scaleFactor);
+	localTransform = mat_position * mat_rotation * mat_scale;
+	inversedTransposedLocalTransform = glm::mat3(glm::transpose(glm::inverse(localTransform)));
+	transformMatrixNeedUpdate = false;
+	return localTransform;
+}
+
+glm::mat4 SceneNode::getGlobalTransformMatrix()
+{
+	if(!transformMatrixNeedUpdate)
+		return globalTransform;
+	if(!parent)
+		globalTransform = getLocalTransformMatrix();
+	else
+		globalTransform = parent->getGlobalTransformMatrix() * getLocalTransformMatrix();
+	inversedTransposedGlobalTransform = glm::mat3(glm::transpose(glm::inverse(globalTransform)));
+	return globalTransform;
+}
+
+glm::mat3 SceneNode::getInversedTransposedLocalTransformMatrix()
+{
+	if(transformMatrixNeedUpdate)
+		getLocalTransformMatrix();
+	return inversedTransposedLocalTransform;
+}
+
+glm::mat3 SceneNode::getInversedTransposedGlobalTransformMatrix()
+{
+
+	if(!transformMatrixNeedUpdate)
+		getGlobalTransformMatrix();
+	return inversedTransposedGlobalTransform;
+}
+
 }

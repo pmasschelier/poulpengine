@@ -32,7 +32,7 @@ void ShaderProgram::create() {
 }
 
 void ShaderProgram::checkProgramCreated() const {
-	if(!m_id)
+	if(glIsProgram(m_id) == GL_FALSE)
 		throw std::runtime_error("ShaderProgram::create should be called before this operation");
 }
 
@@ -124,7 +124,6 @@ ShaderProgram::~ShaderProgram()
 
 void ShaderProgram::outputInfoLog(std::ostream& out) const
 {
-	CHECKCREATED();
 	int InfoLogLength;
 	glGetProgramiv(m_id, GL_INFO_LOG_LENGTH, &InfoLogLength);
 	std::vector<char> ProgramErrorMessage(InfoLogLength + 1);
@@ -226,46 +225,60 @@ inline GLint ShaderProgram::getUniformLocation(std::string const &name) const
 	return location;
 }
 
-void ShaderProgram::setUniform(const std::string &name, bool value)
+bool ShaderProgram::setUniform(const std::string &name, bool value)
 {
-	CHECKCREATED();
-	glProgramUniform1i(m_id, getUniformLocation(name), (int)value);
+	GLint location = getUniformLocation(name);
+	glProgramUniform1i(m_id, location, (int)value);
+	return location != -1;
 }
 
-void ShaderProgram::setUniform(const std::string &name, int value)
+bool ShaderProgram::setUniform(const std::string &name, int value)
 {
-	CHECKCREATED();
-	glProgramUniform1i(m_id, getUniformLocation(name), value);
+	GLint location = getUniformLocation(name);
+	glProgramUniform1i(m_id, location, value);
+	return location != -1;
 }
 
-void ShaderProgram::setUniform(const std::string &name, float value)
+bool ShaderProgram::setUniform(const std::string &name, float value)
 {
-	CHECKCREATED();
-	glProgramUniform1f(m_id, getUniformLocation(name), value);
+	GLint location = getUniformLocation(name);
+	glProgramUniform1f(m_id, location, value);
+	return location != -1;
 }
 
-void ShaderProgram::setUniform(const std::string &name, glm::vec2 vec)
+bool ShaderProgram::setUniform(const std::string &name, glm::vec2 vec)
 {
-	CHECKCREATED();
-	glProgramUniform2f(m_id, getUniformLocation(name), vec.x, vec.y);
+	GLint location = getUniformLocation(name);
+	glProgramUniform2f(m_id, location, vec.x, vec.y);
+	return location != -1;
 }
 
-void ShaderProgram::setUniform(const std::string &name, glm::vec3 vec)
+bool ShaderProgram::setUniform(const std::string &name, glm::vec3 vec)
 {
-	CHECKCREATED();
-	glProgramUniform3f(m_id, getUniformLocation(name), vec.x, vec.y, vec.z);
+	GLint location = getUniformLocation(name);
+	glProgramUniform3f(m_id, location, vec.x, vec.y, vec.z);
+	return location != -1;
 }
 
-void ShaderProgram::setUniform(const std::string &name, glm::vec4 vec)
+bool ShaderProgram::setUniform(const std::string &name, glm::vec4 vec)
 {
-	CHECKCREATED();
-	glProgramUniform4f(m_id, getUniformLocation(name), vec.x, vec.y, vec.z, vec.w);
+	GLint location = getUniformLocation(name);
+	glProgramUniform4f(m_id, location, vec.x, vec.y, vec.z, vec.w);
+	return location != -1;
 }
 
-void ShaderProgram::setUniform(const std::string &name, glm::mat4 mat)
+bool ShaderProgram::setUniform(const std::string &name, glm::mat3 mat)
 {
-	CHECKCREATED();
-	glProgramUniformMatrix4fv(m_id, getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(mat));
+	GLint location = getUniformLocation(name);
+	glProgramUniformMatrix3fv(m_id, location, 1, GL_FALSE, glm::value_ptr(mat));
+	return location != -1;
+}
+
+bool ShaderProgram::setUniform(const std::string &name, glm::mat4 mat)
+{
+	GLint location = getUniformLocation(name);
+	glProgramUniformMatrix4fv(m_id, location, 1, GL_FALSE, glm::value_ptr(mat));
+	return location != -1;
 }
 
 bool ShaderProgram::bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const

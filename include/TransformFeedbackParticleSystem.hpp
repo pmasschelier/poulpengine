@@ -172,7 +172,7 @@ protected:
 	 * @param stride      Stride between two vertices
 	 * @param byteOffset  Byte offset where this variable in the buffer begins
 	 */
-	void enableAndSetupRecordedVariable(GLuint vao, GLuint index, GLsizei stride, GLsizeiptr byteOffset) const;
+	void enableAndSetupRecordedVariable(GLuint vao, GLuint index, GLsizeiptr byteOffset) const;
 
     std::vector<RecordedVariable> recordedVariables; // List of recorded variables
 
