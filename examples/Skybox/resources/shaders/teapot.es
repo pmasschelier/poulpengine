@@ -55,6 +55,8 @@ vec4 bezierSurface(const float Bu[4], const float Bv[4]) {
 	+	Bv[3] * gl_in[15].gl_Position);
 }
 
+uniform mat3 inversedTransposedModel;
+
 void main()
 {
     // get patch coordinate
@@ -73,8 +75,8 @@ void main()
     // ----------------------------------------------------------------------
     // output patch point position in clip space
 
-    gl_Position = projectionView * p;
+    gl_Position = projectionView * model * p;
 
-	wPos = vec3(p);
-	wNormal = normalize(cross(du, dv));
+	wPos = vec3(model * p);
+	wNormal = normalize(inversedTransposedModel * cross(du, dv));
 }

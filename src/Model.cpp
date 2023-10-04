@@ -113,12 +113,12 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 
 	if(shader) {
 		shader->setUniform("model", modelMatrix);
-		// shader->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
+		shader->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
 		binder = std::make_unique<Binder>(*shader);
 	}
 	if(pipeline) {
 		pipeline->setUniform(GL_ALL_SHADER_BITS, "model", modelMatrix);
-		// pipeline->setUniform(GL_ALL_SHADER_BITS, "inversedTransposedModel", inversedTransposedModelMatrix);
+		pipeline->setUniform(GL_ALL_SHADER_BITS, "inversedTransposedModel", inversedTransposedModelMatrix);
 		binder = std::make_unique<Binder>(*pipeline);
 	}
 

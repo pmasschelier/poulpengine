@@ -30,21 +30,20 @@ layout (std140) uniform Camera
 	vec3 position; // 3 * 3 bytes = align 12
 };
 
-// uniform mat3 inversedTransposedModel;
-
 const float MAGNITUDE = 0.4;
 
 void GenerateLine(int index)
 {
-	vec4 p = gl_in[index].gl_Position;
+	vec3 p1 = gs_in[index].wPos;
+	vec3 p2 = p1 + gs_in[index].wNormal * MAGNITUDE;
 
-	vec3 vNormal = normalize(vec3(vec4(mat3(inversedTransposedView) * gs_in[index].wNormal, 0.0)));
-	vec4 n = projection * vec4(vNormal, 0.0) * MAGNITUDE;
+	/* vec3 vNormal = normalize(vec3(vec4(mat3(inversedTransposedView) * gs_in[index].wNormal, 0.0)));
+	vec4 n = projection * vec4(vNormal, 0.0) * MAGNITUDE; */
 
-    gl_Position = p;
+    gl_Position = projectionView * vec4(p1, 1.0);
     EmitVertex();
 
-    gl_Position = p + n;
+    gl_Position = projectionView * vec4(p2, 1.0);
 
     EmitVertex();
     EndPrimitive();

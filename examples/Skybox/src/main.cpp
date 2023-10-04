@@ -240,7 +240,6 @@ int main(void)
 			ImGui::End();
 		}
 
-		teapotAngle = teapotAngle + elapsedTime * 3.14f / 6.f;
 		teapotModel.setRotation(glm::angleAxis(teapotAngle, glm::vec3(0.0, 1.0, 0.0)));
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });

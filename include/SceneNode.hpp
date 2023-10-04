@@ -38,8 +38,8 @@ protected:
 
 	bool transformMatrixNeedUpdate = true;
 
-	glm::vec3 position;
-	glm::quat rotation;
+	glm::vec3 position = glm::vec3(0.f);
+	glm::quat rotation = glm::quat();
 	glm::vec3 scaleFactor = glm::vec3(1.f);
 
 private:
