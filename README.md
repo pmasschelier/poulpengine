@@ -41,3 +41,10 @@ make
 ```
 
 You can then found the library at build/libPoulpEngine.a and the examples in build/examples.
+
+**Warning: In Release mode a lot of checks are disabled to not impact performance, to have proper debugging output build in Debug mode**
+
+To build the library in debug mode do instead:
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Debug
+```

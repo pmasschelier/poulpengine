@@ -84,7 +84,8 @@ public:
 	bool isRetrievable() const;
 
     bool setUniform(const std::string &name, bool value);  
-    bool setUniform(const std::string &name, int value);   
+    bool setUniform(const std::string &name, int value);
+	bool setUniform(const std::string &name, unsigned int value);
     bool setUniform(const std::string &name, float value);
 	bool setUniform(const std::string &name, glm::vec2 vec);
     bool setUniform(const std::string &name, glm::vec3 vec);

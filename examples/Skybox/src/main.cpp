@@ -179,14 +179,7 @@ int main(void)
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
 	plp::Model::QueryData data;
-
-	/* plp::Camera::CameraUniformData d;
-	std::cout << "Sizeof " << sizeof(d.projection) << ", offset " << offsetof(plp::Camera::CameraUniformData, projection) << std::endl;
-	std::cout << "Sizeof " << sizeof(d.view) << ", offset " << offsetof(plp::Camera::CameraUniformData, view) << std::endl;
-	std::cout << "Sizeof " << sizeof(d.projectionView) << ", offset " << offsetof(plp::Camera::CameraUniformData, projectionView) << std::endl;
-	std::cout << "Sizeof " << sizeof(d.inversedTransposedView) << ", offset " << offsetof(plp::Camera::CameraUniformData, inversedTransposedView) << std::endl;
-	std::cout << "Sizeof " << sizeof(d.position) << ", offset " << offsetof(plp::Camera::CameraUniformData, position) << std::endl; */
-
+	
 	while(!glfwWindowShouldClose(window)) {
 
 		currentTime = glfwGetTime();

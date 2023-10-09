@@ -3,11 +3,9 @@
 #include <fstream>
 
 #include <Skybox.hpp>
-#include <Teapot.hpp>
-#include <Model.hpp>
 #include <SimpleParticleSystem.hpp>
-#include <SFML-based/Font.hpp>
-#include <SFML-based/Text.hpp>
+#include <Plane.hpp>
+#include <Model.hpp>
 
 #include <ranges>
 
@@ -21,6 +19,40 @@ extern bool captureInput;
 void update(GLFWwindow* window) {
 	commonKeyboardUpdate(window);
 	keyboard.ack = true;
+}
+
+plp::Model createFloor() {
+	auto program = std::make_shared<plp::ShaderProgram>();
+	program->addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
+	program->addFile("resources/shaders/floor.frag", GL_FRAGMENT_SHADER);
+	program->load();
+
+	plp::Model floor(plp::Plane::getTexturedPlane(), program);
+	
+	auto snow_tex = std::make_shared<plp::Texture2D>();
+	if(!snow_tex->loadFromFile("resources/textures/snow.png"))
+		throw new std::runtime_error("snow.png couldn't be loaded.");
+	snow_tex->setRepeated(true);
+	snow_tex->generateMipmap();
+	
+	auto pavement_tex = std::make_shared<plp::Texture2D>();
+	if(!pavement_tex->loadFromFile("resources/textures/pavement.jpg"))
+		throw new std::runtime_error("pavement.png couldn't be loaded.");
+	pavement_tex->setRepeated(true);
+	pavement_tex->generateMipmap();
+	
+	auto path_tex = std::make_shared<plp::Texture2D>();
+	if(!path_tex->loadFromFile("resources/textures/path.png"))
+		throw new std::runtime_error("path.png couldn't be loaded.");
+	path_tex->setSmooth(true);
+
+	floor.addTexture("snow", snow_tex, 0);
+	floor.addTexture("pavement", pavement_tex, 1);
+	floor.addTexture("path", path_tex, 2);
+
+	floor.setScale({ 200.0, 1.0, 200.0 });
+
+	return floor;
 }
 
 int main(void)
@@ -40,6 +72,8 @@ int main(void)
 	camera->setRatio(WSIZE.x / WSIZE.y);
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
+	camera->setFarClipping(300.f);
+	
 
 	plp::Skybox skybox;
 
@@ -51,6 +85,8 @@ int main(void)
 		"resources/skyboxes/jajsnow1/front.jpg",
 		"resources/skyboxes/jajsnow1/back.jpg",
 	});
+
+	plp::Model floor = createFloor();
 
 	plp::FireParticleSystem system(1000);
 	system.initialize();
@@ -86,6 +122,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 		
+		floor.render();
 		skybox.render();
 		system.renderParticles(*camera);
 

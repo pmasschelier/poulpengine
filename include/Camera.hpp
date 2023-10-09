@@ -69,10 +69,10 @@ public:
     glm::mat4 setRatio(float ratio);
     float getRatio() const;
 
-    glm::mat4 setNearClipping(float ratio);
+    glm::mat4 setNearClipping(float near);
     float getNearClipping() const;
 
-    glm::mat4 setFarClipping(float ratio);
+    glm::mat4 setFarClipping(float far);
     float getFarClipping() const;
 
     glm::mat4 getViewMatrix() const;

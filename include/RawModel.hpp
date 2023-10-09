@@ -12,7 +12,6 @@
 
 namespace plp {
 
-using SharedBuffer = std::shared_ptr<StaticBufferStorage>;
 
 class RawModel
 {
@@ -96,6 +95,9 @@ private:
 };
 
 #include "RawModel.tpp"
+
+using SharedBuffer = std::shared_ptr<StaticBufferStorage>;
+using SharedRawModel = std::shared_ptr<RawModel>;
 
 }
 

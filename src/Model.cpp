@@ -3,18 +3,36 @@
 namespace plp {
 
 Model::Model(std::shared_ptr<RawModel> model,
-			std::shared_ptr<ShaderProgram> shader) :
-	model(model), shader(shader)
+			std::shared_ptr<ShaderProgram> program) :
+	model(model), program(program)
 
 {
 	texturesId.fill(0);
 }
 
-
-
 Model::Model(std::shared_ptr<RawModel> model,
 			std::shared_ptr<ProgramPipeline> pipeline) :
 	model(model), pipeline(pipeline)
+{
+	texturesId.fill(0);
+}
+
+void Model::setRawModel(std::shared_ptr<RawModel> model)
+{
+	this->model = model;
+}
+
+void Model::setProgram(std::shared_ptr<ShaderProgram> program)
+{
+	this->program = program;
+}
+
+void Model::setPipeline(std::shared_ptr<ProgramPipeline> pipeline)
+{
+	this->pipeline = pipeline;
+}
+
+Model::Model()
 {
 	texturesId.fill(0);
 }
@@ -34,11 +52,17 @@ void Model::setMaterial(Material const& material)
 	glNamedBufferSubData(m_materialUBO, 0, sizeof(Material), &material);
 }
 
-void Model::addTexture(std::shared_ptr<Texture2D> const& texture, std::size_t unit)
-{
-	if(unit > 15)
+void Model::checkTextureUnit(std::size_t unit) {
+	if(unit > MAX_TEXTURE_UNITS)
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");
-	textures[unit] = texture;
+}
+
+void Model::addTexture(std::string const& samplerName, std::shared_ptr<Texture2D> const& texture, std::size_t unit)
+{
+#ifndef NDEBUG
+	checkTextureUnit(unit);
+#endif
+	textures[unit] = std::make_optional(std::make_pair(samplerName, texture));
 	texturesId[unit] = texture->getNativeHandle();
 }
 
@@ -111,15 +135,25 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 	const glm::mat3 inversedTransposedModelMatrix = getInversedTransposedGlobalTransformMatrix();
 	std::unique_ptr<Binder> binder;
 
-	if(shader) {
-		shader->setUniform("model", modelMatrix);
-		shader->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
-		binder = std::make_unique<Binder>(*shader);
-	}
 	if(pipeline) {
 		pipeline->setUniform(GL_ALL_SHADER_BITS, "model", modelMatrix);
 		pipeline->setUniform(GL_ALL_SHADER_BITS, "inversedTransposedModel", inversedTransposedModelMatrix);
+		for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
+			if(textures[i])
+				pipeline->setUniform(GL_ALL_SHADER_BITS, textures[i].value().first, texturesId[i]);
+		}
 		binder = std::make_unique<Binder>(*pipeline);
+	}
+	else if(program) {
+		program->setUniform("model", modelMatrix);
+		program->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
+		for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
+			if(textures[i]) {
+				std::cout << "SET " << textures[i].value().first << " TO " << i << std::endl;
+				program->setUniform(textures[i].value().first, (int)i);
+			}
+		}
+		binder = std::make_unique<Binder>(*program);
 	}
 
 

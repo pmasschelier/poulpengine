@@ -5,10 +5,11 @@ layout (location = 1) in vec3 aColor;
 
 layout (std140) uniform Camera
 {
-	mat4 projection;
-	mat4 view;
-	mat4 projectionView;
-	vec3 position;
+	mat4 projection; // 4 * 4 * 4 bytes = align 16
+	mat4 view; // 4 * 4 * 4 bytes = align 16
+	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
+	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
+	vec3 position; // 3 * 3 bytes = align 12
 };
 
 out gl_PerVertex

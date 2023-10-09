@@ -232,6 +232,13 @@ bool ShaderProgram::setUniform(const std::string &name, bool value)
 	return location != -1;
 }
 
+bool ShaderProgram::setUniform(const std::string &name, unsigned int value)
+{
+	GLint location = getUniformLocation(name);
+	glProgramUniform1ui(m_id, location, value);
+	return location != -1;
+}
+
 bool ShaderProgram::setUniform(const std::string &name, int value)
 {
 	GLint location = getUniformLocation(name);

@@ -14,6 +14,8 @@ class Model : public SceneNode {
 
 public:
 
+	static constexpr std::size_t MAX_TEXTURE_UNITS = 16;
+
 	struct Material {
 		glm::vec4 ambient;
 		glm::vec4 diffuse;
@@ -64,14 +66,20 @@ public:
 	};
 
 	Model  (std::shared_ptr<RawModel> model,
-			std::shared_ptr<ShaderProgram> shader);
+			std::shared_ptr<ShaderProgram> program);
 
 	Model  (std::shared_ptr<RawModel> model,
-			std::shared_ptr<ProgramPipeline> shader);
+			std::shared_ptr<ProgramPipeline> pipeline);
+
+	void setRawModel(std::shared_ptr<RawModel> model);
+
+	void setProgram(std::shared_ptr<ShaderProgram> program);
+
+	void setPipeline(std::shared_ptr<ProgramPipeline> pipeline);
 
 	void setMaterial(Material const& material);
 	
-	void addTexture(std::shared_ptr<Texture2D> const& texture, std::size_t unit = 0);
+	void addTexture(std::string const& samplerName, std::shared_ptr<Texture2D> const& texture, std::size_t unit = 0);
 
 	virtual void render(const std::uint32_t queries = 0, QueryData* data = nullptr);
 
@@ -81,15 +89,19 @@ public:
 
 protected:
 
+	static void checkTextureUnit(std::size_t unit);
+
+	Model();
+
 	Material material;
 	GLuint m_materialUBO{};
 
 	std::shared_ptr<RawModel> model;
 
-	std::shared_ptr<ShaderProgram> shader;
+	std::shared_ptr<ShaderProgram> program;
 	std::shared_ptr<ProgramPipeline> pipeline;
 
-	std::array<std::shared_ptr<Texture2D>, 16> textures;
+	std::array<std::optional<std::pair<std::string, std::shared_ptr<Texture2D>>>, MAX_TEXTURE_UNITS> textures;
 	std::array<GLuint, 16> texturesId;
 
 	bool cullFace = true;

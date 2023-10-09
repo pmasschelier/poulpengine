@@ -1,14 +1,16 @@
 #version 460 core
 
 layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aNormal;
 layout (location = 2) in vec2 aTex;
 
 layout (std140) uniform Camera
 {
-	mat4 projection;
-	mat4 view;
-	mat4 projectionView;
-	vec3 position;
+	mat4 projection; // 4 * 4 * 4 bytes = align 16
+	mat4 view; // 4 * 4 * 4 bytes = align 16
+	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
+	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
+	vec3 position; // 3 * 3 bytes = align 12
 };
 
 out gl_PerVertex
@@ -18,10 +20,15 @@ out gl_PerVertex
 	float gl_ClipDistance[];
 };
 
+out vec3 wNormal;
 out vec2 texCoords;
+
+uniform mat4 model;
+uniform mat4 inversedTransposedModel;
 
 void main()
 {
-    gl_Position = projectionView * vec4(aPos, 1.0);
+    gl_Position = projectionView * model * vec4(aPos, 1.0);
+	wNormal = mat3(inversedTransposedModel) * aNormal;
 	texCoords = aTex;
 }
