@@ -65,16 +65,16 @@ std::array<float, 48> computeTexCoords(unsigned widthTex, unsigned heightTex, st
         unsigned posYonTex = index[i] / widthTex;
 
         texCoords[8*i + 0] = (posXonTex) * uX;
-        texCoords[8*i + 1] = (posYonTex + 1) * uY;
+        texCoords[8*i + 1] = (posYonTex) * uY;
         
         texCoords[8*i + 2] = (posXonTex + 1) * uX;
-        texCoords[8*i + 3] = (posYonTex + 1) * uY;
+        texCoords[8*i + 3] = (posYonTex) * uY;
         
         texCoords[8*i + 4] = (posXonTex + 1) * uX;
-        texCoords[8*i + 5] = (posYonTex) * uY;
+        texCoords[8*i + 5] = (posYonTex + 1) * uY;
         
         texCoords[8*i + 6] = (posXonTex) * uX;
-        texCoords[8*i + 7] = (posYonTex) * uY;
+        texCoords[8*i + 7] = (posYonTex + 1) * uY;
     }
 
     return texCoords;

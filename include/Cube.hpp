@@ -13,7 +13,7 @@ namespace Cube {
 
 /* ordre : +x, -x, +y, -y, +z, -z, le premier triangle est toujours celui situé le plus vers -x, -y 
  *  les triangles sont tracés sans passer par l'hypothénus et dans le sens trigo.
- *  on a touours un triangle en bas à droite et un triangle en bas à gauche
+ *  on a touours un triangle en bas à droite et un triangle en haut à gauche
  */
 
 constexpr std::array<float, 108> CUBE = 

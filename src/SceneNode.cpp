@@ -20,6 +20,11 @@ void SceneNode::move(glm::vec3 const& displacement)
 	transformMatrixNeedUpdate = true;
 }
 
+glm::vec3 SceneNode::getPosition() const
+{
+	return position;
+}
+
 void SceneNode::setRotation(glm::quat const& rotation)
 {
 	this->rotation = rotation;
@@ -32,6 +37,11 @@ void SceneNode::rotate(glm::quat const& rotation)
 	transformMatrixNeedUpdate = true;
 }
 
+glm::quat SceneNode::getRotation() const
+{
+	return rotation;
+}
+
 void SceneNode::setScale(glm::vec3 const& scaleFactor)
 {
 	this->scaleFactor = scaleFactor;
@@ -42,6 +52,11 @@ void SceneNode::scale(glm::vec3 const& scaleFactor)
 {
 	this->scaleFactor *= scaleFactor;
 	transformMatrixNeedUpdate = true;
+}
+
+glm::vec3 SceneNode::getScale() const
+{
+	return scaleFactor;
 }
 
 glm::mat4 SceneNode::getLocalTransformMatrix() {

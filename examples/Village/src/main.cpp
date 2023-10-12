@@ -46,9 +46,9 @@ plp::Model createFloor() {
 		throw new std::runtime_error("path.png couldn't be loaded.");
 	path_tex->setSmooth(true);
 
-	floor.addTexture("snow", snow_tex, 0);
-	floor.addTexture("pavement", pavement_tex, 1);
-	floor.addTexture("path", path_tex, 2);
+	floor.addTexture(snow_tex, "snow", 0);
+	floor.addTexture(pavement_tex, "pavement", 1);
+	floor.addTexture(path_tex, "path", 2);
 
 	floor.setScale({ 200.0, 1.0, 200.0 });
 

@@ -57,7 +57,7 @@ void Model::checkTextureUnit(std::size_t unit) {
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");
 }
 
-void Model::addTexture(std::string const& samplerName, std::shared_ptr<Texture2D> const& texture, std::size_t unit)
+void Model::addTexture(std::shared_ptr<Texture2D> const& texture, std::string const& samplerName, std::size_t unit)
 {
 #ifndef NDEBUG
 	checkTextureUnit(unit);
@@ -148,10 +148,8 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 		program->setUniform("model", modelMatrix);
 		program->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
 		for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
-			if(textures[i]) {
-				std::cout << "SET " << textures[i].value().first << " TO " << i << std::endl;
+			if(textures[i])
 				program->setUniform(textures[i].value().first, (int)i);
-			}
 		}
 		binder = std::make_unique<Binder>(*program);
 	}
