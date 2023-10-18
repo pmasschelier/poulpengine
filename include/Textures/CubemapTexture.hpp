@@ -15,7 +15,7 @@ public:
     /// @brief Charge la cubemap texture depuis 6 fichiers image
     /// @param filenames chemin vers les images dans l'ordre : +x, -x, +y, -y, +z, -z
     /// @return true ssi tout s'est bien passé
-    bool loadFromFiles(std::array<std::string, 6> const& filenames);
+    bool loadFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 
     /// @brief Charge la cubemap texture depuis un tileset
     /// @param widthTex nombre de tiles en largeur
@@ -23,7 +23,7 @@ public:
     /// @param index index dans le tileset (dans le sens de lecture) des images dans l'ordre : +x, -x, +y, -y, +z, -z
     /// @param filename chemin vers le tileset
     /// @return true ssi tout s'est bien passé
-    bool loadFromTileMap(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index, std::string const& filename);
+    bool loadFromTileMap(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index, std::filesystem::path const& filename);
 
 };
 

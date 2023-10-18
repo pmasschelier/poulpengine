@@ -68,10 +68,10 @@ constexpr std::array<unsigned int, 36> INDICES =
 	20, 21, 22,		22, 23, 20
 };
 
-SharedBuffer getCubeVBO();
-SharedBuffer getVerticesBO();
-SharedBuffer getNormalsBO();
-SharedBuffer getElementsBO();
+SharedBuffer<> getCubeVBO();
+SharedBuffer<> getVerticesBO();
+SharedBuffer<> getNormalsBO();
+SharedBuffer<ELEMENT_ARRAY_BUFFER> getElementsBO();
 
 std::array<float, 72> computeColorsByFace(std::array<glm::vec3, 6> const& colors);
 

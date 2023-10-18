@@ -1,8 +1,8 @@
 #ifndef PROGRAMPIPELINE_HPP
 #define PROGRAMPIPELINE_HPP
 
+#include "Binder.hpp"
 #include "Shaders/ShaderProgram.hpp"
-#include "../Binder.hpp"
 
 #include <functional>
 #include <unordered_map>
@@ -38,13 +38,11 @@ public:
 
 	GLuint getId() const;
 
+	void bind(std::function<void()> const& action, bool save) const;
+
 private:
 
 	void foreachStage(GLbitfield stages, std::function<void(unsigned)> action);
-
-	GLuint bind(bool save = false) const;
-
-	void unbind(GLuint resetValue = 0) const;
 
 	GLuint id;
 

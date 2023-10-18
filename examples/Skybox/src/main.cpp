@@ -2,6 +2,7 @@
 
 #include <fstream>
 
+#include <Shaders/ShaderBuilder.hpp>
 #include <Skybox.hpp>
 #include <Teapot.hpp>
 #include <Model.hpp>
@@ -89,6 +90,8 @@ void update(GLFWwindow* window, plp::Model& teapot) {
 	keyboard.ack = true;
 }
 
+plp::ShaderBuilder builder;
+
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
@@ -118,42 +121,28 @@ int main(void)
 	});
 
 	/* skybox.loadFromFiles({
-		"ressources/skybox/left.png",
-		"ressources/skybox/right.png",
-		"ressources/skybox/top.png",
-		"ressources/skybox/bottom.png",
-		"ressources/skybox/front.png",
-		"ressources/skybox/back.png",
+		"resources/skybox2/left.png",
+		"resources/skybox2/right.png",
+		"resources/skybox2/top.png",
+		"resources/skybox2/bottom.png",
+		"resources/skybox2/front.png",
+		"resources/skybox2/back.png",
 	}); */
 
 	float teapotAngle = 0.f;
 
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::createTeapot());
 
-	auto shaderCommon = std::make_shared<plp::ShaderProgram>();
-	shaderCommon->addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
-	shaderCommon->addFile("resources/shaders/teapot.cs", GL_TESS_CONTROL_SHADER);
-	shaderCommon->addFile("resources/shaders/teapot.es", GL_TESS_EVALUATION_SHADER);
+	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
+	builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs");
+	builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es");
+	auto shaderCommon = builder.createProgram(true).value();
+	
+	auto teapotLighting = plp::ShaderBuilder::createStandaloneShaderFromFile(plp::ShaderObject::FRAGMENT, "resources/shaders/teapot.frag").value();
 
-	if(!shaderCommon->load(true)) {
-		shaderCommon->outputInfoLog(std::cerr);
-		return EXIT_FAILURE;
-	}
-
-	auto teapotLighting = plp::ShaderProgram::createStandaloneShaderFromFile("resources/shaders/teapot.frag", GL_FRAGMENT_SHADER);
-	if(!teapotLighting->linkedSuccessfully()) {
-		teapotLighting->outputInfoLog(std::cerr);
-		return EXIT_FAILURE;
-	}
-
-	auto shaderNormals = std::make_shared<plp::ShaderProgram>();
-	shaderNormals->addFile("resources/shaders/normals.geom", GL_GEOMETRY_SHADER);
-	shaderNormals->addFile("resources/shaders/normals.frag", GL_FRAGMENT_SHADER);
-
-	if(!shaderNormals->load(true)) {
-		shaderNormals->outputInfoLog(std::cerr);
-		return EXIT_FAILURE;
-	}
+	builder.addFile(plp::ShaderObject::GEOMETRY, "resources/shaders/normals.geom");
+	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/normals.frag");
+	auto shaderNormals = builder.createProgram(true).value();
 
 	auto pipeline = std::make_shared<plp::ProgramPipeline>();
 	pipeline->useProgram(shaderCommon);

@@ -7,6 +7,7 @@ namespace plp
 TransformFeedbackObject::TransformFeedbackObject()
 {
 	glCreateTransformFeedbacks(1, &id);
+	buffers.resize(getMaxTransformFeedbackBuffers());
 }
 
 TransformFeedbackObject::~TransformFeedbackObject()
@@ -14,26 +15,60 @@ TransformFeedbackObject::~TransformFeedbackObject()
 	glDeleteTransformFeedbacks(1, &id);
 }
 
-void TransformFeedbackObject::bindBufferBase(GLuint index, GLuint buffer) const
+bool TransformFeedbackObject::setBuffer(std::shared_ptr<StaticBufferStorage<>> const& buffer, unsigned char index)
 {
-	Binder binder(*this, true);
-	glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, index, buffer);
+	if(index >= getMaxTransformFeedbackBuffers()) {
+		std::cerr << "Error: provided index: " << index << " is greater than GL_MAX_TRANSFORM_FEEDBACK_BUFFERS (" << buffers.size() << ")" << std::endl;
+		return false;
+	}
+	buffers[index] = buffer;
+	return true;
 }
 
-GLuint TransformFeedbackObject::record(GLenum primitiveMode, bool recordPrimitivesGenerated, std::function<void()> drawAction) const
+std::shared_ptr<StaticBufferStorage<>> TransformFeedbackObject::getBuffer(unsigned char index) const
+{
+	return index < buffers.size() ? buffers[index] : nullptr;
+}
+
+GLuint TransformFeedbackObject::getID() const
+{
+	return id;
+}
+
+GLuint TransformFeedbackObject::record(GLenum primitiveMode, std::function<void()> drawAction, bool save) const
 {
 	auto draw = [primitiveMode, &drawAction]() {
 		glBeginTransformFeedback(primitiveMode);
 		drawAction();
 		glEndTransformFeedback();
 	};
+
+	GLint saved{};
+	if(save)
+		glGetIntegerv(GL_TRANSFORM_FEEDBACK_BINDING, &saved);
+	glBindTransformFeedback(GL_TRANSFORM_FEEDBACK, id);
+	for(unsigned i = 0; i < buffers.size(); i++) {
+		if(buffers[i])
+			glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, i, buffers[i]->getID());
+	}
+
 	if(recordPrimitivesGenerated)
 		return query.querySync(draw);
 	draw();
+	glBindTransformFeedback(GL_TRANSFORM_FEEDBACK, saved);
 	return 0;
 }
 
-GLuint TransformFeedbackObject::bind(bool save) const
+
+unsigned int TransformFeedbackObject::getMaxTransformFeedbackBuffers()
+{
+	static GLint res = -1;
+	if(-1 == res)
+		glGetIntegerv(GL_MAX_TRANSFORM_FEEDBACK_BUFFERS, &res);
+	return static_cast<unsigned int>(res);
+}
+
+/* GLuint TransformFeedbackObject::bind(bool save) const
 {
 	GLint current = 0;
 	if(save)
@@ -45,7 +80,7 @@ GLuint TransformFeedbackObject::bind(bool save) const
 void TransformFeedbackObject::unbind(GLuint resetValue) const
 {
 	glBindTransformFeedback(GL_TRANSFORM_FEEDBACK, resetValue);
-}
+} */
 
 
 

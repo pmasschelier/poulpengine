@@ -128,10 +128,10 @@ std::shared_ptr<RawModel> createTexturedSphere(unsigned short meridians, unsigne
     std::vector<float> uvs;
 	computeVertices(meridians, parallels, vertices, elements, uvs);
 
-	auto model = std::make_shared<RawModel>();
-	model->addFloatVertexAttribute(vertices);
-	model->addFloatVertexAttribute(uvs, RawModel::UVS, 2);
-	model->addElementBuffer(elements);
+	auto model = std::make_shared<RawModel>(elements.size());
+	model->addBuffer(std::span(vertices), 0, { Attribute::FLOAT, 3, Attribute::POSITIONS });
+	model->addBuffer(std::span(uvs), 1, { Attribute::FLOAT, 2, Attribute::UVS });
+	model->setElementBuffer(std::span(elements));
 
 	return model;
 }

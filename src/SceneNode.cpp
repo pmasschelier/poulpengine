@@ -8,6 +8,19 @@ void SceneNode::addChild(std::shared_ptr<SceneNode> const& child)
 	children.insert(child);
 }
 
+std::size_t SceneNode::childrenCount() const
+{
+	return children.size();
+}
+
+void SceneNode::setTransformations(glm::vec3 const &position, glm::quat const &rotation, glm::vec3 scaleFactor)
+{
+	this->position = position;
+	this->rotation = rotation;
+	this->scaleFactor = scaleFactor;
+	transformMatrixNeedUpdate = true;
+}
+
 void SceneNode::setPosition(glm::vec3 const& position)
 {
 	this->position = position;

@@ -1,42 +1,43 @@
 #ifndef STREAMING_BUFFER_OBJECT_HPP
 #define STREAMING_BUFFER_OBJECT_HPP
 
-#include "PoulpEngine.hpp"
+#include "StaticBufferStorage.hpp"
 #include <ranges>
 
 namespace plp
 {
-	
-class StreamingBufferObject
+
+template<BufferObjectType K = ARRAY_BUFFER>
+class StreamingBufferObject : public StaticBufferStorage<K>
 {
+	using StaticBufferStorage<K>::id;
+	using StaticBufferStorage<K>::sizeBytes;
 
 public:
 	
 	StreamingBufferObject()
 	{
-		glCreateBuffers(1, &m_VBO);
+		glCreateBuffers(1, &id);
 	}
 
 	~StreamingBufferObject()
 	{
-		glDeleteBuffers(1, &m_VBO);
+		glDeleteBuffers(1, &id);
 	}
+
+	StreamingBufferObject(StreamingBufferObject&) = delete;
+	StreamingBufferObject& operator=(StreamingBufferObject&) = delete;
+
+	StreamingBufferObject(StreamingBufferObject&&) = default;
+	StreamingBufferObject& operator=(StreamingBufferObject&&) = default; 
 
 	template<typename T, std::size_t N>
 	void update(std::span<T, N> const& data)
 	{
-		glNamedBufferData(m_VBO, data.size_bytes(), nullptr, GL_STREAM_DRAW);
-		glNamedBufferSubData(m_VBO, 0, data.size_bytes(), data.data());
+		glNamedBufferData(id, data.size_bytes(), nullptr, GL_STREAM_DRAW);
+		glNamedBufferSubData(id, 0, data.size_bytes(), data.data());
+		sizeBytes = data.size_bytes();
 	}
-	
-	GLuint getVBO() const 
-	{
-		return m_VBO;
-	};
-
-private:
-
-	GLuint m_VBO;
 
 };
 

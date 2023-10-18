@@ -21,34 +21,46 @@ enum CommonShaderSource {
 };
 
 class ShaderProgram;
+class ShaderBuilder;
+class SceneManager;
 
 class ShaderObject {
 
-	friend ShaderProgram;
+	friend ShaderBuilder;
+	friend SceneManager;
 
 public:
 
-	ShaderObject(GLenum shaderType);
+	enum Type {
+		VERTEX = GL_VERTEX_SHADER,
+		TESS_CONTROL = GL_TESS_CONTROL_SHADER,
+		TESS_EVAL = GL_TESS_EVALUATION_SHADER,
+		GEOMETRY = GL_GEOMETRY_SHADER,
+		FRAGMENT = GL_FRAGMENT_SHADER,
+	};
+
+	ShaderObject(Type shaderType);
 
 	ShaderObject(ShaderObject& other) = delete;
+	ShaderObject& operator=(ShaderObject& other) = delete;
 
-	ShaderObject(ShaderObject&& other);
+public:
+
+	ShaderObject(ShaderObject&& other) = default;
+	ShaderObject& operator=(ShaderObject&& other) = default;
 
 	~ShaderObject();
-
-	[[nodiscard]] bool compile(std::string_view const& source);
-
+	
 	[[nodiscard]] bool loadFromFile(std::filesystem::path const& filename);
 
 	[[nodiscard]] bool loadFromMemory(std::string_view const& source, std::string_view const& name);
-
-	[[nodiscard]] bool isCompiled() const;
 
     /** @brief Retourne l'id du shader
      * L'id est celui renvoyé par glCreateShader()
      * @return id du shader
      */
-    GLuint getID() const { return id; }
+    [[nodiscard]] GLuint getID() const { return id; }
+	[[nodiscard]] Type getType() const { return type; }
 
 	/** @brief Output formatted properties of the shader object to out
 	 * @see https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glGetShaderiv.xhtml
@@ -61,13 +73,19 @@ public:
 
 private:
 
+	[[nodiscard]] bool compile(std::string_view const& source);
+
+	[[nodiscard]] bool isCompiled() const;
+
+private:
+
 	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
 
 protected:
 
 	std::filesystem::path filename;
 	GLuint id;
-	GLenum type;
+	Type type;
 
 };
 

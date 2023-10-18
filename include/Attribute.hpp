@@ -1,0 +1,74 @@
+#ifndef ATTRIBUTE_HPP
+#define ATTRIBUTE_HPP
+
+#include <GL/glew.h>
+
+#include <numeric>
+#include <utility>
+
+namespace plp
+{
+
+struct Attribute
+{
+	enum Type
+	{
+		BYTE = GL_BYTE,
+		UNSIGNED_BYTE = GL_UNSIGNED_BYTE,
+		SHORT = GL_SHORT,
+		UNSIGNED_SHORT = GL_UNSIGNED_SHORT,
+		INT = GL_INT,
+		UNSIGNED_INT = GL_UNSIGNED_INT,
+		FIXED = GL_FIXED,
+		HALF_FLOAT = GL_HALF_FLOAT,
+		FLOAT = GL_FLOAT,
+		DOUBLE = GL_DOUBLE
+	};
+
+	enum Layout
+	{
+		POSITIONS,
+		COLORS,
+		UVS,
+		NORMALS
+	};
+
+	static constexpr auto DUMMY = static_cast<unsigned int>(-1);
+
+	Type type;
+	std::size_t width;
+	unsigned index { POSITIONS };
+
+	constexpr std::size_t getByteSize() const
+	{
+		return width * sizeOf(type);
+	}
+
+	[[nodiscard]] constexpr static std::size_t sizeOf(Type type)
+	{
+		if(BYTE == type || UNSIGNED_BYTE == type) return 1;
+		if(SHORT == type || UNSIGNED_SHORT == type || HALF_FLOAT == type) return 2;
+		if(INT == type || UNSIGNED_INT == type || FIXED == type || FLOAT == type) return 4;
+		if(DOUBLE == type) return 8;
+		std::unreachable();
+	}
+
+	[[nodiscard]] constexpr static bool isInteger(Type type)
+	{
+		return !(FIXED == type || HALF_FLOAT == type || FLOAT == type || DOUBLE == type);
+	}
+
+	template <std::input_iterator Iter, 
+		std::enable_if_t<std::is_base_of<Attribute, typename std::iterator_traits<Iter>::value_type>::value, bool> = true>
+	constexpr static std::size_t computeStride(Iter const& begin, Iter const& end)
+	{
+		return std::accumulate(begin, end, 0, [](std::size_t const& acc, Attribute const& attrib) {
+			return acc + attrib.getByteSize();
+		});
+	}
+};
+
+} // namespace plp
+
+
+#endif

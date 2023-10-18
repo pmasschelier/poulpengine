@@ -13,23 +13,23 @@ namespace plp
 
 #include "Shaders/ShaderSources.inl"
 
-constexpr std::tuple<int, std::string_view, std::string_view> getSource(CommonShaderSource src)
+constexpr std::tuple<ShaderObject::Type, std::string_view, std::string_view> getSource(CommonShaderSource src)
 {
 	switch(src) {
 		case VERTEX_PASSTHROUGH_SOURCE:
-			return std::make_tuple(GL_VERTEX_SHADER, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
+			return std::make_tuple(ShaderObject::VERTEX, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
 		case VERTEX_2D_SPRITE_SOURCE:
-			return std::make_tuple(GL_VERTEX_SHADER, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
 		case FRAGMENT_COLOR_TEXTURE_SOURCE:
-			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Texture Color Fragment Shader", Sources::COLOR_TEXTURE_FRAG);
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Color Fragment Shader", Sources::COLOR_TEXTURE_FRAG);
 		case VERTEX_COLORS_SOURCE:
-			return std::make_tuple(GL_VERTEX_SHADER, "Simple Color Vertex Shader", Sources::COLORS_VERT);
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Color Vertex Shader", Sources::COLORS_VERT);
 		case FRAGMENT_COLORS_SOURCE:
-			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
 		case VERTEX_TEXTURE_SOURCE:
-			return std::make_tuple(GL_VERTEX_SHADER, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
 		case FRAGMENT_TEXTURE_SOURCE:
-			return std::make_tuple(GL_FRAGMENT_SHADER, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
 		case NUM_SHADER_SOURCES:
 		default:
 			throw std::runtime_error("Common shader couldn't be found");
@@ -57,14 +57,15 @@ std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderObject::comm
 std::shared_ptr<ShaderObject> ShaderObject::getShader(CommonShaderSource num) {
 	if(!common_shaders.at(num)) {
 		const auto& [type, name, source] = getSource(num);
-		auto shader = std::make_shared<ShaderObject>(type);
-		shader->loadFromMemory(source, name);
+		auto shader = std::shared_ptr<ShaderObject>(new ShaderObject(type));
+		if(!shader->loadFromMemory(source, name))
+			throw std::runtime_error("A common shader source couldn't be loaded.");
 		common_shaders[num] = shader;
 	}
 	return common_shaders[num];
 }
 
-ShaderObject::ShaderObject(GLenum shaderType) : type(shaderType)
+ShaderObject::ShaderObject(Type shaderType) : type(shaderType)
 {
 	id = glCreateShader(shaderType);
 #ifndef NDEBUG
@@ -72,12 +73,10 @@ ShaderObject::ShaderObject(GLenum shaderType) : type(shaderType)
 #endif
 }
 
-ShaderObject::ShaderObject(ShaderObject&& other)
+/* std::shared_ptr<ShaderObject> ShaderObject::createShared(Type shaderType)
 {
-	filename = std::move(other.filename);
-	id = std::exchange(other.id, 0);
-	type = std::exchange(other.type, 0);
-}
+	return std::shared_ptr<ShaderObject>(new ShaderObject(shaderType));
+} */
 
 ShaderObject::~ShaderObject()
 {
@@ -121,27 +120,13 @@ bool ShaderObject::compile(std::string_view const& source)
 }
 
 bool ShaderObject::loadFromFile(std::filesystem::path const& filename) {
-	std::string source = readFile(filename);
-	return loadFromMemory(source, filename.c_str());
-}
-
-inline bool isShaderType(GLenum type) {
-	return type == GL_VERTEX_SHADER 
-	|| type == GL_TESS_CONTROL_SHADER 
-	|| type == GL_TESS_EVALUATION_SHADER 
-	|| type == GL_GEOMETRY_SHADER
-	|| type == GL_FRAGMENT_SHADER
-	|| type == GL_COMPUTE_SHADER;
+	auto source = readFile(filename);
+	return source && loadFromMemory(source.value(), filename.c_str());
 }
 
 bool ShaderObject::loadFromMemory(std::string_view const& source, std::string_view const& name)
 {
 #ifndef NDEBUG
-	if(!isShaderType(type)) {
-        std::stringstream sstr;
-		sstr << "Shader type unknown for: " << name << " (type : " << std::hex	 << type << ")" << std::endl;
-        return false;
-	}
 	std::cout << "Reading shader source: " << (name.empty() ? source : name) << std::endl;
 #endif
 	

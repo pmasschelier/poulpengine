@@ -4,17 +4,21 @@
 
 namespace plp {
 
-RawModel::RawModel()
+RawModel::RawModel(std::size_t nbVerticesToDraw, PrimitiveType type, std::size_t patchSize) : 
+	nbVerticesToDraw(nbVerticesToDraw), type(type), patchSize(patchSize)
 {
-	glCreateVertexArrays(1, &m_VAO);
+	if(type == PATCHES && patchSize == 0)
+		throw std::runtime_error("Error: when creating a RawModel with type == PATCHES patchSize should be larger than 0.");
+	glCreateVertexArrays(1, &id);
 }
 
-RawModel::RawModel(RawModel&& right) noexcept :
-	m_VAO(std::exchange(right.m_VAO, 0)),
-	m_patchSize(std::exchange(right.m_patchSize, 0)),
-	m_nb_vertices(std::exchange(right.m_nb_vertices, 0)),
-	m_hasElements(std::exchange(right.m_hasElements, false)),
-	m_isPatches(std::exchange(right.m_isPatches, false))
+RawModel::RawModel(RawModel &&right) noexcept : 
+	id(std::exchange(right.id, 0)),
+	nbVerticesToDraw(std::exchange(right.nbVerticesToDraw, 0)),
+	type(std::exchange(right.type, TRIANGLES)),
+	patchSize(std::exchange(right.patchSize, 0)),
+	hasElementBuffer(std::exchange(right.hasElementBuffer, false)),
+	isPatches(std::exchange(right.isPatches, false))
 {
 
 }
@@ -24,32 +28,65 @@ RawModel& RawModel::operator=(RawModel&& right) noexcept
 {
 	// Catch self-moving.
 	if (&right == this)
-	{
 		return *this;
-	}
-
-	// Destroy the OpenGL texture
-	if (m_VAO)
-	{
-		const GLuint VAO = m_VAO;
-		glDeleteVertexArrays(1, &VAO);
-	}
 
 	// Move old to new.
-	m_VAO 			= std::exchange(right.m_VAO, 0);
-	m_hasElements 	= std::exchange(right.m_hasElements, false);
-	m_isPatches 	= std::exchange(right.m_isPatches, false);
-	m_patchSize 	= std::exchange(right.m_patchSize, 0);
-	m_nb_vertices 	= std::exchange(right.m_nb_vertices, 0);
+	id 					= std::exchange(right.id, 0);
+	hasElementBuffer 	= std::exchange(right.hasElementBuffer, false);
+	isPatches 			= std::exchange(right.isPatches, false);
+	patchSize 			= std::exchange(right.patchSize, 0);
 	return *this;
 }
 
 RawModel::~RawModel()
 {
-	glDeleteVertexArrays(1, &m_VAO);
+	glDeleteVertexArrays(1, &id);
 }
 
-bool RawModel::addFloatVertexAttribute(std::span<float> const& attributes, AttributeLayout layout, GLuint size)
+void RawModel::addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride)
+{
+	constexpr auto OFFSET = 0;
+	glVertexArrayVertexBuffer(id, bindingPoint, vbo, OFFSET, stride);
+}
+
+void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset)
+{
+	glEnableVertexArrayAttrib(id, attrib.index);
+	if(Attribute::isInteger(attrib.type))
+		glVertexArrayAttribIFormat(id, attrib.index, attrib.width, attrib.type, relativeOffset);
+	else if(attrib.type == Attribute::DOUBLE)
+		glVertexArrayAttribLFormat(id, attrib.index, attrib.width, attrib.type, relativeOffset);
+	else
+		glVertexArrayAttribFormat(id, attrib.index, attrib.width, attrib.type, GL_FALSE, relativeOffset);
+	glVertexArrayAttribBinding(id, attrib.index, vboIndex);
+}
+
+void RawModel::addBuffer(StaticBufferStorage<> const& buffer, GLuint vboIndex, Attribute const& attrib)
+{
+	addBuffer(buffer.id, vboIndex, attrib.getByteSize());
+	addAttribute(vboIndex, attrib);
+}
+
+void RawModel::addBuffer(StaticBufferStorage<> const& buffer, GLuint vboIndex, std::vector<Attribute> const& attribs)
+{
+	GLsizei stride = Attribute::computeStride(attribs.begin(), attribs.end());
+	addBuffer(buffer.id, vboIndex, stride);
+	GLuint relativeOffset{};
+	for(auto const& attr : attribs) {
+		if(attr.index != Attribute::DUMMY)
+			addAttribute(vboIndex, attr, relativeOffset);
+		relativeOffset += attr.getByteSize();
+	}
+}
+
+bool RawModel::setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER> const &buffer)
+{
+	hasElementBuffer = true;
+	glVertexArrayElementBuffer(id, buffer.id);
+	return true;
+}
+
+/* bool RawModel::addFloatVertexAttribute(std::span<float> const& attributes, AttributeLayout layout, GLuint size)
 {
 	StaticBufferStorage storage(attributes);
 	if(!storage.getVBO()) return false;
@@ -69,7 +106,7 @@ bool RawModel::addFloatVertexAttribute(GLuint vbo, GLsizei nb_vertex, AttributeL
 		m_nb_vertices = nb_vertex;
 	}
 	const GLuint vboIndex = layout, attributeIndex = layout;
-	glVertexArrayVertexBuffer(m_VAO, vboIndex, vbo, 0, size * sizeof(float));
+	addBuffer(vbo, vboIndex, size * sizeof(float));
 	glEnableVertexArrayAttrib(m_VAO, attributeIndex);
 	glVertexArrayAttribFormat(m_VAO, attributeIndex, size, GL_FLOAT, GL_FALSE, 0);
 	glVertexArrayAttribBinding(m_VAO, attributeIndex, vboIndex);
@@ -82,7 +119,7 @@ bool RawModel::addStreamingVertexAttribute(AttributeLayout layout, GLuint size)
 	if(!success) return false;
 
 	const GLuint vboIndex = layout, attributeIndex = layout;
-	glVertexArrayVertexBuffer(m_VAO, vboIndex, it->second.getVBO(), 0, size * sizeof(float));
+	addBuffer(it->second.getVBO(), vboIndex, size * sizeof(float));
 	glEnableVertexArrayAttrib(m_VAO, attributeIndex);
 	glVertexArrayAttribFormat(m_VAO, attributeIndex, size, GL_FLOAT, GL_FALSE, 0);
 	glVertexArrayAttribBinding(m_VAO, attributeIndex, vboIndex);
@@ -116,54 +153,49 @@ bool RawModel::addElementBuffer(GLuint ebo, GLsizei nb_elements)
 	m_hasElements = true;
 	m_nb_elements = nb_elements;
 	return glGetError() == GL_NO_ERROR;
+} */
+
+void RawModel::setNbVerticesToDraw(std::size_t nb)
+{
+	nbVerticesToDraw = nb;
 }
 
-
-bool RawModel::hasElements() const
+std::size_t RawModel::getNbVerticesToDraw() const
 {
-	return m_hasElements;
+	return nbVerticesToDraw;
 }
 
-bool RawModel::isPatches() const
+GLuint RawModel::getID() const
 {
-	return m_isPatches;
-}
-
-GLint RawModel::getPatchSize() const
-{
-	return m_patchSize;
-}
-
-GLuint RawModel::getVAO() const
-{
-	return m_VAO;
-}
-
-GLsizei RawModel::getSize() const
-{
-	return m_hasElements ? m_nb_elements : m_nb_vertices;
+	return id;
 }
 
 void RawModel::draw() const
 {
-	glBindVertexArray(getVAO());
+	glBindVertexArray(id);
 
-	if(isPatches()) {
-		glPatchParameteri(GL_PATCH_VERTICES, getPatchSize());
-		glDrawArrays(GL_PATCHES, 0, getSize());
-	}
-	else if(hasElements())
-		glDrawElements(GL_TRIANGLES, getSize(), GL_UNSIGNED_INT, nullptr);
+	if(PATCHES == type)
+		glPatchParameteri(GL_PATCH_VERTICES, patchSize);
+	if(hasElementBuffer)
+		glDrawElements(type, nbVerticesToDraw, GL_UNSIGNED_INT, nullptr);
 	else
-		glDrawArrays(GL_TRIANGLES, 0, getSize());
+		glDrawArrays(type, 0, nbVerticesToDraw);
 
+	glBindVertexArray(0);
+}
+
+void RawModel::draw(TransformFeedbackObject const &tf)
+{
+	glBindVertexArray(id);
+	glDrawTransformFeedback(type, tf.getID());
 	glBindVertexArray(0);
 }
 
 GLuint RawModel::getMaxVertexAttribute()
 {
 	static GLint value = -1;
-	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &value);
+	if(value == -1)
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &value);
 	return static_cast<GLuint>(value);
 }
 

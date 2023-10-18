@@ -1,0 +1,64 @@
+#ifndef SHADER_BUILDER_HPP
+#define SHADER_BUILDER_HPP
+
+#include "TransformFeedbackShaderProgram.hpp"
+
+#include <map>
+
+namespace plp
+{
+
+class ShaderBuilder
+{
+
+public:
+
+	/* \brief Ajoute un shader au pipeline
+     * Charge le fichier source et compile avant de l'ajouter à la liste des shaders
+     * \param filename Chemin vers le fichier à charger
+     * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
+     */
+    bool addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename);
+
+    /* \brief Ajoute un shader au pipeline
+     * Compile le code source avant de l'ajouter à la liste des shaders
+     * \param filename Code source
+     * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
+     * \param name nom du shader (facultatif, uniquement à des fins de débogage)
+     */
+    bool addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source);
+
+    /* \brief Ajoute un shader au pipeline
+     * \param shader Shader a ajouter
+     */
+    bool addShader(std::shared_ptr<ShaderObject> const& shader);
+
+	void clear();
+
+	[[nodiscard]] Opt<ShaderProgram> createProgram(bool separable = false, bool retrievable = false);
+
+	[[nodiscard]] Opt<TransformFeedbackShaderProgram>
+	createTransformFeedbackProgram(PrimitiveType recordedPrimitive, std::vector<std::string> const& recordedAttributesNames, bool separable = false, bool retrievable = false);
+
+	[[nodiscard]] static Opt<ShaderProgram>
+	createStandaloneShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const& filename, bool retrievable = false);
+
+	[[nodiscard]] static bool loadModule(std::string const& virtual_filename, std::filesystem::path const& path);
+
+private:
+
+	bool linkProgram(ShaderProgram& program, bool separable, bool retrievable);
+
+	std::vector<std::shared_ptr<ShaderObject>> objects;
+
+	GLuint types{};
+
+	static std::map<std::string, std::filesystem::path> modulesLoaded;
+
+
+};
+
+} // namespace plp
+
+
+#endif

@@ -1,19 +1,19 @@
 namespace plp
 {
 
-template<GLenum T>
+template<QueryType T>
 QueryObject<T>::QueryObject(/* args */)
 {
 	glCreateQueries(T, 1, &id);
 }
 
-template<GLenum T>
+template<QueryType T>
 QueryObject<T>::~QueryObject()
 {
 	glDeleteQueries(1, &id);
 }
 
-template<GLenum T>
+template<QueryType T>
 GLint QueryObject<T>::querySync(std::function<void()> drawAction, GLuint index) const
 {
 	glBeginQueryIndexed(T, index, id);

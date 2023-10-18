@@ -97,7 +97,7 @@ ImageLoader::ImageLoader() = default;
 
 
 ////////////////////////////////////////////////////////////
-bool ImageLoader::loadImageFromFile(const std::filesystem::path& filename, std::vector<std::uint8_t>& pixels, glm::uvec2& size)
+bool ImageLoader::loadImageFromFile(const std::filesystem::path& filename, std::vector<std::uint8_t>& pixels, glm::uvec2& size, bool stbi_flip)
 {
     // Clear the array (just in case)
     pixels.clear();
@@ -106,7 +106,7 @@ bool ImageLoader::loadImageFromFile(const std::filesystem::path& filename, std::
     int            width    = 0;
     int            height   = 0;
     int            channels = 0;
-	stbi_set_flip_vertically_on_load(true);
+	stbi_set_flip_vertically_on_load(stbi_flip);
     unsigned char* ptr      = stbi_load(filename.string().c_str(), &width, &height, &channels, STBI_rgb_alpha);
 
     if (ptr)
@@ -139,7 +139,7 @@ bool ImageLoader::loadImageFromFile(const std::filesystem::path& filename, std::
 
 
 ////////////////////////////////////////////////////////////
-bool ImageLoader::loadImageFromMemory(const void* data, std::size_t dataSize, std::vector<std::uint8_t>& pixels, glm::uvec2& size)
+bool ImageLoader::loadImageFromMemory(const void* data, std::size_t dataSize, std::vector<std::uint8_t>& pixels, glm::uvec2& size, bool stbi_flip)
 {
     // Check input parameters
     if (data && dataSize)
@@ -152,7 +152,7 @@ bool ImageLoader::loadImageFromMemory(const void* data, std::size_t dataSize, st
         int         height   = 0;
         int         channels = 0;
         const auto* buffer   = static_cast<const unsigned char*>(data);
-		stbi_set_flip_vertically_on_load(true);
+		stbi_set_flip_vertically_on_load(stbi_flip);
         unsigned char* ptr = stbi_load_from_memory(buffer, static_cast<int>(dataSize), &width, &height, &channels, STBI_rgb_alpha);
 
         if (ptr)
@@ -190,7 +190,7 @@ bool ImageLoader::loadImageFromMemory(const void* data, std::size_t dataSize, st
 
 
 ////////////////////////////////////////////////////////////
-bool ImageLoader::loadImageFromStream(InputStream& stream, std::vector<std::uint8_t>& pixels, glm::uvec2& size)
+bool ImageLoader::loadImageFromStream(InputStream& stream, std::vector<std::uint8_t>& pixels, glm::uvec2& size, bool stbi_flip)
 {
     // Clear the array (just in case)
     pixels.clear();
@@ -212,7 +212,7 @@ bool ImageLoader::loadImageFromStream(InputStream& stream, std::vector<std::uint
     int            width    = 0;
     int            height   = 0;
     int            channels = 0;
-	stbi_set_flip_vertically_on_load(true);
+	stbi_set_flip_vertically_on_load(stbi_flip);
     unsigned char* ptr      = stbi_load_from_callbacks(&callbacks, &stream, &width, &height, &channels, STBI_rgb_alpha);
 
     if (ptr)

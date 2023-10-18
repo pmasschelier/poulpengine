@@ -12,13 +12,13 @@ namespace plp
  * 0x851A	GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
  */
 
-bool CubemapTexture::loadFromFiles(std::array<std::string, 6> const& filenames)
+bool CubemapTexture::loadFromFiles(std::array<std::filesystem::path, 6> const& filenames)
 {
 	glm::uvec2 lastSize;
 	std::array<plp::Image, 6> images;
     for (unsigned int i = 0 ; i < 6 ; i++) {
         
-        if(!images[i].loadFromFile(filenames[i]))
+        if(!images[i].loadFromFile(filenames[i], false))
 			return false;
 		
 		if(i > 0 && lastSize != images[i].getSize()) {
@@ -36,7 +36,7 @@ bool CubemapTexture::loadFromFiles(std::array<std::string, 6> const& filenames)
 
     for (unsigned int i = 0 ; i < 6 ; i++) {
 		glTextureSubImage3D(
-			m_texture, 0, 0, 0, 
+			m_texture, 0, 0, 0,
 			i,
 			lastSize.x, lastSize.y, 1,
 			GL_RGBA, GL_UNSIGNED_BYTE,
@@ -54,7 +54,7 @@ bool CubemapTexture::loadFromFiles(std::array<std::string, 6> const& filenames)
     return true;
 }
 
-bool CubemapTexture::loadFromTileMap(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index, std::string const& filename)
+bool CubemapTexture::loadFromTileMap(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index, std::filesystem::path const& filename)
 {
     plp::Image image, tile;
 
@@ -67,7 +67,7 @@ bool CubemapTexture::loadFromTileMap(unsigned widthTex, unsigned heightTex, std:
 	if(!create({uX, uY}))
 		return false;
     
-    for (unsigned int i = 0 ; i < filename.size() ; i++) {
+    for (unsigned int i = 0 ; i < index.size() ; i++) {
         unsigned posXonTex = index[i] % widthTex;
         unsigned posYonTex = index[i] / widthTex;
 

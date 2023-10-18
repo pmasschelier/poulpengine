@@ -15,6 +15,9 @@ class SceneNode
 public:
 
 	void addChild(std::shared_ptr<SceneNode> const& child);
+	std::size_t childrenCount() const;
+
+	void setTransformations(glm::vec3 const& position, glm::quat const& rotation, glm::vec3 scaleFactor);
 
 	void setPosition(glm::vec3 const& position);
 	void move(glm::vec3 const& displacement);

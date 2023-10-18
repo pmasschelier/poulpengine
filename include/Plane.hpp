@@ -27,10 +27,10 @@ constexpr std::array<unsigned int, 6> INDICES = {
 	0, 1, 3,	1, 2, 3
 };
 
-SharedBuffer getVerticesBO();
-SharedBuffer getNormalsBO();
-SharedBuffer getElementsBO();
-SharedBuffer getTexcoordsBO();
+SharedBuffer<> getVerticesBO();
+SharedBuffer<> getNormalsBO();
+SharedBuffer<ELEMENT_ARRAY_BUFFER> getElementsBO();
+SharedBuffer<> getTexcoordsBO();
 
 SharedRawModel getTexturedPlane();
 

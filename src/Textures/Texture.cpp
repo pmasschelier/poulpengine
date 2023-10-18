@@ -132,10 +132,9 @@ bool Texture::generateMipmap()
 ////////////////////////////////////////////////////////////
 unsigned int Texture::getMaximumSize()
 {
-	GLint value = 0;
-
-	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
-
+	GLint value = -1;
+	if(value == -1)
+		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
 	return static_cast<unsigned int>(value);
 }
 

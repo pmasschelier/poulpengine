@@ -93,7 +93,7 @@ bool init() {
 
 	glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-	// glDebugMessageCallback(message_callback, nullptr);
+	glDebugMessageCallback(message_callback, nullptr);
 
 	return true;
 }
@@ -121,14 +121,6 @@ bool screenshot(glm::uvec2 wsize, Image& screen) {
 	tex.update(wsize);
 	screen = tex.copyToImage();
 	return true;
-}
-
-void loadFileFromDisk(std::filesystem::path const& path, std::string const& virtual_filename, GLenum type) {
-	if(!GLEW_ARB_shading_language_include)
-		throw std::runtime_error("Error: Your OpenGL implementation doesn't support the ARB_shading_language_include required by plp::loadFileFromDisk.");
-	
-	std::string content = readFile(path);
-	glNamedStringARB(type, virtual_filename.size(), virtual_filename.data(), content.size(), content.data());
 }
 
 } // namespace plp

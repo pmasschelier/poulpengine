@@ -17,6 +17,4 @@ void setWireframeMode(bool activate = true);
 
 bool screenshot(glm::uvec2 wsize, Image& screen);
 
-void loadFileFromDisk(std::filesystem::path const& path, std::string const& virtual_filename, GLenum type = GL_SHADER_INCLUDE_ARB);
-
 }

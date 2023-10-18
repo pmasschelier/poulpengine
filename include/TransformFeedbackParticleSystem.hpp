@@ -4,11 +4,14 @@
 #include <glm/glm.hpp>
 
 // Project
-#include "Shaders/ShaderProgram.hpp"
+#include "Shaders/TransformFeedbackShaderProgram.hpp"
+#include "Shaders/ShaderBuilder.hpp"
 #include "Textures/Texture2D.hpp"
 #include "TransformFeedbackObject.hpp"
 #include "QueryObject.hpp"
 #include "Camera.hpp"
+#include "Attribute.hpp"
+#include "RawModel.hpp"
 
 namespace plp {
 
@@ -19,9 +22,22 @@ namespace plp {
 class TransformFeedbackParticleSystem
 {
 public:
+
     enum ParticleType {
 		PARTICLE_TYPE_GENERATOR, // Represents generator particle
     	PARTICLE_TYPE_NORMAL // Represents normal (non-generator) particle
+	};
+
+	struct RecordedAttribute : public Attribute {
+		std::string name;
+		bool neededForRendering;
+	};
+
+	struct TransformFeedbackParticleSystemInitialParameters {
+		std::size_t maxParticleCount;
+		std::vector<std::pair<ShaderObject::Type, std::filesystem::path>> updateShaderPaths;
+		std::vector<std::pair<ShaderObject::Type, std::filesystem::path>> renderShaderPaths;
+		std::vector<RecordedAttribute> recordedVariables;
 	};
 
     /**
@@ -29,17 +45,7 @@ public:
      * 
      * @param numMaxParticlesInBuffer  Maximal number of particles to be stored in the buffer
      */
-    TransformFeedbackParticleSystem(const int numMaxParticlesInBuffer);
-
-    ~TransformFeedbackParticleSystem();
-
-    /**
-     * Initializes particle system. This function must be called after constructing the object
-     * (it's deliberately not called in constructor to prevent virtual method invocation there).
-     *
-     * @return True, if initialization was successful or false otherwise.
-     */
-    bool initialize();
+    TransformFeedbackParticleSystem();
 
     /**
      * Renders all particles from the current read buffer that were
@@ -60,25 +66,26 @@ public:
      * Gets maximal number of particles that can be stored in the buffer.
      * This number is chosen when constructing the particle system.
      */
-    int getNumMaxParticlesInBuffer() const;
+    std::size_t getMaxParticleCount() const;
 
     /**
      * Gets number of particles currently stored in the buffer.
      */
-    int getNumParticles() const;
+    std::size_t getNbParticles() const;
 
-    /**
-     * Releases all resources used by the particle system.
-     */
-    virtual void releaseParticleSystem();
+	virtual bool initialize() = 0;
 
 protected:
-    /**
-     * Abstract method, purpose of which is to load all shaders and shader
-     * programs used by the particle system and also to set up which
-     * variables should be recorded.
+
+	void swapBuffers();
+
+	/**
+     * Initializes particle system. This function must be called after constructing the object
+     * (it's deliberately not called in constructor to prevent virtual method invocation there).
+     *
+     * @return True, if initialization was successful or false otherwise.
      */
-    virtual bool initializeShadersAndRecordedVariables() = 0;
+    bool init(TransformFeedbackParticleSystemInitialParameters const& params);
 
     /**
      * Abstract method that is called before updating particles.
@@ -99,97 +106,26 @@ protected:
     virtual void prepareRenderParticles() = 0;
 
     /**
-     * Adds integer output variable that will be recorded during transform feedback.
-     * 
-     * @param name                Name of the output variable to be recorded
-     * @param neededForRendering  True if this variable is needed for rendering of particles or false otherwise
-     */
-    void addRecordedInt(const std::string& name, bool neededForRendering = true);
-
-    /**
-     * Adds float output variable that will be recorded during transform feedback.
-     * 
-     * @param name                Name of the output variable to be recorded
-     * @param neededForRendering  True if this variable is needed for rendering of particles or false otherwise
-     */
-    void addRecordedFloat(const std::string& name, bool neededForRendering = true);
- 
-    /**
-     * Adds vec3 output variable that will be recorded during transform feedback.
-     * 
-     * @param name                Name of the output variable to be recorded
-     * @param neededForRendering  True if this variable is needed for rendering of particles or false otherwise
-     */
-    void addRecordedVec3(const std::string& name, bool neededForRendering = true);
-
-    /**
      * Generates random number generator seed. This seed is a vec3 with random
      * float values that can be passed to the shaders for random number generation.
      */
     static glm::vec3 generateRandomNumberGeneratorSeed();
 
-    glm::vec3 billboardHorizontalVector_; // Vector for rendering billboarded particles (horizontal part)
-    glm::vec3 billboardVerticalVector_; // Vector for rendering billboarded particles (vertical part)
-    
-    /**
-     * Gets vector of names of all recorded variables.
-     * This is needed for shader program before its linkage.
-     */
-    std::vector<std::string> getRecordedVariablesNames() const;
-
-    /**
-     * Calculates byte size of particle depending on the recorded
-     * variables and their types.
-     * 
-     * @return Size of one particle (in bytes).
-     */
-    GLsizei computeParticleByteSize() const;
-
 protected:
-    /**
-     * Helper struct that keeps track and holds information about
-     * recorded variables during transform feedback.
-     */
-    struct RecordedVariable
-    {
-        std::string name; // Name of the recorded veriable
-        GLenum type; // Type (GL_INT, GL_FLOAT etc.)
-        GLsizei count; // Count of elements (e.g. vec3 is 3 x GL_FLOAT)
-        bool neededForRendering; // True if this variable is needed for rendering as well (e.g. velocity of particle is not needed)
 
-        /**
-         * Gets byte size of the recorded variable.
-         */
-        GLsizei getByteSize() const;
+    bool initialized { false }; // Flag telling if the particle system has been initialized
 
-    };
+	std::pair<SharedBuffer<>, SharedBuffer<>> buffers;
+	std::pair<RawModel, RawModel> updateVAO;
+	std::pair<RawModel, RawModel> renderVAO;
 
+    std::size_t maxParticleCount{}; // Holds maximal number of particles stored in the VBOs
+    std::size_t nbParticles{}; // Holds current number of particles stored
 
-	/**
-	 * Enables and sets up vertex attribute pointer of this recorded variable.
-	 *
-	 * @param index       Index of vertex attribute
-	 * @param stride      Stride between two vertices
-	 * @param byteOffset  Byte offset where this variable in the buffer begins
-	 */
-	void enableAndSetupRecordedVariable(GLuint vao, GLuint index, GLsizeiptr byteOffset) const;
+	std::shared_ptr<TransformFeedbackShaderProgram> updateShader;
+	std::shared_ptr<ShaderProgram> renderShader;
 
-    std::vector<RecordedVariable> recordedVariables; // List of recorded variables
-
-    bool isInitialized_{ false }; // Flag telling if the particle system has been initialized
-    
-    TransformFeedbackObject transformFeedback; // ID of transform feedback (assigned by OpenGL)
-
-    GLuint particlesVBOs[2]; // IDs of VBOs for particles, one is used as input and other one is used for output
-    GLuint updateVAOs[2]; // VAOs for updating particles for both VBOs
-    GLuint renderVAOs[2]; // VAOs for rendering particles for both VBOs
-
-    int nbMaxParticles; // Holds maximal number of particles stored in the VBOs
-    int nbParticles{ 0 }; // Holds current number of particles stored
-
-    int readBufferIndex_{ 0 }; // Current index of read buffer (write buffer is then 1-readBufferIndex_)
-
-	ShaderProgram updateShader, renderShader;
+	std::vector<Attribute> updateAttribute, renderAttribute;
 
 	Texture2D texture;
 

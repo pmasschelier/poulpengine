@@ -1,12 +1,8 @@
 // Project
 #include "SimpleParticleSystem.hpp"
+#include "Shaders/ShaderBuilder.hpp"
 
 namespace plp {
-
-FireParticleSystem::FireParticleSystem(const int numMaxParticlesInBuffer)
-    : TransformFeedbackParticleSystem(numMaxParticlesInBuffer)
-{
-}
 
 void FireParticleSystem::setParticlesColor(const glm::vec3& particlesColor)
 {
@@ -48,30 +44,27 @@ glm::vec3 FireParticleSystem::getParticlesColor() const
     return particlesColor_;
 }
 
-bool FireParticleSystem::initializeShadersAndRecordedVariables()
+bool FireParticleSystem::initialize()
 {
-	// Record velocity, lifetime and size
-    addRecordedVec3("outVelocity", false);
-    addRecordedFloat("outLifetime");
-    addRecordedFloat("outSize");
+	std::vector<TransformFeedbackParticleSystem::RecordedAttribute> attributes = {
+		{ Attribute::FLOAT, 3, 2, "outVelocity", false },
+		{ Attribute::FLOAT, 1, 3, "outLifetime", true },
+		{ Attribute::FLOAT, 1, 4, "outSize", true },
+	};
 
-	loadFileFromDisk("resources/shaders/common/random.glsl", "/common/random.glsl");
-
-	updateShader.create();
-	updateShader.addFile("resources/shaders/fire/fire_update.vert", GL_VERTEX_SHADER);
-	updateShader.addFile("resources/shaders/fire/fire_update.geom", GL_GEOMETRY_SHADER);
-
-	updateShader.setTransformFeedbackRecordedVariables(getRecordedVariablesNames());
-	if(!updateShader.load())
-		return false;
-	
-	renderShader.create();
-	renderShader.addFile("resources/shaders/fire/fire_render.vert", GL_VERTEX_SHADER);
-	renderShader.addFile("resources/shaders/fire/fire_render.geom", GL_GEOMETRY_SHADER);
-	renderShader.addFile("resources/shaders/fire/fire_render.frag", GL_FRAGMENT_SHADER);
-
-	if(!renderShader.load())
-		return false;
+	init({
+		maxParticleCount,
+		{
+			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_update.vert" },
+			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_update.geom" }
+		},
+		{
+			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_render.vert" },
+			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_render.geom" },
+			{ ShaderObject::FRAGMENT, "resources/shaders/fire/fire_render.frag" }
+		},
+		attributes
+	});
 
 	if(!texture.loadFromFile("resources/textures/particles/fire.bmp"))
 		return false;
@@ -81,36 +74,36 @@ bool FireParticleSystem::initializeShadersAndRecordedVariables()
 
 void FireParticleSystem::prepareUpdateParticles(float elapsedTime)
 {
-    updateShader.setUniform("elapsedTime", elapsedTime);
+    updateShader->setUniform("elapsedTime", elapsedTime);
 	
-	updateShader.setUniform("generatedPositionMin", generatedPositionMin_);
-	updateShader.setUniform("generatedPositionRange", generatedPositionRange_);
+	updateShader->setUniform("generatedPositionMin", generatedPositionMin_);
+	updateShader->setUniform("generatedPositionRange", generatedPositionRange_);
 	
-	updateShader.setUniform("generatedVelocityMin", generatedVelocityMin_);
-	updateShader.setUniform("generatedVelocityRange", generatedVelocityRange_);
+	updateShader->setUniform("generatedVelocityMin", generatedVelocityMin_);
+	updateShader->setUniform("generatedVelocityRange", generatedVelocityRange_);
 	
-	updateShader.setUniform("generatedLifetimeMin", generatedLifetimeMin_);
-	updateShader.setUniform("generatedLifetimeRange", generatedLifetimeRange_);
+	updateShader->setUniform("generatedLifetimeMin", generatedLifetimeMin_);
+	updateShader->setUniform("generatedLifetimeRange", generatedLifetimeRange_);
 	
-	updateShader.setUniform("generatedSizeMin", generatedSizeMin_);
-	updateShader.setUniform("generatedSizeRange", generatedSizeRange_);
+	updateShader->setUniform("generatedSizeMin", generatedSizeMin_);
+	updateShader->setUniform("generatedSizeRange", generatedSizeRange_);
 
 	// Update remaining time to generate particles and then decide how many particles will be generated
     remainingTimeToGenerateSeconds_ -= elapsedTime;
     if (remainingTimeToGenerateSeconds_ <= 0.0f)
     {
-        updateShader.setUniform("numParticlesToGenerate", numParticlesToGenerate_);
-        updateShader.setUniform("initialRandomGeneratorSeed", generateRandomNumberGeneratorSeed());
+        updateShader->setUniform("numParticlesToGenerate", numParticlesToGenerate_);
+        updateShader->setUniform("initialRandomGeneratorSeed", generateRandomNumberGeneratorSeed());
         remainingTimeToGenerateSeconds_ += generateEverySeconds_;
     }
     else {
-        updateShader.setUniform("numParticlesToGenerate", 0);
+        updateShader->setUniform("numParticlesToGenerate", 0);
     }
 }
 
 void FireParticleSystem::prepareRenderParticles()
 {
-	renderShader.setUniform("particlesColor", particlesColor_);
+	renderShader->setUniform("particlesColor", particlesColor_);
 }
 
 } // namespace plp

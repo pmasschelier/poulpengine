@@ -1,4 +1,4 @@
-template<glm::length_t L, std::size_t N>
+/* template<glm::length_t L, std::size_t N>
 bool RawModel::addFloatVertexAttribute(std::span<glm::vec<L, float>, N> const& attributes, AttributeLayout layout)
 {
 	std::span<float> flatspan(&attributes.front().x, attributes.size() * 3);
@@ -18,4 +18,4 @@ bool RawModel::addPatches(std::span<glm::vec<L, float>, N> vertices, GLint patch
 	m_isPatches = true;
 	m_patchSize = patchSize;
 	return addFloatVertexAttribute(vertices);
-}
+} */

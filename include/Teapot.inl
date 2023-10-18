@@ -100,9 +100,8 @@ consteval std::array<glm::vec3, 32 * 16> teapotPatches() {
 }
 
 RawModel createTeapot() {
-	RawModel rawteapot;
-
 	auto teapot = teapotPatches();
-	rawteapot.addPatches(std::span(teapot), 16);
+	RawModel rawteapot(teapot.size(), PATCHES, 16);
+	rawteapot.addBuffer(std::span(teapot), 0, { Attribute::FLOAT, 3, Attribute::POSITIONS });
 	return rawteapot;
 }

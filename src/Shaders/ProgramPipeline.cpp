@@ -16,7 +16,7 @@ ProgramPipeline::~ProgramPipeline()
 
 bool ProgramPipeline::useProgram(std::shared_ptr<ShaderProgram> const& program)
 {
-	GLbitfield stages = program->m_types;
+	GLbitfield stages = program->types;
 	return useProgramStages(program, stages);
 }
 
@@ -28,7 +28,7 @@ void ProgramPipeline::foreachStage(GLbitfield stages, std::function<void(unsigne
 	}
 }
 
-bool ProgramPipeline::useProgramStages(std::shared_ptr<ShaderProgram> const& program, GLbitfield stages)
+bool ProgramPipeline::useProgramStages(std::shared_ptr<ShaderProgram> const &program, GLbitfield stages)
 {
 	if(program) {
 		[[unlikely]]
@@ -66,7 +66,17 @@ GLuint ProgramPipeline::getId() const {
 	return id;
 }
 
-GLuint ProgramPipeline::bind(bool save) const
+void ProgramPipeline::bind(std::function<void()> const &action, bool save) const
+{
+	GLint saved{};
+	if(save)
+		glGetIntegerv(GL_PROGRAM_PIPELINE_BINDING, &saved);
+	glBindProgramPipeline(id);
+	action();
+	glBindProgramPipeline(saved);
+}
+
+/* GLuint ProgramPipeline::bind(bool save) const
 {
 	GLint current{};
 	if(save)
@@ -77,6 +87,6 @@ GLuint ProgramPipeline::bind(bool save) const
 
 void ProgramPipeline::unbind(GLuint resetValue) const {
 	glBindProgramPipeline(resetValue);
-}
+} */
 
 } // namespace plp

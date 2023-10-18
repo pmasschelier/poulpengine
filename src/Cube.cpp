@@ -4,36 +4,36 @@ namespace plp {
 
 namespace Cube {
 
-SharedBuffer cubeVBO;
-SharedBuffer verticesBO;
-SharedBuffer normalsBO;
-SharedBuffer elementsBO;
+SharedBuffer<> cubeVBO;
+SharedBuffer<> verticesBO;
+SharedBuffer<> normalsBO;
+SharedBuffer<ELEMENT_ARRAY_BUFFER> elementsBO;
 
-SharedBuffer getCubeVBO()
+SharedBuffer<> getCubeVBO()
 {
     if(!cubeVBO)
-        cubeVBO = std::make_shared<StaticBufferStorage>(std::span(CUBE));
+        cubeVBO = std::make_shared<StaticBufferStorage<>>(std::span(CUBE));
     return cubeVBO;
 }
 
-SharedBuffer getVerticesBO()
+SharedBuffer<> getVerticesBO()
 {
     if(!verticesBO)
-        verticesBO = std::make_shared<StaticBufferStorage>(std::span(VERTICES));
+        verticesBO = std::make_shared<StaticBufferStorage<>>(std::span(VERTICES));
     return verticesBO;
 }
 
-SharedBuffer getNormalsBO()
+SharedBuffer<> getNormalsBO()
 {
     if(!normalsBO)
-        normalsBO = std::make_shared<StaticBufferStorage>(std::span(NORMALS));
+        normalsBO = std::make_shared<StaticBufferStorage<>>(std::span(NORMALS));
     return normalsBO;
 }
 
-SharedBuffer getElementsBO()
+SharedBuffer<ELEMENT_ARRAY_BUFFER> getElementsBO()
 {
     if(!elementsBO)
-        elementsBO = std::make_shared<StaticBufferStorage>(std::span(INDICES));
+        elementsBO = std::make_shared<StaticBufferStorage<ELEMENT_ARRAY_BUFFER>>(std::span(INDICES));
     return elementsBO;
 }
 
@@ -82,24 +82,26 @@ std::array<float, 48> computeTexCoords(unsigned widthTex, unsigned heightTex, st
 
 std::shared_ptr<RawModel> createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
-	auto cube = std::make_shared<RawModel>();
-	cube->addFloatVertexAttribute(getVerticesBO()->getVBO(), 0, RawModel::POSITIONS);
+	auto cube = std::make_shared<RawModel>(INDICES.size());
+	cube->addBuffer(*getVerticesBO(), 0, { Attribute::FLOAT, 3, Attribute::POSITIONS });
 
 	auto colorVertices = computeColorsByFace(colors);
 
-	cube->addFloatVertexAttribute(std::span(colorVertices), RawModel::COLORS);
-	cube->addElementBuffer(getElementsBO()->getVBO(), INDICES.size());
+	StaticBufferStorage<> colorBuffer{std::span(colorVertices)};
+	cube->addBuffer(colorBuffer, 1, { Attribute::FLOAT, 3, Attribute::COLORS });
+	cube->setElementBuffer(*getElementsBO());
 	return cube;
 }
 
 std::shared_ptr<RawModel> createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
-	auto cube = std::make_shared<RawModel>();
-	cube->addFloatVertexAttribute(getVerticesBO()->getVBO(), 0, RawModel::POSITIONS);
+	auto cube = std::make_shared<RawModel>(INDICES.size());
+	cube->addBuffer(*getVerticesBO(), 0, { Attribute::FLOAT, 3, Attribute::POSITIONS });
 
 	auto uvs = computeTexCoords(widthTex, heightTex, index);
 
-	cube->addFloatVertexAttribute(std::span(uvs), RawModel::UVS, 2);
-	cube->addElementBuffer(getElementsBO()->getVBO(), INDICES.size());
+	StaticBufferStorage<> uvsBuffer{std::span(uvs)};
+	cube->addBuffer(uvsBuffer, 1, { Attribute::FLOAT, 2, Attribute::UVS });
+	cube->setElementBuffer(*getElementsBO());
 	return cube;
 }
 
@@ -107,8 +109,8 @@ std::shared_ptr<RawModel> createNudeCube()
 {
 	static std::shared_ptr<RawModel> cube;
 	if(cube) return cube;
-	cube = std::make_shared<RawModel>();
-	cube->addFloatVertexAttribute(getCubeVBO()->getVBO(), CUBE.size() / 3, RawModel::POSITIONS, 3);
+	cube = std::make_shared<RawModel>(CUBE.size() / 3);
+	cube->addBuffer(*getCubeVBO(), 0, {Attribute::FLOAT, 3, Attribute::POSITIONS});
 	return cube;
 }
 

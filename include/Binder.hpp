@@ -1,27 +1,24 @@
 #ifndef BINDER_HPP
 #define BINDER_HPP
 
-#include <memory>
-#include <GL/glew.h>
+#include <functional>
 
 namespace plp
 {
 
-class Binder;
-
 class Bindable
-{	
-	friend Binder;
-private:
-	virtual GLuint bind(bool save = false) const = 0;
-	virtual void unbind(GLuint resetValue = 0) const = 0;
+{
 
 public:
+
 	virtual ~Bindable() = default;
+
+	virtual void bind(std::function<void()> const& action, bool save = false) const = 0;
+
 };
 
 
-class Binder
+/* class Binder
 {
 private:
 
@@ -42,7 +39,7 @@ public:
 
 	Binder(const Binder&) = delete;
 	Binder& operator=(const Binder&) = delete;
-};
+}; */
 
 } // namespace plp
 

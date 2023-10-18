@@ -8,7 +8,7 @@ namespace plp {
 class FireParticleSystem : public TransformFeedbackParticleSystem
 {
 public:
-    FireParticleSystem(const int numMaxParticlesInBuffer);
+    FireParticleSystem(std::size_t maxParticleCount) : maxParticleCount(maxParticleCount) {}
 
     /**
      * Sets color of generated particles.
@@ -67,13 +67,17 @@ public:
      */
     glm::vec3 getCenterOfGeneratedFire() const;
 
+    virtual bool initialize() override;
+
 protected:
-    virtual bool initializeShadersAndRecordedVariables() override;
 
     virtual void prepareUpdateParticles(float deltaTime) override;
     virtual void prepareRenderParticles() override;
 
 private:
+
+	const std::size_t maxParticleCount;
+
     glm::vec3 particlesColor_{ glm::vec3(0.83f, 0.435f, 0.0f) }; // Color of generated particles
 
     float remainingTimeToGenerateSeconds_{ 0.0f }; // How many seconds remain until next generation batch

@@ -19,14 +19,13 @@ public:
 
     void setCubemapTexture(std::shared_ptr<CubemapTexture> cubemapTex);
 
-    bool loadFromFiles(std::array<std::string, 6> const& filenames);
+    bool loadFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 
     void render() const;
 
 private:
     std::shared_ptr<CubemapTexture> m_cubemapTex;
-
-    static ShaderProgram shader;
+	
 };
 	
 } // namespace plp

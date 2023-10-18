@@ -43,6 +43,7 @@ endif()
 
 # Find required packages
 find_package(GLEW REQUIRED)
+find_package(Assimp REQUIRED)
 
 add_subdirectory(externals/freetype2)
 
@@ -78,7 +79,8 @@ target_link_libraries(${PROJECT_NAME}
 	PUBLIC GLEW::GLEW
 	PUBLIC GL
 	PRIVATE stdc++_libbacktrace
-	PRIVATE freetype)
+	PRIVATE freetype
+	PRIVATE assimp)
 
 # Conditional compilation of the example projects
 option(BUILD_EXAMPLES "Build example projects" ON)

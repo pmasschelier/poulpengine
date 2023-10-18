@@ -2,6 +2,7 @@
 
 #include <fstream>
 
+#include <Shaders/ShaderBuilder.hpp>
 #include <Skybox.hpp>
 #include <Sphere.hpp>
 #include <Plane.hpp>
@@ -29,6 +30,8 @@ const static float kSizeMoon = 0.25;
 const static float kRadOrbitEarth = 10;
 const static float kRadOrbitMoon = 2;
 
+plp::ShaderBuilder builder;
+
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
@@ -53,30 +56,23 @@ int main(void)
 	skybox.loadFromFiles({
 		"resources/skybox/right.png",
 		"resources/skybox/left.png",
-		"resources/skybox/bottom.png",
 		"resources/skybox/top.png",
+		"resources/skybox/bottom.png",
 		"resources/skybox/front.png",
 		"resources/skybox/back.png",
 	});
 
 	auto sphere = plp::Sphere::createTexturedSphere(100, 100);
 
-	auto earth_shader = std::make_shared<plp::ShaderProgram>();
-	auto moon_shader = std::make_shared<plp::ShaderProgram>();
-	auto sun_shader = std::make_shared<plp::ShaderProgram>();;
-
-	auto sphere_vert = std::make_shared<plp::ShaderObject>(GL_VERTEX_SHADER);
+	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderObject::VERTEX);
 	if(!sphere_vert->loadFromFile("resources/shaders/sphere.vert"))
 		std::cerr << "Erreur lors du chargement de sphere.vert" << std::endl;
 
-	earth_shader->addShader(sphere_vert);
-	moon_shader->addShader(sphere_vert);
-	sun_shader->addShader(sphere_vert);
-
 	////////////////////	SUN		////////////////////
 
-	sun_shader->addFile("resources/shaders/sun.frag", GL_FRAGMENT_SHADER);
-	sun_shader->load();
+	builder.addShader(sphere_vert);
+	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/sun.frag");
+	auto sun_shader = builder.createProgram().value();
 	plp::Model sun(sphere, sun_shader);
 	sun.setScale(glm::vec3(kSizeSun));
 
@@ -86,8 +82,9 @@ int main(void)
 
 	////////////////////	EARTH		////////////////////
 
-	earth_shader->addFile("resources/shaders/earth.frag", GL_FRAGMENT_SHADER);
-	earth_shader->load();
+	builder.addShader(sphere_vert);
+	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/earth.frag");
+	auto earth_shader = builder.createProgram().value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
 	plp::Model earth(sphere, earth_shader);
@@ -107,8 +104,9 @@ int main(void)
 
 	////////////////////	MOON		////////////////////
 
-	moon_shader->addFile("resources/shaders/moon.frag", GL_FRAGMENT_SHADER);
-	moon_shader->load();
+	builder.addShader(sphere_vert);
+	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/moon.frag");
+	auto moon_shader = builder.createProgram().value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
 	plp::Model moon(sphere, moon_shader);
 	moon.setScale(glm::vec3(kSizeMoon));
@@ -130,12 +128,6 @@ int main(void)
 	double lastTime = currentTime;
 
 	double angle{}; // rotation angle of the earth
-
-/* 
-	earth.setPosition(glm::vec3(kRadOrbitEarth * std::cos(angle * 0.5), 0.f, kRadOrbitEarth * std::sin(angle * 0.5)));
-
-	auto moonPosRel = glm::vec3(kRadOrbitMoon * std::cos(angle * 2.f), 0.0, kRadOrbitMoon * std::sin(angle * 2.f));
-	moon.setPosition(earth.getPosition() + moonPosRel); */
 
 	while(!glfwWindowShouldClose(window)) {
 

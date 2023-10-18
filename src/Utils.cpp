@@ -1,23 +1,29 @@
-#include <filesystem>
+#include <numeric>
 #include <fstream>
+#include <iostream>
+
+#include "Utils.hpp"
 
 namespace plp
 {
 
-std::string readFile(std::filesystem::path const& path)
+std::optional<std::string> readFile(std::filesystem::path const& path)
 {
     std::string code;
     std::ifstream file(path, std::ios::in);
     std::stringstream sstr;
     
-    if(file.is_open()) {
-		sstr << file.rdbuf();
-		code = sstr.str();
-		file.close();
-    }
-    else{
-        sstr << "Impossible d'ouvrir " << path << ", vérifiez que vous êtes dans le bon dossier." << std::endl;
-        throw std::runtime_error(sstr.str());
+	if(!file.is_open()) {
+		std::cerr << "Error: Unable to open " << path << std::endl;
+		return std::nullopt;
+	}
+    sstr << file.rdbuf();
+	code = sstr.str();
+	file.close();
+	
+    if(!sstr) {
+        std::cerr << "Error: Unable to read " << path << "" << std::endl;
+        return std::nullopt;
 	}
 
     return code;

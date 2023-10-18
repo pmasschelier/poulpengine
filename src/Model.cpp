@@ -133,7 +133,8 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 
 	const glm::mat4 modelMatrix = getGlobalTransformMatrix();
 	const glm::mat3 inversedTransposedModelMatrix = getInversedTransposedGlobalTransformMatrix();
-	std::unique_ptr<Binder> binder;
+	
+	Bindable* shader = nullptr;
 
 	if(pipeline) {
 		pipeline->setUniform(GL_ALL_SHADER_BITS, "model", modelMatrix);
@@ -142,7 +143,7 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 			if(textures[i])
 				pipeline->setUniform(GL_ALL_SHADER_BITS, textures[i].value().first, texturesId[i]);
 		}
-		binder = std::make_unique<Binder>(*pipeline);
+		shader = pipeline.get();
 	}
 	else if(program) {
 		program->setUniform("model", modelMatrix);
@@ -151,7 +152,7 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 			if(textures[i])
 				program->setUniform(textures[i].value().first, (int)i);
 		}
-		binder = std::make_unique<Binder>(*program);
+		shader = program.get();
 	}
 
 
@@ -165,7 +166,7 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
 	}
 
-	model->draw();
+	shader->bind([this]() { model->draw(); });
 	
 	if(m_materialUBO) {
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, 0);

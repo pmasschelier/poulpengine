@@ -5,7 +5,8 @@
 #include <Skybox.hpp>
 #include <SimpleParticleSystem.hpp>
 #include <Plane.hpp>
-#include <Model.hpp>
+#include <ModelLoader.hpp>
+#include <Shaders/ShaderBuilder.hpp>
 
 #include <ranges>
 
@@ -21,13 +22,14 @@ void update(GLFWwindow* window) {
 	keyboard.ack = true;
 }
 
-plp::Model createFloor() {
-	auto program = std::make_shared<plp::ShaderProgram>();
-	program->addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
-	program->addFile("resources/shaders/floor.frag", GL_FRAGMENT_SHADER);
-	program->load();
+plp::ShaderBuilder builder;
 
-	plp::Model floor(plp::Plane::getTexturedPlane(), program);
+plp::Model createFloor() {
+	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
+	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
+	auto program = builder.createProgram();
+
+	plp::Model floor(plp::Plane::getTexturedPlane(), program.value());
 	
 	auto snow_tex = std::make_shared<plp::Texture2D>();
 	if(!snow_tex->loadFromFile("resources/textures/snow.png"))
@@ -96,6 +98,9 @@ int main(void)
 	system.setGeneratedVelocityMinMax(glm::vec3(-2.5f, 0.0f, -2.5f), glm::vec3(2.5f, 8.0f, 2.5f));
 	system.setGeneratedLifetimeMinMax(1.5f, 4.0f);
 	system.setGeneratedSizeMinMax(0.2f, 0.7f);
+
+	plp::ModelLoader loader;
+	auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();

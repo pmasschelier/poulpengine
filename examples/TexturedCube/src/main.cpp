@@ -2,6 +2,7 @@
 
 #include <Cube.hpp>
 #include <Model.hpp>
+#include <Shaders/ShaderBuilder.hpp>
 #include <Skybox.hpp>
 #include <SFML-based/Font.hpp>
 #include <SFML-based/Text.hpp>
@@ -10,6 +11,8 @@ void update(GLFWwindow* window) {
 	commonKeyboardUpdate(window);
 	keyboard.ack = true;
 }
+
+plp::ShaderBuilder builder;
 
 int main(void)
 {
@@ -29,20 +32,18 @@ int main(void)
 
 	plp::ShaderProgram::implementationLimits(std::cout);
 
-	auto shader = std::make_shared<plp::ShaderProgram>();
-
 	auto vert = plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE);
 	vert->outputProperties(std::cout);
-	shader->addShader(vert);
+	builder.addShader(vert);
 
 	auto frag = plp::ShaderObject::getShader(plp::FRAGMENT_TEXTURE_SOURCE);
 	frag->outputProperties(std::cout);
-	shader->addShader(frag);
+	builder.addShader(frag);
 
-	shader->load();
+	auto program = builder.createProgram().value();
 	
-	shader->outputProperties(std::cout);
-	shader->outputInterface(std::cout);
+	program->outputProperties(std::cout);
+	program->outputInterface(std::cout);
 
 	auto craftingTex = std::make_shared<plp::Texture2D>();
 	if(!craftingTex->loadFromFile("resources/crafting_table.png")) {
@@ -52,7 +53,7 @@ int main(void)
 
 	auto cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1});
 
-	plp::Model cubeModel(cube, shader);	
+	plp::Model cubeModel(cube, program);	
 	cubeModel.addTexture(craftingTex);
 
 	double currentTime = glfwGetTime();

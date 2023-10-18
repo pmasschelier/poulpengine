@@ -1,9 +1,11 @@
 #include "Skybox.hpp"
 #include "Textures/TextureBinder.hpp"
+#include "Shaders/ShaderBuilder.hpp"
 
 namespace plp {
 
-ShaderProgram Skybox::shader;
+ShaderBuilder builder;
+std::shared_ptr<ShaderProgram> shader;
 
 static const std::string vertexShader = R"(
 #version 460
@@ -52,10 +54,10 @@ void main()
 
 Skybox::Skybox()
 {
-    if(!shader.linkedSuccessfully()) {
-        shader.addSource(vertexShader, GL_VERTEX_SHADER, "Default Skybox Vertex Shader");
-        shader.addSource(fragmentShader, GL_FRAGMENT_SHADER, "Default Skybox Fragment Shader");
-        shader.load();
+    if(!shader) {
+		builder.addSource(ShaderObject::VERTEX, "Default Skybox Vertex Shader", vertexShader);
+		builder.addSource(ShaderObject::FRAGMENT, "Default Skybox Fragment Shader", fragmentShader);
+		shader = builder.createProgram().value();
     }
 
 	Cube::createNudeCube();
@@ -66,7 +68,7 @@ void Skybox::setCubemapTexture(std::shared_ptr<CubemapTexture> cubemapTex)
     m_cubemapTex = cubemapTex;
 }
 
-bool Skybox::loadFromFiles(std::array<std::string, 6> const& filenames)
+bool Skybox::loadFromFiles(std::array<std::filesystem::path, 6> const& filenames)
 {
 	m_cubemapTex = std::make_shared<CubemapTexture>();
     bool result = m_cubemapTex->loadFromFiles(filenames);
@@ -79,15 +81,12 @@ bool Skybox::loadFromFiles(std::array<std::string, 6> const& filenames)
 
 void Skybox::render() const
 {
-    // Utilise le shader
-	Binder shader_binder(shader);
-
     glDepthFunc(GL_LEQUAL);
     glCullFace(GL_FRONT);
 
 	TextureBinder texture_binder(*m_cubemapTex);
 
-	Cube::createNudeCube()->draw();
+	shader->bind([]() { Cube::createNudeCube()->draw(); });
 	
     glCullFace(GL_BACK);
     glDepthFunc(GL_LESS);

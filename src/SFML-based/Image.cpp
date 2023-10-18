@@ -113,23 +113,23 @@ void Image::create(const Vector2u& size, const std::uint8_t* pixels)
 
 
 ////////////////////////////////////////////////////////////
-bool Image::loadFromFile(const std::filesystem::path& filename)
+bool Image::loadFromFile(const std::filesystem::path& filename, bool stbi_flip)
 {
-    return priv::ImageLoader::getInstance().loadImageFromFile(filename, m_pixels, m_size);
+    return priv::ImageLoader::getInstance().loadImageFromFile(filename, m_pixels, m_size, stbi_flip);
 }
 
 
 ////////////////////////////////////////////////////////////
-bool Image::loadFromMemory(const void* data, std::size_t size)
+bool Image::loadFromMemory(const void* data, std::size_t size, bool stbi_flip)
 {
-    return priv::ImageLoader::getInstance().loadImageFromMemory(data, size, m_pixels, m_size);
+    return priv::ImageLoader::getInstance().loadImageFromMemory(data, size, m_pixels, m_size, stbi_flip);
 }
 
 
 ////////////////////////////////////////////////////////////
-bool Image::loadFromStream(InputStream& stream)
+bool Image::loadFromStream(InputStream& stream, bool stbi_flip)
 {
-    return priv::ImageLoader::getInstance().loadImageFromStream(stream, m_pixels, m_size);
+    return priv::ImageLoader::getInstance().loadImageFromStream(stream, m_pixels, m_size, stbi_flip);
 }
 
 

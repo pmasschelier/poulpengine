@@ -34,6 +34,7 @@
  * With this: */
 #include "SFML-based/Font.hpp"
 #include "SFML-based/Text.hpp"
+#include "Shaders/ShaderBuilder.hpp"
 #include "Textures/TextureBinder.hpp"
 #include "Textures/Texture2D.hpp"
 ////////////////////////////////////////////////////////////
@@ -94,19 +95,25 @@ void addGlyphQuad(std::vector<glm::vec4>& vertices, glm::uvec2 fontPageSize, Vec
 namespace plp
 {
 
-ShaderProgram Text::shader;
+ShaderBuilder builder;
+std::shared_ptr<ShaderProgram> shader;
 
 ////////////////////////////////////////////////////////////
 Text::Text(const Font& font, std::string string, unsigned int characterSize) :
 m_string(std::move(string)),
 m_font(&font),
-m_characterSize(characterSize)
+m_characterSize(characterSize),
+m_rawmodel(0)
 {
-	m_rawmodel.addStreamingVertexAttribute(RawModel::POSITIONS, 4);
-	if(!shader.linkedSuccessfully()) {
-		shader.addShader(ShaderObject::getShader(VERTEX_2D_SPRITE_SOURCE));
-		shader.addShader(ShaderObject::getShader(FRAGMENT_COLOR_TEXTURE_SOURCE));
-		shader.load();
+	m_rawmodel.addBuffer(m_buffer, 0, {
+		{ Attribute::FLOAT, 2, Attribute::POSITIONS },
+		{ Attribute::FLOAT, 2, Attribute::UVS }
+	});
+
+	if(!shader) {
+		builder.addShader(ShaderObject::getShader(VERTEX_2D_SPRITE_SOURCE));
+		builder.addShader(ShaderObject::getShader(FRAGMENT_COLOR_TEXTURE_SOURCE));
+		shader = builder.createProgram().value();
 	}
 }
 
@@ -341,17 +348,16 @@ void Text::render(glm::vec2 const& screen) const {
 
 	glm::mat4 projection = glm::scale(glm::mat4(1.f), glm::vec3(1.f, -1.f, 1.f)) *  glm::ortho(0.f, screen.x, 0.f, screen.y);//, glm::vec3(1.f, -1.f, 1.f));
 
-	shader.setUniform("projection", projection);
-	shader.setUniform("color", FloatColor::Red);
+	shader->setUniform("projection", projection);
+	shader->setUniform("color", FloatColor::Red);
 
 	TextureBinder tex_binder(m_font->getTexture(m_characterSize));
 	
-	Binder binder(shader);
-
-	glDisable(GL_CULL_FACE);
-	m_rawmodel.draw();
-	glEnable(GL_CULL_FACE);
-
+	shader->bind([this]() {
+		glDisable(GL_CULL_FACE);
+		m_rawmodel.draw();
+		glEnable(GL_CULL_FACE);
+	});
 }
 
 ////////////////////////////////////////////////////////////
@@ -530,7 +536,8 @@ void Text::ensureGeometryUpdate() const
     m_bounds.width  = maxX - minX;
     m_bounds.height = maxY - minY;
 
-	m_rawmodel.updateStreamingVertexAttribute(std::span(m_vertices));
+	m_buffer.update(std::span(m_vertices));
+	m_rawmodel.setNbVerticesToDraw(m_vertices.size());
 }
 
 } // namespace sf

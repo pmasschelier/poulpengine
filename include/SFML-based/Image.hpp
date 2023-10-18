@@ -95,7 +95,7 @@ public:
     /// \see loadFromMemory, loadFromStream, saveToFile
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromFile(const std::filesystem::path& filename);
+    [[nodiscard]] bool loadFromFile(const std::filesystem::path& filename, bool stbi_flip = true);
 
     ////////////////////////////////////////////////////////////
     /// \brief Load the image from a file in memory
@@ -113,7 +113,7 @@ public:
     /// \see loadFromFile, loadFromStream
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromMemory(const void* data, std::size_t size);
+    [[nodiscard]] bool loadFromMemory(const void* data, std::size_t size, bool stbi_flip = true);
 
     ////////////////////////////////////////////////////////////
     /// \brief Load the image from a custom stream
@@ -130,7 +130,7 @@ public:
     /// \see loadFromFile, loadFromMemory
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromStream(InputStream& stream);
+    [[nodiscard]] bool loadFromStream(InputStream& stream, bool stbi_flip = true);
 
     ////////////////////////////////////////////////////////////
     /// \brief Save the image to a file on disk

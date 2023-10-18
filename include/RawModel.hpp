@@ -1,33 +1,39 @@
 #ifndef RAWMODEL_HPP
 #define RAWMODEL_HPP
 
+#include "Attribute.hpp"
 #include "StaticBufferStorage.hpp"
 #include "StreamingBufferObject.hpp"
+#include "TransformFeedbackObject.hpp"
 
 #include <cassert>
 #include <iostream>
 #include <memory>
-#include <unordered_map>
-#include <unordered_set>
+#include <vector>
 
 namespace plp {
 
+enum PrimitiveType {
+	POINTS =  GL_POINTS,
+	LINES =  GL_LINES,
+	LINE_LOOP =  GL_LINE_LOOP,
+	LINE_STRIP =  GL_LINE_STRIP,
+	TRIANGLES =  GL_TRIANGLES,
+	TRIANGLE_STRIP =  GL_TRIANGLE_STRIP,
+	TRIANGLE_FAN =  GL_TRIANGLE_FAN,
+	LINES_ADJACENCY =  GL_LINES_ADJACENCY,
+	LINE_STRIP_ADJACENCY =  GL_LINE_STRIP_ADJACENCY,
+	TRIANGLES_ADJACENCY =  GL_TRIANGLES_ADJACENCY,
+	TRIANGLE_STRIP_ADJACENCY =  GL_TRIANGLE_STRIP_ADJACENCY,
+	PATCHES = GL_PATCHES
+};
 
 class RawModel
 {
 
 public:
 
-	enum AttributeLayout {
-		POSITIONS = 0,
-		COLORS,
-		UVS,
-		NORMALS
-	};
-
-public:
-
-	RawModel();
+	RawModel(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
 
 	RawModel(RawModel&&) noexcept;
 
@@ -35,7 +41,21 @@ public:
 
 	~RawModel();
 
-	bool addFloatVertexAttribute(std::span<float> const& attributes, AttributeLayout layout = POSITIONS, GLuint size = 3);
+private:
+
+	void addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride);
+
+	void addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0);
+
+public:
+
+	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, Attribute const& attrib);
+
+	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, std::vector<Attribute> const& attribs);
+
+	bool setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER> const& buffer);
+	
+	/* bool addFloatVertexAttribute(std::span<float> const& attributes, AttributeLayout layout = POSITIONS, GLuint size = 3);
 
 	template<glm::length_t L, std::size_t N>
 	bool addFloatVertexAttribute(std::span<glm::vec<L, float>, N> const& attributes, AttributeLayout layout = POSITIONS);
@@ -54,19 +74,17 @@ public:
 
 	bool addElementBuffer(std::span<unsigned int> const& elements);
 
-	bool addElementBuffer(GLuint ebo, GLsizei nb_elements);
+	bool addElementBuffer(GLuint ebo, GLsizei nb_elements); */
 
-	bool hasElements() const;
+	void setNbVerticesToDraw(std::size_t);
 
-	bool isPatches() const;
+	std::size_t getNbVerticesToDraw() const;
 
-	GLint getPatchSize() const;
-
-	GLuint getVAO() const;
-
-	GLsizei getSize() const;
+	GLuint getID() const;
 
 	void draw() const;
+
+	void draw(TransformFeedbackObject const& tf);
 
 	/**
 	 * @brief Returns the maximum value for a vertex atribute's index
@@ -77,26 +95,20 @@ public:
 
 private:
 	
-	GLuint m_VAO{};
-	GLint m_patchSize{};
+	GLuint id{};
 
-	union
-	{
-		GLsizei m_nb_vertices{};
-		GLsizei m_nb_elements;
-	};
+	std::size_t nbVerticesToDraw;
+	PrimitiveType type;
+	std::size_t patchSize;
 
-	bool m_hasElements = false;
-	bool m_isPatches = false;
-
-	std::unordered_map<GLuint, StreamingBufferObject> m_streamingAttributes;
-	
-	
+	bool hasElementBuffer = false;
+	bool isPatches = false;
 };
 
 #include "RawModel.tpp"
 
-using SharedBuffer = std::shared_ptr<StaticBufferStorage>;
+template<BufferObjectType T = ARRAY_BUFFER>
+using SharedBuffer = std::shared_ptr<StaticBufferStorage<T>>;
 using SharedRawModel = std::shared_ptr<RawModel>;
 
 }
