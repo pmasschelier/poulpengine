@@ -113,14 +113,21 @@ protected:
 
 protected:
 
-    bool initialized { false }; // Flag telling if the particle system has been initialized
+	enum Status {
+		UNINITIALIZED,
+		INITIALIZED,
+		UPDATED,
+		RENDERED
+	};
+
+    Status status { UNINITIALIZED }; // Flag telling if the particle system has been initialized
 
 	std::pair<SharedBuffer<>, SharedBuffer<>> buffers;
 	std::pair<RawModel, RawModel> updateVAO;
 	std::pair<RawModel, RawModel> renderVAO;
 
     std::size_t maxParticleCount{}; // Holds maximal number of particles stored in the VBOs
-    std::size_t nbParticles{}; // Holds current number of particles stored
+	std::size_t nbParticles{1}; // Holds current number of particles stored
 
 	std::shared_ptr<TransformFeedbackShaderProgram> updateShader;
 	std::shared_ptr<ShaderProgram> renderShader;

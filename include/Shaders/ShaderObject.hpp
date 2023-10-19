@@ -44,8 +44,6 @@ public:
 	ShaderObject(ShaderObject& other) = delete;
 	ShaderObject& operator=(ShaderObject& other) = delete;
 
-public:
-
 	ShaderObject(ShaderObject&& other) = default;
 	ShaderObject& operator=(ShaderObject&& other) = default;
 

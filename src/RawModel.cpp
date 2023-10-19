@@ -32,9 +32,11 @@ RawModel& RawModel::operator=(RawModel&& right) noexcept
 
 	// Move old to new.
 	id 					= std::exchange(right.id, 0);
+	nbVerticesToDraw	= std::exchange(right.nbVerticesToDraw, 0);
+	type 				= std::exchange(right.type, TRIANGLES);
+	patchSize 			= std::exchange(right.patchSize, 0);
 	hasElementBuffer 	= std::exchange(right.hasElementBuffer, false);
 	isPatches 			= std::exchange(right.isPatches, false);
-	patchSize 			= std::exchange(right.patchSize, 0);
 	return *this;
 }
 
@@ -165,6 +167,11 @@ std::size_t RawModel::getNbVerticesToDraw() const
 	return nbVerticesToDraw;
 }
 
+PrimitiveType RawModel::getType() const
+{
+	return type;
+}
+
 GLuint RawModel::getID() const
 {
 	return id;
@@ -172,6 +179,8 @@ GLuint RawModel::getID() const
 
 void RawModel::draw() const
 {
+
+	// std::cout << "Draw VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;
 	glBindVertexArray(id);
 
 	if(PATCHES == type)
@@ -186,6 +195,7 @@ void RawModel::draw() const
 
 void RawModel::draw(TransformFeedbackObject const &tf)
 {
+	// std::cout << "Draw XFB VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;
 	glBindVertexArray(id);
 	glDrawTransformFeedback(type, tf.getID());
 	glBindVertexArray(0);

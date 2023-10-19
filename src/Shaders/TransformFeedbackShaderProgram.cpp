@@ -16,10 +16,6 @@ TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(PrimitiveType rec
 		recordedVarNamesPtrs.data(),
 		GL_INTERLEAVED_ATTRIBS
 	);
-
-	/* constexpr auto BINDING_INDEX = 0, OFFSET = 0;
-	vertexArrays.first.addBuffer(buffers.first, BINDING_INDEX, attributes);
-	vertexArrays.second.addBuffer(buffers.second, BINDING_INDEX, attributes); */
 }
 
 TransformFeedbackObject& TransformFeedbackShaderProgram::getTransformFeedBackObject()
@@ -30,7 +26,7 @@ TransformFeedbackObject& TransformFeedbackShaderProgram::getTransformFeedBackObj
 void TransformFeedbackShaderProgram::bind(std::function<void()> const &action, bool save) const
 {
 	ShaderProgram::bind([this, &action, save]() {
-		tf.record(recordedPrimitive, action);
+		tf.record(recordedPrimitive, action, save);
 	}, save);
 }
 

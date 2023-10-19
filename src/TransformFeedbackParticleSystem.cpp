@@ -15,8 +15,8 @@ namespace plp
 {
 
 TransformFeedbackParticleSystem::TransformFeedbackParticleSystem() :
-	updateVAO(std::make_pair<RawModel, RawModel>(nbParticles, nbParticles)),
-	renderVAO(std::make_pair<RawModel, RawModel>(nbParticles, nbParticles))
+	updateVAO(RawModel(1, POINTS), RawModel(0, POINTS)),
+	renderVAO(RawModel(1, POINTS), RawModel(0, POINTS))
 {
 }
 
@@ -67,7 +67,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 	for(auto& object : params.renderShaderPaths)
 		builder.addFile(object.first, object.second);
 	
-	auto render = builder.createProgram(maxParticleCount);
+	auto render = builder.createProgram();
     if (!render) {
 		std::cerr << "Error: The RENDER shader program of the particle system couldn't be loaded." << std::endl;
         return false;
@@ -76,7 +76,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 
     // Now that all went through just fine, let's generate all necessary OpenGL objects
     generateOpenGLObjects();
-    initialized = true;
+    status = INITIALIZED;
 
     return true;
 }
@@ -84,7 +84,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 void TransformFeedbackParticleSystem::renderParticles(Camera const& camera)
 {
     // Can't render if system is not initialized
-    if (!initialized)
+    if (status == UNINITIALIZED)
         return;
 
     // Prepare rendering and then render from index 1 (at index 0, there is always generator)
@@ -105,12 +105,13 @@ void TransformFeedbackParticleSystem::renderParticles(Camera const& camera)
 	});
 
     glDepthMask(GL_TRUE);
+	status = RENDERED;
 }
 
 void TransformFeedbackParticleSystem::updateParticles(const float deltaTime)
 {
 	// Can't render if system is not initialized
-	if (!initialized)
+	if (status == UNINITIALIZED)
 		return;
 
 	// Prepare update of particles
@@ -122,12 +123,16 @@ void TransformFeedbackParticleSystem::updateParticles(const float deltaTime)
 	// Discard rasterization - we don't want to render this, it's only about updating
 	Enabler enabler(GL_RASTERIZER_DISCARD);
 	
-	updateShader->bind([this]() { 
-		glDrawArrays(GL_POINTS, 0, nbParticles);
+	updateShader->bind([this]() {
+		if(status == INITIALIZED)
+			updateVAO.first.draw();
+		else
+			updateVAO.first.draw(updateShader->getTransformFeedBackObject());
 	});
 
 	// Swap read / write buffers for the next frame
 	swapBuffers();
+	status = UPDATED;
 }
 
 std::size_t TransformFeedbackParticleSystem::getMaxParticleCount() const

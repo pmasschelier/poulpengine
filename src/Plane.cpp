@@ -46,8 +46,8 @@ SharedRawModel getTexturedPlane()
 	if(!sharedPlane) {
 		sharedPlane = std::make_shared<RawModel>(INDICES.size());
 		sharedPlane->addBuffer(*getVerticesBO(), 0, { Attribute::FLOAT, 3, Attribute::POSITIONS });
-		sharedPlane->addBuffer(*getNormalsBO(), 0, { Attribute::FLOAT, 3, Attribute::NORMALS });
-		sharedPlane->addBuffer(*getTexcoordsBO(), 0, { Attribute::FLOAT, 2, Attribute::UVS });
+		sharedPlane->addBuffer(*getNormalsBO(), 1, { Attribute::FLOAT, 3, Attribute::NORMALS });
+		sharedPlane->addBuffer(*getTexcoordsBO(), 2, { Attribute::FLOAT, 2, Attribute::UVS });
 		sharedPlane->setElementBuffer(*getElementsBO());
 	}
 	return sharedPlane;

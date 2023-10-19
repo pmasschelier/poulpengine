@@ -41,8 +41,6 @@ vec3 randomVectorMinRange(vec3 min, vec3 range);
  */
 void initializeRandomNumberGeneratorSeed();
 
-#definition_part
-
 uniform vec3 initialRandomGeneratorSeed; // Initial RNG seed
 vec3 currentRandomGeneratorSeed; // Current RNG seed
 

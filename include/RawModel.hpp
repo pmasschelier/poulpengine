@@ -80,6 +80,8 @@ public:
 
 	std::size_t getNbVerticesToDraw() const;
 
+	PrimitiveType getType() const;
+
 	GLuint getID() const;
 
 	void draw() const;

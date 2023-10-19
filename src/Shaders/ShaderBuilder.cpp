@@ -52,17 +52,23 @@ ShaderBuilder::createStandaloneShaderFromFile(ShaderObject::Type shaderType, std
 
 bool ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
 {
-	objects.emplace_back(new ShaderObject(shaderType));
-	bool result = objects.back()->loadFromFile(filename);
-	if(result) types |= shaderTypeToBit(shaderType);
+	auto shader = std::make_shared<ShaderObject>(shaderType);
+	bool result = shader->loadFromFile(filename);
+	if(result) {
+		objects.push_back(shader);
+		types |= shaderTypeToBit(shaderType);
+	}
 	return result;
 }
 
 bool ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source)
 {
-	objects.emplace_back(new ShaderObject(shaderType));
-	bool result = objects.back()->loadFromMemory(source, name);
-	if(result) types |= shaderTypeToBit(shaderType);
+	auto shader = std::make_shared<ShaderObject>(shaderType);
+	bool result = shader->loadFromMemory(source, name);
+	if(result) {
+		objects.push_back(shader);
+		types |= shaderTypeToBit(shaderType);
+	}
 	return result;
 }
 

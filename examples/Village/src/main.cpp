@@ -60,7 +60,7 @@ plp::Model createFloor() {
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
-	GLFWwindow* window = glfw_init("Teapot and skybox", WSIZE);
+	GLFWwindow* window = glfw_init("Village", WSIZE);
 	glfwMaximizeWindow(window);
 
 	if(!window)
@@ -100,7 +100,7 @@ int main(void)
 	system.setGeneratedSizeMinMax(0.2f, 0.7f);
 
 	plp::ModelLoader loader;
-	auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
+	// auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
