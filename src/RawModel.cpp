@@ -183,6 +183,11 @@ void RawModel::draw() const
 	// std::cout << "Draw VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;
 	glBindVertexArray(id);
 
+#ifndef NDEBUG
+	if(nbVerticesToDraw == 0)
+		std::cerr << "Warning: Attempt to draw 0 elements of VAO n°" << id << std::endl;
+#endif
+
 	if(PATCHES == type)
 		glPatchParameteri(GL_PATCH_VERTICES, patchSize);
 	if(hasElementBuffer)

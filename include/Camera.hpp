@@ -1,8 +1,9 @@
 #ifndef CAMERA_HPP
 #define CAMERA_HPP
 
-#include "PoulpEngine.hpp"
+#include "StaticBufferStorage.hpp"
 
+#include <glm/glm.hpp>
 #include <glm/gtx/transform.hpp>
 
 #include <numbers>
@@ -41,8 +42,6 @@ public:
         float nearClipping = 0.1f, 
         float farClipping = 100.0f
 	);
-
-	~Camera();
 
     // glm::mat4 update(Input const& in, sf::Time const& elapsedTime);
 
@@ -103,7 +102,7 @@ private:
     float m_nearClipping, m_farClipping;
 
 	CameraUniformData* mappedUBO;
-	GLuint m_UBO; // Uniform Buffer Object
+	StaticBufferStorage<UNIFORM_BUFFER> ubo;
 };
 
 }

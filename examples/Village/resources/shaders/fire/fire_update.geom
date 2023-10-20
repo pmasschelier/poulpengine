@@ -21,12 +21,11 @@ in float ioSize[];
 out int outType;
 out vec3 outPosition;
 out vec3 outVelocity;
-out vec3 outColor;
 out float outLifetime;
 out float outSize;
 
 // Position where new particles are generated
-uniform vec3 generatedPositionMin;
+/* uniform vec3 generatedPositionMin;
 uniform vec3 generatedPositionRange;
 
 // Velocity of newly generated particles
@@ -39,13 +38,32 @@ uniform float generatedSizeRange;
 
 // Lifetime of newly generated particles
 uniform float generatedLifetimeMin;
-uniform float generatedLifetimeRange;
+uniform float generatedLifetimeRange; */
+
+layout (std140) uniform Parameters {
+	// Position where new particles are generated
+	vec3 generatedPositionMin;
+	vec3 generatedPositionRange;
+
+	// Velocity of newly generated particles
+	vec3 generatedVelocityMin;
+	vec3 generatedVelocityRange;
+
+	// Size of newly generated particles
+	float generatedSizeMin;
+	float generatedSizeRange;
+
+	// Lifetime of newly generated particles
+	float generatedLifetimeMin;
+	float generatedLifetimeRange;
+};
+
 
 // Time passed since last frame (in seconds)
 uniform float elapsedTime;
 
 // How many particles should be generated during this pass - if greater than zero, then particles are generated
-uniform int numParticlesToGenerate;
+uniform uint numParticlesToGenerate;
 
 void main()
 {
@@ -60,7 +78,7 @@ void main()
         EndPrimitive();
 
         // And now generate random particles, if numParticlesToGenerate is greater than zero
-        for(int i = 0; i < numParticlesToGenerate; i++)
+        for(uint i = 0; i < numParticlesToGenerate; i++)
         {
             outType = PARTICLE_TYPE_NORMAL;
             outPosition = randomVectorMinRange(generatedPositionMin, generatedPositionRange);

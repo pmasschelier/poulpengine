@@ -93,7 +93,7 @@ int main(void)
 	plp::FireParticleSystem system(1000);
 	system.initialize();
 	system.setGeneratedAmount(40, 0.01f);
-	system.setParticlesColor(glm::vec3(0.83f, 0.435f, 0.0f));
+	//system.setParticlesColor(glm::vec3(0.83f, 0.435f, 0.0f));
 	system.setGeneratedPositionMinMax(glm::vec3(50.0f, 0.0f, 16.0f), glm::vec3(54.0f, 0.0f, 20.0f));
 	system.setGeneratedVelocityMinMax(glm::vec3(-2.5f, 0.0f, -2.5f), glm::vec3(2.5f, 8.0f, 2.5f));
 	system.setGeneratedLifetimeMinMax(1.5f, 4.0f);

@@ -31,7 +31,8 @@ public:
 	enum UniformBlockBindingPoint {
 		CAMERA,
 		LIGHTS,
-		MATERIAL
+		MATERIAL,
+		PARTICLE_SYSTEM_PARAMETERS
 	};
 
 protected:

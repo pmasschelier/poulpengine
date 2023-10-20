@@ -20,6 +20,12 @@ TransformFeedbackParticleSystem::TransformFeedbackParticleSystem() :
 {
 }
 
+void TransformFeedbackParticleSystem::setGeneratedAmount(int numParticlesToGenerate, float generateEverySeconds)
+{
+	this->numParticlesToGenerate = numParticlesToGenerate;
+	this->generateEverySeconds = generateEverySeconds;
+}
+
 void TransformFeedbackParticleSystem::swapBuffers()
 {
 	std::swap(buffers.first, buffers.second);
@@ -27,9 +33,31 @@ void TransformFeedbackParticleSystem::swapBuffers()
 	std::swap(updateVAO.first, updateVAO.second);
 }
 
-bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitialParameters const &params)
+bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitialParameters params)
 {
 	maxParticleCount = params.maxParticleCount;
+
+	std::size_t offset{};
+	offset_map.clear();
+	for(Param& p: params.params) {
+		auto attrib = p.toAttribute();
+		std::size_t baseAlignement = attrib.alignOf();
+		std::size_t dist = offset % baseAlignement;
+		if(dist == 0)
+			p.offset = offset;
+		else
+			p.offset = offset + (baseAlignement - dist);
+		auto [_, succeeded] = offset_map.insert(std::make_pair(p.name, p.offset));
+		if(!succeeded) {
+			std::cerr << "Error: the name " << p.name << " was used twice for a parameter of the particle system." << std::endl;
+			return false;
+		}
+		offset = p.offset + attrib.getByteSize();
+		std::cout << p.name << " align = " << baseAlignement << " offset = " << p.offset << " end = " << offset << std::endl;
+	}
+
+	params_ubo = std::make_unique<StaticBufferStorage<UNIFORM_BUFFER>>(offset, BUFFER_WRITE_COHERENT);
+	params_ptr = params_ubo->map();
 
 	if(!ShaderBuilder::loadModule("/common/random.glsl", "resources/shaders/common/random.glsl"))
 		return false;
@@ -41,8 +69,8 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 
 	
 	std::vector<RecordedAttribute> recordedAttributes = {
-		{ Attribute::INT, 1, 0, "outType", false },
-		{ Attribute::FLOAT, 3, 1, "outPosition", true }
+		{ Attribute::INT, Attribute::SCALAR, 0, "outType", false },
+		{ Attribute::FLOAT, Attribute::VEC3, 1, "outPosition", true }
 	};
 	std::copy(params.recordedVariables.begin(), params.recordedVariables.end(), std::back_insert_iterator(recordedAttributes));
 	
@@ -63,6 +91,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
         return false;
 	}
 	updateShader = update.value();
+	updateShader->bindUniformBlockToBindingPoint("Parameters", ShaderProgram::PARTICLE_SYSTEM_PARAMETERS);
 
 	for(auto& object : params.renderShaderPaths)
 		builder.addFile(object.first, object.second);
@@ -108,14 +137,25 @@ void TransformFeedbackParticleSystem::renderParticles(Camera const& camera)
 	status = RENDERED;
 }
 
-void TransformFeedbackParticleSystem::updateParticles(const float deltaTime)
+void TransformFeedbackParticleSystem::updateParticles(const float elapsedTime)
 {
 	// Can't render if system is not initialized
 	if (status == UNINITIALIZED)
 		return;
 
-	// Prepare update of particles
-	prepareUpdateParticles(deltaTime);
+    updateShader->setUniform("elapsedTime", elapsedTime);
+
+	// Update remaining time to generate particles and then decide how many particles will be generated
+    remainingTimeToGenerateSeconds -= elapsedTime;
+    if (remainingTimeToGenerateSeconds <= 0.0f)
+    {
+        updateShader->setUniform("numParticlesToGenerate", numParticlesToGenerate);
+        updateShader->setUniform("initialRandomGeneratorSeed", generateRandomNumberGeneratorSeed());
+        remainingTimeToGenerateSeconds += generateEverySeconds;
+    }
+    else {
+        updateShader->setUniform("numParticlesToGenerate", 0u);
+    }
 
 	updateShader->getTransformFeedBackObject().setBuffer(buffers.second);
 
@@ -123,11 +163,13 @@ void TransformFeedbackParticleSystem::updateParticles(const float deltaTime)
 	// Discard rasterization - we don't want to render this, it's only about updating
 	Enabler enabler(GL_RASTERIZER_DISCARD);
 	
-	updateShader->bind([this]() {
-		if(status == INITIALIZED)
-			updateVAO.first.draw();
-		else
-			updateVAO.first.draw(updateShader->getTransformFeedBackObject());
+	params_ubo->bind(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS, [this]() {
+		updateShader->bind([this]() {
+			if(status == INITIALIZED)
+				updateVAO.first.draw();
+			else
+				updateVAO.first.draw(updateShader->getTransformFeedBackObject());
+		});
 	});
 
 	// Swap read / write buffers for the next frame
@@ -161,7 +203,7 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
     GLsizeiptr bufferByteSize = particleByteSize * maxParticleCount;
     const int32_t initialGeneratorType = PARTICLE_TYPE_GENERATOR;
 
-	buffers.first = std::make_shared<StaticBufferStorage<>>(std::span(&initialGeneratorType, 1), bufferByteSize);
+	buffers.first = std::make_shared<StaticBufferStorage<>>(bufferByteSize, std::span(&initialGeneratorType, 1));
 	buffers.second = std::make_shared<StaticBufferStorage<>>(bufferByteSize);
 
 	constexpr auto BINDING_INDEX = 0;

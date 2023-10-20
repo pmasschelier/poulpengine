@@ -6,23 +6,10 @@
 namespace plp
 {
 
-LightManager::~LightManager() {
-	if(glIsBuffer(m_UBO)){
-		glUnmapNamedBuffer(m_UBO);
-		glDeleteBuffers(1, &m_UBO);
-	}
-}
+LightManager::LightManager() : ubo(sizeof(LightsUniformData), BUFFER_WRITE_COHERENT) {
+	ubo.bind(ShaderProgram::LIGHTS);
 
-constexpr GLbitfield 
-	mapping_flags = GL_MAP_WRITE_BIT | GL_MAP_READ_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT,
-	storage_flags = GL_DYNAMIC_STORAGE_BIT | mapping_flags;
-
-LightManager::LightManager() {
-	glCreateBuffers(1, &m_UBO);
-	glNamedBufferStorage(m_UBO, sizeof(LightsUniformData), nullptr, storage_flags);
-	glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::LIGHTS, m_UBO);
-
-	m_mappedUBO = reinterpret_cast<LightsUniformData*>(glMapNamedBuffer(m_UBO, GL_WRITE_ONLY));
+	m_mappedUBO = reinterpret_cast<LightsUniformData*>(ubo.map());
 }
 
 

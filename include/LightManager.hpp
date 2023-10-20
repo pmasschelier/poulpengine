@@ -1,7 +1,12 @@
 #ifndef LIGHTMANAGER_HPP
 #define LIGHTMANAGER_HPP
 
-#include "PoulpEngine.hpp"
+#include <glm/glm.hpp>
+#include <GL/glew.h>
+
+#include <vector>
+
+#include "StaticBufferStorage.hpp"
 
 namespace plp
 {
@@ -45,7 +50,7 @@ private:
 
 	std::vector<Light> lights;
 
-	GLuint m_UBO{};
+	StaticBufferStorage<UNIFORM_BUFFER> ubo;
 	LightsUniformData* m_mappedUBO{};
 };
 

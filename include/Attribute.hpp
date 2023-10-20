@@ -25,6 +25,13 @@ struct Attribute
 		DOUBLE = GL_DOUBLE
 	};
 
+	enum Width {
+		SCALAR = 1,
+		VEC2 = 2,
+		VEC3 = 3,
+		VEC4 = 4
+	};
+
 	enum Layout
 	{
 		POSITIONS,
@@ -35,8 +42,8 @@ struct Attribute
 
 	static constexpr auto DUMMY = static_cast<unsigned int>(-1);
 
-	Type type;
-	std::size_t width;
+	Type type { FLOAT };
+	Width width { VEC3 };
 	unsigned index { POSITIONS };
 
 	constexpr std::size_t getByteSize() const
@@ -51,6 +58,13 @@ struct Attribute
 		if(INT == type || UNSIGNED_INT == type || FIXED == type || FLOAT == type) return 4;
 		if(DOUBLE == type) return 8;
 		std::unreachable();
+	}
+
+	[[nodiscard]] constexpr std::size_t alignOf()
+	{
+		if(Attribute::VEC3 == width)
+			return Attribute::VEC4 * sizeOf(type);
+		return width * sizeOf(type);
 	}
 
 	[[nodiscard]] constexpr static bool isInteger(Type type)

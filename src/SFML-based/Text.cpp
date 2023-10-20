@@ -106,8 +106,8 @@ m_characterSize(characterSize),
 m_rawmodel(0)
 {
 	m_rawmodel.addBuffer(m_buffer, 0, {
-		{ Attribute::FLOAT, 2, Attribute::POSITIONS },
-		{ Attribute::FLOAT, 2, Attribute::UVS }
+		{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },
+		{ Attribute::FLOAT, Attribute::VEC2, Attribute::UVS }
 	});
 
 	if(!shader) {

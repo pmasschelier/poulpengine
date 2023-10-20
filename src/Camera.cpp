@@ -5,10 +5,6 @@ namespace plp {
 
 using namespace std::numbers;
 
-constexpr GLbitfield 
-	mapping_flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT,
-	storage_flags = GL_DYNAMIC_STORAGE_BIT | mapping_flags;
-
 Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle, float ratio, float FoV, float speed, float mouseSpeed, float nearClipping, float farClipping) :
     m_direction(cos(verticalAngle) * sin(horizontalAngle), sin(verticalAngle), cos(verticalAngle) * cos(horizontalAngle)),
     m_right(sin(horizontalAngle - 3.14f/2.0f), 0, cos(horizontalAngle - 3.14f/2.0f)),
@@ -20,27 +16,20 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
     m_mouseSpeed(mouseSpeed),
     m_ratio(ratio),
     m_nearClipping(nearClipping),
-    m_farClipping(farClipping)
+    m_farClipping(farClipping),
+	ubo(sizeof(CameraUniformData), BUFFER_WRITE_COHERENT)
 {
 	position = pos;
 	projection = glm::perspective(glm::radians(m_FOV), m_ratio, m_nearClipping, m_farClipping);
 	view = glm::lookAt(position, position+m_direction, m_up);
 	projectionView = projection * view;
 
-	glCreateBuffers(1, &m_UBO);
-	glNamedBufferStorage(m_UBO, sizeof(CameraUniformData), nullptr, storage_flags);
-	glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::CAMERA, m_UBO);
-
-	mappedUBO = reinterpret_cast<CameraUniformData*>(glMapNamedBuffer(m_UBO, GL_WRITE_ONLY));
+	ubo.bind(ShaderProgram::CAMERA);
+	mappedUBO = reinterpret_cast<CameraUniformData*>(ubo.map());
 	mappedUBO->position = position;
 	mappedUBO->projection = projection;
 	mappedUBO->view = view;
 	mappedUBO->projectionView = projectionView;
-}
-
-Camera::~Camera() {
-	glUnmapNamedBuffer(m_UBO);
-	glDeleteBuffers(1, &m_UBO);
 }
 
 glm::mat4 Camera::updateProjection()

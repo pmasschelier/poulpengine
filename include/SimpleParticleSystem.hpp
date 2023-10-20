@@ -11,13 +11,6 @@ public:
     FireParticleSystem(std::size_t maxParticleCount) : maxParticleCount(maxParticleCount) {}
 
     /**
-     * Sets color of generated particles.
-     * 
-     * @param particlesColor  New color of generated particles
-     */
-    void setParticlesColor(const glm::vec3& particlesColor);
-
-    /**
      * Sets position boundaries of generated particles.
      * 
      * @param generatedPositionMin  Minimal possible position of generated particles
@@ -50,22 +43,9 @@ public:
     void setGeneratedSizeMinMax(const float generatedSizeMin, const float generatedSizeMax);
 
     /**
-     * Sets amount of generated particles.
-     * 
-     * @param numParticlesToGenerate  How many particles should be generated in one batch
-     * @param generateEverySeconds    How often should one batch be generated (in seconds)
-     */
-    void setGeneratedAmount(int numParticlesToGenerate, float generateEverySeconds);
-
-    /**
      * Gets generated particles color.
      */
     glm::vec3 getParticlesColor() const;
-
-    /**
-     * Gets center point of generated fire.
-     */
-    glm::vec3 getCenterOfGeneratedFire() const;
 
     virtual bool initialize() override;
 
