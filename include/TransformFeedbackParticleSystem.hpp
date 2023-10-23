@@ -50,6 +50,7 @@ public:
 	struct TransformFeedbackParticleSystemInitialParameters
 	{
 		std::size_t maxParticleCount;
+		std::shared_ptr<Texture2D> texture;
 		std::vector<std::pair<ShaderObject::Type, std::filesystem::path>> updateShaderPaths;
 		std::vector<std::pair<ShaderObject::Type, std::filesystem::path>> renderShaderPaths;
 		std::vector<RecordedAttribute> recordedVariables;
@@ -62,6 +63,14 @@ public:
 	 * @param numMaxParticlesInBuffer  Maximal number of particles to be stored in the buffer
 	 */
 	TransformFeedbackParticleSystem();
+
+	/**
+	 * Initializes particle system. This function must be called after constructing the object
+	 * (it's deliberately not called in constructor to prevent virtual method invocation there).
+	 *
+	 * @return True, if initialization was successful or false otherwise.
+	 */
+	bool init(TransformFeedbackParticleSystemInitialParameters params);
 
 	/**
 	 * Renders all particles from the current read buffer that were
@@ -89,8 +98,6 @@ public:
 	 */
 	std::size_t getNbParticles() const;
 
-	virtual bool initialize() = 0;
-
 	template<typename T>
 	bool setParameter(std::string const& name, T value)
 	{
@@ -103,34 +110,13 @@ public:
 
 	void setGeneratedAmount(int numParticlesToGenerate, float generateEverySeconds);
 
+	template<typename T>
+	bool setRenderUniform(std::string const& name, T value) {
+		return renderShader->setUniform(name, value);
+	}
+
 protected:
 	void swapBuffers();
-
-	/**
-	 * Initializes particle system. This function must be called after constructing the object
-	 * (it's deliberately not called in constructor to prevent virtual method invocation there).
-	 *
-	 * @return True, if initialization was successful or false otherwise.
-	 */
-	bool init(TransformFeedbackParticleSystemInitialParameters params);
-
-	/**
-	 * Abstract method that is called before updating particles.
-	 * Its responsibility is to use the appropriate shader program
-	 * for updating particles, set it up correctly and generally to set up
-	 * anything that's needed for updating of particles.
-	 *
-	 * @param deltaTime  Time passed since last frame (in seconds)
-	 */
-	virtual void prepareUpdateParticles(float deltaTime) = 0;
-
-	/**
-	 * Abstract method that is called before rendering particles.
-	 * Its responsibility is to use the appropriate shader program
-	 * for rendering particles, set it up correctly and generally to set up
-	 * anything that's needed for rendering of particles.
-	 */
-	virtual void prepareRenderParticles() = 0;
 
 	/**
 	 * Generates random number generator seed. This seed is a vec3 with random
@@ -170,7 +156,7 @@ protected:
 
 	std::vector<Attribute> updateAttribute, renderAttribute;
 
-	Texture2D texture;
+	std::shared_ptr<Texture2D> texture;
 
 	/**
 	 * Generates all OpenGL objects required for the transform feedback particle system.

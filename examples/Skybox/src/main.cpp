@@ -131,7 +131,7 @@ int main(void)
 
 	float teapotAngle = 0.f;
 
-	auto rawteapot = std::make_shared<plp::RawModel>(plp::createTeapot());
+	auto rawteapot = std::make_shared<plp::RawModel>(plp::Teapot::create());
 
 	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs");

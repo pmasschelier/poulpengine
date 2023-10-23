@@ -45,7 +45,7 @@ struct Attribute
 	Type type { FLOAT };
 	Width width { VEC3 };
 	unsigned index { POSITIONS };
-
+ 
 	constexpr std::size_t getByteSize() const
 	{
 		return width * sizeOf(type);
@@ -81,6 +81,8 @@ struct Attribute
 		});
 	}
 };
+
+constexpr Attribute POSITIONS_3D = { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS };
 
 } // namespace plp
 

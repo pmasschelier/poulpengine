@@ -40,13 +40,9 @@ public:
 
 	LightManager();
 
-	~LightManager();
-
 	bool addDirectionalLight(glm::vec3 direction, glm::vec3 color);
 
 private:
-
-	void updateStorage();
 
 	std::vector<Light> lights;
 

@@ -3,7 +3,7 @@
 #include <fstream>
 
 #include <Skybox.hpp>
-#include <SimpleParticleSystem.hpp>
+#include <TransformFeedbackParticleSystem.hpp>
 #include <Plane.hpp>
 #include <ModelLoader.hpp>
 #include <Shaders/ShaderBuilder.hpp>
@@ -23,6 +23,92 @@ void update(GLFWwindow* window) {
 }
 
 plp::ShaderBuilder builder;
+
+plp::Model createFloor();
+plp::TransformFeedbackParticleSystem createFire();
+plp::TransformFeedbackParticleSystem createSnow();
+
+int main(void)
+{
+	constexpr glm::ivec2 WSIZE(800, 800);
+	GLFWwindow* window = glfw_init("Village", WSIZE);
+	glfwMaximizeWindow(window);
+
+	if(!window)
+		return EXIT_FAILURE;
+
+	if(!plp::init())
+        return EXIT_FAILURE;
+	
+	camera = std::make_unique<plp::Camera>();
+	camera->setSpeed(30.f);
+	camera->setRatio(WSIZE.x / WSIZE.y);
+	camera->setPosition({ 0.f, 4.f, -10.f });
+	camera->setTarget({ 0.f, 0.f, 0.f });
+	camera->setFarClipping(300.f);
+	
+
+	plp::Skybox skybox;
+
+	skybox.loadFromFiles({
+		"resources/skyboxes/jajsnow1/right.jpg",
+		"resources/skyboxes/jajsnow1/left.jpg",
+		"resources/skyboxes/jajsnow1/top.jpg",
+		"resources/skyboxes/jajsnow1/bottom.jpg",
+		"resources/skyboxes/jajsnow1/front.jpg",
+		"resources/skyboxes/jajsnow1/back.jpg",
+	});
+
+	auto floor = createFloor();
+	auto fire = createFire();
+	auto snow = createSnow();
+
+	plp::ModelLoader loader;
+	// auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
+
+	// Setup Dear ImGui context
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+
+	// Setup Platform/Renderer backends
+	ImGui_ImplGlfw_InitForOpenGL(window, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
+	ImGui_ImplOpenGL3_Init();
+
+	double currentTime = glfwGetTime();
+	double lastTime = currentTime;
+
+	while(!glfwWindowShouldClose(window)) {
+
+		currentTime = glfwGetTime();
+		elapsedTime = currentTime - lastTime;
+		lastTime = currentTime;
+
+		glfwPollEvents();
+		update(window);
+
+		fire.updateParticles(elapsedTime);
+		snow.updateParticles(elapsedTime);
+
+		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
+		
+		floor.render();
+		skybox.render();
+		fire.renderParticles(*camera);
+		snow.renderParticles(*camera);
+
+		/* ImGui::Render();
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); */
+
+		glfwSwapBuffers(window);
+	}
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
+	
+	return EXIT_SUCCESS;
+}
 
 plp::Model createFloor() {
 	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
@@ -57,89 +143,103 @@ plp::Model createFloor() {
 	return floor;
 }
 
-int main(void)
-{
-	constexpr glm::ivec2 WSIZE(800, 800);
-	GLFWwindow* window = glfw_init("Village", WSIZE);
-	glfwMaximizeWindow(window);
+plp::TransformFeedbackParticleSystem createFire() {
+	using namespace plp;
 
-	if(!window)
-		return EXIT_FAILURE;
+	auto fire_tex = std::make_shared<Texture2D>();
+	fire_tex->loadFromFile("resources/textures/particles/fire.bmp");
 
-	if(!plp::init())
-        return EXIT_FAILURE;
-	
-	camera = std::make_unique<plp::Camera>();
-	camera->setSpeed(30.f);
-	camera->setRatio(WSIZE.x / WSIZE.y);
-	camera->setPosition({ 0.f, 4.f, -10.f });
-	camera->setTarget({ 0.f, 0.f, 0.f });
-	camera->setFarClipping(300.f);
-	
-
-	plp::Skybox skybox;
-
-	skybox.loadFromFiles({
-		"resources/skyboxes/jajsnow1/right.jpg",
-		"resources/skyboxes/jajsnow1/left.jpg",
-		"resources/skyboxes/jajsnow1/top.jpg",
-		"resources/skyboxes/jajsnow1/bottom.jpg",
-		"resources/skyboxes/jajsnow1/front.jpg",
-		"resources/skyboxes/jajsnow1/back.jpg",
+	plp::TransformFeedbackParticleSystem fire;
+	fire.init({
+		1000,
+		fire_tex,
+		{
+			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_update.vert" },
+			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_update.geom" }
+		},
+		{
+			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_render.vert" },
+			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_render.geom" },
+			{ ShaderObject::FRAGMENT, "resources/shaders/fire/fire_render.frag" }
+		},
+		{
+			{ Attribute::FLOAT, Attribute::VEC3, 2, "outVelocity", false },
+			{ Attribute::FLOAT, Attribute::SCALAR, 3, "outLifetime", true },
+			{ Attribute::FLOAT, Attribute::SCALAR, 4, "outSize", true },
+		},
+		{
+			{ "generatedPositionMin", Attribute::FLOAT, Attribute::VEC3 },
+			{ "generatedPositionRange", Attribute::FLOAT, Attribute::VEC3 },
+			{ "generatedVelocityMin", Attribute::FLOAT, Attribute::VEC3 },
+			{ "generatedVelocityRange", Attribute::FLOAT, Attribute::VEC3 },
+			{ "generatedLifetimeMin", Attribute::FLOAT, Attribute::SCALAR },
+			{ "generatedLifetimeRange", Attribute::FLOAT, Attribute::SCALAR },
+			{ "generatedSizeMin", Attribute::FLOAT, Attribute::SCALAR },
+			{ "generatedSizeRange", Attribute::FLOAT, Attribute::SCALAR },
+		}
 	});
 
-	plp::Model floor = createFloor();
+	fire.setGeneratedAmount(40, 0.01f);
+	fire.setParameter("generatedPositionMin", glm::vec3(50.0f, 0.0f, 16.0f));
+	fire.setParameter("generatedPositionRange", glm::vec3(4.0f, 0.0f, 4.0f));
+	fire.setParameter("generatedVelocityMin", glm::vec3(-2.5f, 0.0f, -2.5f));
+	fire.setParameter("generatedVelocityRange", glm::vec3(5.0f, 32.0f, 5.0f));
 
-	plp::FireParticleSystem system(1000);
-	system.initialize();
-	system.setGeneratedAmount(40, 0.01f);
-	//system.setParticlesColor(glm::vec3(0.83f, 0.435f, 0.0f));
-	system.setGeneratedPositionMinMax(glm::vec3(50.0f, 0.0f, 16.0f), glm::vec3(54.0f, 0.0f, 20.0f));
-	system.setGeneratedVelocityMinMax(glm::vec3(-2.5f, 0.0f, -2.5f), glm::vec3(2.5f, 8.0f, 2.5f));
-	system.setGeneratedLifetimeMinMax(1.5f, 4.0f);
-	system.setGeneratedSizeMinMax(0.2f, 0.7f);
+	fire.setParameter("generatedLifetimeMin", 2.5f);
+	fire.setParameter("generatedLifetimeRange", 3.5f);
+	fire.setParameter("generatedSizeMin", 0.1f);
+	fire.setParameter("generatedSizeRange", 0.3f);
 
-	plp::ModelLoader loader;
-	// auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
+	fire.setRenderUniform("particlesColor", glm::vec3(0.83f, 0.435f, 0.0f));
 
-	// Setup Dear ImGui context
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO();
+	return fire;
+}
 
-	// Setup Platform/Renderer backends
-	ImGui_ImplGlfw_InitForOpenGL(window, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
-	ImGui_ImplOpenGL3_Init();
+plp::TransformFeedbackParticleSystem createSnow() {
+	using namespace plp;
 
-	double currentTime = glfwGetTime();
-	double lastTime = currentTime;
+	auto snow_tex = std::make_shared<Texture2D>();
+	snow_tex->loadFromFile("resources/textures/particles/snowflakes.bmp");
 
-	while(!glfwWindowShouldClose(window)) {
+	plp::TransformFeedbackParticleSystem snow;
+	snow.init({
+		50000,
+		snow_tex,
+		{
+			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_update.vert" },
+			{ ShaderObject::GEOMETRY, "resources/shaders/snow/snow_update.geom" }
+		},
+		{
+			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_render.vert" },
+			{ ShaderObject::GEOMETRY, "resources/shaders/snow/snow_render.geom" },
+			{ ShaderObject::FRAGMENT, "resources/shaders/snow/snow_render.frag" }
+		},
+		{
+			{ Attribute::FLOAT, Attribute::SCALAR, 2, "outSize", true },
+			{ Attribute::FLOAT, Attribute::SCALAR, 3, "outAlpha", true },
+			{ Attribute::UNSIGNED_INT, Attribute::SCALAR, 4, "outSnowflakeIndex", true },
+		},
+		{
+			{ "generatedPositionMin", Attribute::FLOAT, Attribute::VEC3 },
+			{ "generatedPositionRange", Attribute::FLOAT, Attribute::VEC3 },
+			{ "generatedSizeMin", Attribute::FLOAT, Attribute::SCALAR },
+			{ "generatedSizeRange", Attribute::FLOAT, Attribute::SCALAR },
+			{ "generatedAlphaMin", Attribute::FLOAT, Attribute::SCALAR },
+			{ "generatedAlphaRange", Attribute::FLOAT, Attribute::SCALAR },
+		}
+	});
 
-		currentTime = glfwGetTime();
-		elapsedTime = currentTime - lastTime;
-		lastTime = currentTime;
+	snow.setGeneratedAmount(40, 0.005f);
+	snow.setParameter("generatedPositionMin", glm::vec3(0.f, 50.f, 0.f));
+	snow.setParameter("generatedPositionRange", glm::vec3(200.f, 30.0, 200.f));
 
-		glfwPollEvents();
-		update(window);
+	snow.setParameter("generatedSizeMin", .15f);
+	snow.setParameter("generatedSizeRange", .25f);
 
-		system.updateParticles(elapsedTime);
+	snow.setParameter("generatedAlphaMin", .5f);
+	snow.setParameter("generatedAlphaRange", .3f);
 
-		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
-		
-		floor.render();
-		skybox.render();
-		system.renderParticles(*camera);
+	snow.setRenderUniform("particlesColor", glm::vec3(0.85f, 0.85f, 0.85f));
 
-		/* ImGui::Render();
-		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); */
-
-		glfwSwapBuffers(window);
-	}
-
-	ImGui_ImplOpenGL3_Shutdown();
-	ImGui_ImplGlfw_Shutdown();
-	ImGui::DestroyContext();
-	
-	return EXIT_SUCCESS;
+	return snow;
 }

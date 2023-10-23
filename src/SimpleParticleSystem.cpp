@@ -43,7 +43,7 @@ glm::vec3 FireParticleSystem::getParticlesColor() const
 
 bool FireParticleSystem::initialize()
 {
-	init({
+	/* init({
 		maxParticleCount,
 		{
 			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_update.vert" },
@@ -72,26 +72,9 @@ bool FireParticleSystem::initialize()
 	});
 
 	if(!texture.loadFromFile("resources/textures/particles/fire.bmp"))
-		return false;
+		return false; */
 
     return true;
-}
-
-void FireParticleSystem::prepareUpdateParticles(float elapsedTime)
-{
-    /* updateShader->setUniform("elapsedTime", elapsedTime);
-
-	// Update remaining time to generate particles and then decide how many particles will be generated
-    remainingTimeToGenerateSeconds_ -= elapsedTime;
-    if (remainingTimeToGenerateSeconds_ <= 0.0f)
-    {
-        updateShader->setUniform("numParticlesToGenerate", numParticlesToGenerate_);
-        updateShader->setUniform("initialRandomGeneratorSeed", generateRandomNumberGeneratorSeed());
-        remainingTimeToGenerateSeconds_ += generateEverySeconds_;
-    }
-    else {
-        updateShader->setUniform("numParticlesToGenerate", 0);
-    } */
 }
 
 void FireParticleSystem::prepareRenderParticles()

@@ -74,6 +74,7 @@ void main()
     if(outType == PARTICLE_TYPE_GENERATOR)
     {
         // If it's the case, always emit generator particle further
+		outSize = 0;
         EmitVertex();
         EndPrimitive();
 

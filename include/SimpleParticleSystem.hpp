@@ -47,12 +47,11 @@ public:
      */
     glm::vec3 getParticlesColor() const;
 
-    virtual bool initialize() override;
+    virtual bool initialize();
 
 protected:
 
-    virtual void prepareUpdateParticles(float deltaTime) override;
-    virtual void prepareRenderParticles() override;
+    virtual void prepareRenderParticles();
 
 private:
 
