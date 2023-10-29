@@ -21,7 +21,7 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 {
 	position = pos;
 	projection = glm::perspective(glm::radians(m_FOV), m_ratio, m_nearClipping, m_farClipping);
-	view = glm::lookAt(position, position+m_direction, m_up);
+	view = glm::lookAt(position, position + m_direction, m_up);
 	projectionView = projection * view;
 
 	ubo.bind(ShaderProgram::CAMERA);
@@ -30,6 +30,10 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	mappedUBO->projection = projection;
 	mappedUBO->view = view;
 	mappedUBO->projectionView = projectionView;
+
+	auto [hbb, vbb] = computeBillboardingVectors();
+	mappedUBO->billboardHorizontalVector = hbb;
+	mappedUBO->billboardVerticalVector = vbb;
 }
 
 glm::mat4 Camera::updateProjection()
@@ -44,6 +48,11 @@ glm::mat4 Camera::updateView()
     mappedUBO->view = view = glm::lookAt(position, position+m_direction, glm::vec3(0.f, 1.f, 0.f));
     mappedUBO->projectionView = projectionView = projection * view;
 	mappedUBO->inversedTransposedView = glm::transpose(glm::inverse(view));
+
+	auto [hbb, vbb] = computeBillboardingVectors();
+	mappedUBO->billboardHorizontalVector = hbb;
+	mappedUBO->billboardVerticalVector = vbb;
+	
     return projectionView;
 }
 

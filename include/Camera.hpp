@@ -16,6 +16,10 @@ struct CameraUniformData {
 	glm::mat4 projectionView;
 	glm::mat4 inversedTransposedView;
 	glm::vec3 position;
+	float pad1;
+	glm::vec3 billboardHorizontalVector;
+	float pad2;
+	glm::vec3 billboardVerticalVector;
 };
 
 class Camera : public CameraUniformData

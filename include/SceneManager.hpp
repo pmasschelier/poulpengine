@@ -9,6 +9,7 @@
 #include "ModelLoader.hpp"
 #include "Utils.hpp"
 #include "Model.hpp"
+#include "TransformFeedbackParticleSystem.hpp"
 
 namespace plp
 {
@@ -35,8 +36,11 @@ public:
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name);
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<Renderable> renderable);
+
 	[[nodiscard]] std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
 	createSceneNode(std::string const& name, std::shared_ptr<RawModel> const& model, std::shared_ptr<ShaderProgram> const& shader);
+
+	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<TransformFeedbackParticleSystem> const& system);
 
 	void render() const;
 

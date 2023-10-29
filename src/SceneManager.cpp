@@ -76,6 +76,11 @@ SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel>
 	});
 }
 
+Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system)
+{
+	return Opt<SceneNode>();
+}
+
 void SceneManager::render() const
 {
 	for(auto const& [_, node]: nodes)

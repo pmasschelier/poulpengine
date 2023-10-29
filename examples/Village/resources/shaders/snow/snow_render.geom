@@ -1,10 +1,17 @@
 #version 440 core
 
-layout(std140, binding = 0) uniform MatricesBlock
+layout (std140, binding = 0) uniform Camera
 {
-    mat4 projectionMatrix;
-    mat4 viewMatrix;
-} block_matrices;
+	mat4 projection; // 4 * 4 * 4 bytes = align 16
+	mat4 view; // 4 * 4 * 4 bytes = align 16
+	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
+	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
+	vec3 position; // 3 * 3 bytes = align 12
+	// padding 4
+	vec3 billboardHorizontalVector; // 3 * 3 bytes = align 12
+	// padding 4
+	vec3 billboardVerticalVector; // 3 * 3 bytes = align 12
+};
 
 layout(points) in;
 layout(triangle_strip) out;
@@ -12,10 +19,6 @@ layout(max_vertices = 4) out;
 
 // Color of particles
 uniform vec3 particlesColor;
-
-// Vectors to render particles as billboards facing camera
-uniform vec3 billboardHorizontalVector;
-uniform vec3 billboardVerticalVector;
 
 // All that we get from vertex shader
 in float ioSize[];
@@ -31,7 +34,6 @@ void main()
 {
     vec3 particlePosition = gl_in[0].gl_Position.xyz;
     float size = ioSize[0];
-    mat4 mVP = block_matrices.projectionMatrix * block_matrices.viewMatrix;
 
     // Mix particles color with alpha property from particle
     ioColor = vec4(particlesColor, min(1.0, ioAlpha[0]));
@@ -49,29 +51,29 @@ void main()
     // Emit bottom left vertex
     vec4 bottomLeft = vec4(particlePosition+(-billboardHorizontalVector-billboardVerticalVector)*size, 1.0);
     ioTexCoord = texCoordBase;
-    gl_Position = mVP * bottomLeft;
-    ioEyeSpacePosition = block_matrices.viewMatrix * bottomLeft;
+    gl_Position = projectionView * bottomLeft;
+    ioEyeSpacePosition = view * bottomLeft;
     EmitVertex();
 
     // Emit bottom right vertex
     vec4 bottomRight = vec4(particlePosition+(billboardHorizontalVector-billboardVerticalVector)*size, 1.0);
     ioTexCoord = texCoordBase + vec2(0.5, 0.0);
-    gl_Position = mVP * bottomRight;
-    ioEyeSpacePosition = block_matrices.viewMatrix * bottomRight;
+    gl_Position = projectionView * bottomRight;
+    ioEyeSpacePosition = view * bottomRight;
     EmitVertex();
 
     // Emit top left vertex
     vec4 topLeft = vec4(particlePosition+(-billboardHorizontalVector+billboardVerticalVector)*size, 1.0);
     ioTexCoord = texCoordBase + vec2(0.0, 0.5);
-    gl_Position = mVP * topLeft;
-    ioEyeSpacePosition = block_matrices.viewMatrix * topLeft;
+    gl_Position = projectionView * topLeft;
+    ioEyeSpacePosition = view * topLeft;
     EmitVertex();
 
     // Emit top right vertex
     vec4 topRight = vec4(particlePosition+(billboardHorizontalVector+billboardVerticalVector)*size, 1.0);
     ioTexCoord = texCoordBase + vec2(0.5, 0.5);
-    gl_Position = mVP * topRight;
-    ioEyeSpacePosition = block_matrices.viewMatrix * topRight;
+    gl_Position = projectionView * topRight;
+    ioEyeSpacePosition = view * topRight;
     EmitVertex();
 
     // And finally end the primitive
