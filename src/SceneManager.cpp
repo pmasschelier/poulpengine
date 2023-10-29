@@ -25,7 +25,7 @@ bool SceneManager::loadSkyboxFromFiles(std::array<std::filesystem::path, 6> cons
 	return skybox->loadFromFiles(filenames);
 }
 
-Opt<ShaderObject> SceneManager::loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename)
+/* Opt<ShaderObject> SceneManager::loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename)
 {
 	auto [it, occured] = objects.emplace(name, new ShaderObject(shaderType));
 	if(!occured) {
@@ -39,6 +39,20 @@ Opt<ShaderObject> SceneManager::loadShaderObjectFromFile(ShaderObject::Type shad
 		return std::nullopt;
 	}
 	return it->second;
+} */
+
+bool SceneManager::addShaderProgram(std::string const &name, std::shared_ptr<ShaderProgram> const &program)
+{
+	auto [_, occured] = programs.emplace(name, program);
+	return occured;
+}
+
+Opt<SceneNode> SceneManager::createSceneNode(std::string const& name)
+{
+	auto [it, occured] = nodes.emplace(name, new SceneNode());
+	if(!occured)
+		return std::nullopt;
+	return it->second;
 }
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Renderable> renderable)
@@ -50,6 +64,16 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 	}
 	it->second->addModel({ renderable });
 	return it->second;
+}
+
+std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
+SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader)
+{
+	auto model = std::make_shared<Model>(raw, shader);
+	auto node = createSceneNode(name, model);
+	return node.transform([&model](std::shared_ptr<SceneNode> node) { 
+		return std::make_pair(node, model);
+	});
 }
 
 } // namespace plp

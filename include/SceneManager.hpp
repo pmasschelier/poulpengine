@@ -8,6 +8,7 @@
 #include "Skybox.hpp"
 #include "ModelLoader.hpp"
 #include "Utils.hpp"
+#include "Model.hpp"
 
 namespace plp
 {
@@ -17,6 +18,8 @@ class SceneManager
 	
 public:
 
+	SceneManager() = default;
+
 	SceneManager(SceneManager&) = delete;
 	SceneManager& operator=(SceneManager&) = delete;
 
@@ -25,9 +28,15 @@ public:
 
 	[[nodiscard]] Opt<Texture> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
-	[[nodiscard]] Opt<ShaderObject> loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename);
+	/* [[nodiscard]] Opt<ShaderObject> loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename); */
+
+	[[nodiscard]] bool addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
+
+	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name);
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<Renderable> renderable);
+	[[nodiscard]] std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
+	createSceneNode(std::string const& name, std::shared_ptr<RawModel> const& model, std::shared_ptr<ShaderProgram> const& shader);
 
 	void render() const;
 
@@ -40,7 +49,7 @@ protected:
 	using SharedMap = std::unordered_map<std::string, std::shared_ptr<T>>;
 	
 	SharedMap<Texture> textures;
-	SharedMap<ShaderObject> objects;
+	/* SharedMap<ShaderObject> objects; */
 	SharedMap<ShaderProgram> programs;
 	SharedMap<SceneNode> nodes;
 

@@ -7,6 +7,7 @@
 #include <Plane.hpp>
 #include <ModelLoader.hpp>
 #include <Model.hpp>
+#include <SceneManager.hpp>
 #include <Shaders/ShaderBuilder.hpp>
 
 #include <ranges>
@@ -24,8 +25,9 @@ void update(GLFWwindow* window) {
 }
 
 plp::ShaderBuilder builder;
+plp::SceneManager manager;
 
-plp::Model createFloor();
+std::shared_ptr<plp::SceneNode> createFloor(plp::SceneManager& manager);
 plp::TransformFeedbackParticleSystem createFire();
 plp::TransformFeedbackParticleSystem createSnow();
 
@@ -60,7 +62,7 @@ int main(void)
 		"resources/skyboxes/jajsnow1/back.jpg",
 	});
 
-	auto floor = createFloor();
+	auto floor = createFloor(manager);
 	auto fire = createFire();
 	auto snow = createSnow();
 
@@ -93,7 +95,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 		
-		floor.render();
+		floor->render();
 		// scheune->render();
 		skybox.render();
 		fire.renderParticles(*camera);
@@ -112,12 +114,12 @@ int main(void)
 	return EXIT_SUCCESS;
 }
 
-plp::Model createFloor() {
+std::shared_ptr<plp::SceneNode> createFloor(plp::SceneManager& manager) {
 	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
 	auto program = builder.createProgram();
 
-	plp::Model floor(plp::Plane::getTexturedPlane(), program.value());
+	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program.value());
 	
 	auto snow_tex = std::make_shared<plp::Texture2D>();
 	if(!snow_tex->loadFromFile("resources/textures/snow.png"))
@@ -136,13 +138,15 @@ plp::Model createFloor() {
 		throw new std::runtime_error("path.png couldn't be loaded.");
 	path_tex->setSmooth(true);
 
-	floor.addTexture(snow_tex, "snow", 0);
-	floor.addTexture(pavement_tex, "pavement", 1);
-	floor.addTexture(path_tex, "path", 2);
+	floor->addTexture(snow_tex, "snow", 0);
+	floor->addTexture(pavement_tex, "pavement", 1);
+	floor->addTexture(path_tex, "path", 2);
 
-	floor.setScale({ 200.0, 1.0, 200.0 });
+	auto floorNode = manager.createSceneNode("plane", floor).value();
 
-	return floor;
+	floorNode->setScale({ 200.0, 1.0, 200.0 });
+
+	return floorNode;
 }
 
 plp::TransformFeedbackParticleSystem createFire() {

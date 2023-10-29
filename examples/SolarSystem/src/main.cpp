@@ -2,6 +2,7 @@
 
 #include <fstream>
 
+#include <SceneManager.hpp>
 #include <Shaders/ShaderBuilder.hpp>
 #include <Skybox.hpp>
 #include <Sphere.hpp>
@@ -31,6 +32,7 @@ const static float kRadOrbitEarth = 10;
 const static float kRadOrbitMoon = 2;
 
 plp::ShaderBuilder builder;
+plp::SceneManager scene;
 
 int main(void)
 {
@@ -73,12 +75,12 @@ int main(void)
 	builder.addShader(sphere_vert);
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/sun.frag");
 	auto sun_shader = builder.createProgram().value();
-	plp::Model sun(sphere, sun_shader);
-	sun.setScale(glm::vec3(kSizeSun));
+	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
+	sun->setScale(glm::vec3(kSizeSun));
 
 	auto sun_tex = std::make_shared<plp::Texture2D>();
 	sun_tex->loadFromFile("resources/textures/2k_sun.jpg");
-	sun.addTexture(sun_tex, "sunTexture");
+	sunModel->addTexture(sun_tex, "sunTexture");
 
 	////////////////////	EARTH		////////////////////
 
@@ -87,20 +89,20 @@ int main(void)
 	auto earth_shader = builder.createProgram().value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
-	plp::Model earth(sphere, earth_shader);
-	earth.setScale(glm::vec3(kSizeEarth));
+	auto [earth, earthModel] = scene.createSceneNode("earth", sphere, earth_shader).value();
+	earth->setScale(glm::vec3(kSizeEarth));
 
 	auto earth_day = std::make_shared<plp::Texture2D>();
 	earth_day->loadFromFile("resources/textures/2k_earth_daymap.jpg");
-	earth.addTexture(earth_day, "dayTexture", 0);
+	earthModel->addTexture(earth_day, "dayTexture", 0);
 
 	auto earth_night = std::make_shared<plp::Texture2D>();
 	earth_night->loadFromFile("resources/textures/2k_earth_nightmap.jpg");
-	earth.addTexture(earth_night, "nightTexture", 1);
+	earthModel->addTexture(earth_night, "nightTexture", 1);
 
 	constexpr double earth_angle = 23.5 / 180.0 * pi;
 	glm::vec3 earth_rotation_axis(std::sin(earth_angle), std::cos(earth_angle), 0.f);
-	earth.setRotation(glm::rotation(glm::vec3(0.0, 1.0, 0.0), earth_rotation_axis));
+	earth->setRotation(glm::rotation(glm::vec3(0.0, 1.0, 0.0), earth_rotation_axis));
 
 	////////////////////	MOON		////////////////////
 
@@ -108,12 +110,18 @@ int main(void)
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/moon.frag");
 	auto moon_shader = builder.createProgram().value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
-	plp::Model moon(sphere, moon_shader);
-	moon.setScale(glm::vec3(kSizeMoon));
+	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();
+	moon->setScale(glm::vec3(kSizeMoon));
 
 	auto moon_tex = std::make_shared<plp::Texture2D>();
 	moon_tex->loadFromFile("resources/textures/2k_moon.jpg");
-	moon.addTexture(moon_tex);
+	moonModel->addTexture(moon_tex);
+
+	////////////////////	EARTH CENTER	////////////////////
+	
+	auto earthCenter = scene.createSceneNode("earthCenter").value();
+	earthCenter->addChildNode(earth);
+	earthCenter->addChildNode(moon);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -140,20 +148,21 @@ int main(void)
 
 		double angle_disp = elapsedTime / 120.f * 2 * pi;
 		angle += angle_disp;
-		earth.setPosition(glm::vec3(kRadOrbitEarth * std::cos(angle * 0.5), 0.f, kRadOrbitEarth * std::sin(angle * 0.5)));
-		earth.rotate(glm::angleAxis((float)angle_disp, earth_rotation_axis));
+		
+		earthCenter->setPosition(glm::vec3(kRadOrbitEarth * std::cos(angle * 0.5), 0.f, kRadOrbitEarth * std::sin(angle * 0.5)));
 
-		auto moonPosRel = glm::vec3(kRadOrbitMoon * std::cos(angle * 2.f), 0.0, kRadOrbitMoon * std::sin(angle * 2.f));
-		moon.setPosition(earth.getPosition() + moonPosRel);
-		moon.rotate(glm::angleAxis(- (float)angle_disp, glm::vec3(0.0, 1.0, 0.0)));
+		earth->rotate(glm::angleAxis((float)angle_disp, earth_rotation_axis));
+		
+		moon->setPosition(glm::vec3(kRadOrbitMoon * std::cos(angle * 2.f), 0.0, kRadOrbitMoon * std::sin(angle * 2.f)));
+		moon->rotate(glm::angleAxis(- (float)angle_disp, glm::vec3(0.0, 1.0, 0.0)));
 
-		moon_shader->setUniform("moonPos", moon.getPosition());
+		moon_shader->setUniform("moonPos", moon->getPosition());
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		sun.render();
-		earth.render();
-		moon.render();
+		sun->render();
+		earth->render();
+		moon->render();
 
 		skybox.render();
 
