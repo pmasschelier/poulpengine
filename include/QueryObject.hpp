@@ -21,21 +21,49 @@ template<QueryType T>
 class QueryObject
 {
 
+public:
+
+	QueryObject()
+	{
+		glCreateQueries(T, 1, &id);
+	}
+
+	~QueryObject()
+	{
+		glDeleteQueries(1, &id);
+	}
+
+	GLint querySync(std::function<void()> action) const
+	{
+		glBeginQuery(T, id);
+		action();
+		glEndQuery(T);
+		GLint result{};
+		glGetQueryObjectiv(id, GL_QUERY_RESULT, &result);
+		return result;
+	}
+
+	GLint querySync(std::function<void()> action, GLuint index) const
+	{
+		static_assert(
+			T == PRIMITIVES_GENERATED ||
+			T == TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN,
+			"Only PRIMITIVES_GENERATED and TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN queries can be indexed."
+		);
+		glBeginQueryIndexed(T, index, id);
+		action();
+		glEndQueryIndexed(T, index);
+		GLint result{};
+		glGetQueryObjectiv(id, GL_QUERY_RESULT, &result);
+		return result;
+	}
+
 private:
 
 	GLuint id{};
-
-public:
-
-	QueryObject();
-
-	~QueryObject();
-
-	GLint querySync(std::function<void()> drawAction, GLuint index = 0) const;
+	
 };
 
 } // namespace plp
-
-#include "QueryObject.inl"
 
 #endif

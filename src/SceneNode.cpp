@@ -2,7 +2,7 @@
 
 namespace plp {
 
-void SceneNode::addChild(std::shared_ptr<SceneNode> const& child)
+void SceneNode::addChildNode(std::shared_ptr<SceneNode> const& child)
 {
 	child->parent = this;
 	children.insert(child);
@@ -11,6 +11,11 @@ void SceneNode::addChild(std::shared_ptr<SceneNode> const& child)
 std::size_t SceneNode::childrenCount() const
 {
 	return children.size();
+}
+
+void SceneNode::addModel(std::shared_ptr<Renderable> renderable, std::uint32_t queries, Renderable::QueryData* data)
+{
+	objects.push_back({ renderable, queries, data });
 }
 
 void SceneNode::setTransformations(glm::vec3 const &position, glm::quat const &rotation, glm::vec3 scaleFactor)
@@ -109,6 +114,14 @@ glm::mat3 SceneNode::getInversedTransposedGlobalTransformMatrix()
 	if(!transformMatrixNeedUpdate)
 		getGlobalTransformMatrix();
 	return inversedTransposedGlobalTransform;
+}
+
+void SceneNode::render()
+{
+	for(auto& obj: objects)
+		obj.renderable->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix(), obj.queries, obj.data);
+	for(auto& child: children)
+		child->render();
 }
 
 }

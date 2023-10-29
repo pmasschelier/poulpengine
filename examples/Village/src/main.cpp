@@ -6,6 +6,7 @@
 #include <TransformFeedbackParticleSystem.hpp>
 #include <Plane.hpp>
 #include <ModelLoader.hpp>
+#include <Model.hpp>
 #include <Shaders/ShaderBuilder.hpp>
 
 #include <ranges>
@@ -63,9 +64,9 @@ int main(void)
 	auto fire = createFire();
 	auto snow = createSnow();
 
-	plp::ModelLoader loader;
-	// auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
-
+	/* plp::ModelLoader loader;
+	auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
+ */
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
@@ -93,6 +94,7 @@ int main(void)
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 		
 		floor.render();
+		// scheune->render();
 		skybox.render();
 		fire.renderParticles(*camera);
 		snow.renderParticles(*camera);
@@ -203,7 +205,7 @@ plp::TransformFeedbackParticleSystem createSnow() {
 
 	plp::TransformFeedbackParticleSystem snow;
 	snow.init({
-		50000,
+		500'000,
 		snow_tex,
 		{
 			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_update.vert" },

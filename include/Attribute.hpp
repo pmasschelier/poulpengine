@@ -83,6 +83,8 @@ struct Attribute
 };
 
 constexpr Attribute POSITIONS_3D = { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS };
+constexpr Attribute NORMALS_3D = { Attribute::FLOAT, Attribute::VEC3, Attribute::NORMALS };
+constexpr Attribute TEXCOORDS = { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS };
 
 } // namespace plp
 

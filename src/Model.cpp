@@ -113,7 +113,7 @@ static void writeQueryResult(std::pair<GLenum, GLuint> query, Model::QueryData* 
 	if(query.first == GL_COMPUTE_SHADER_INVOCATIONS) data->compute_shader_invocations = value;
 }
 
-void Model::render(const std::uint32_t queries, QueryData* data) {
+void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) {
 
 	std::vector<std::pair<GLenum, GLuint>> queryObjects;
 
@@ -130,9 +130,6 @@ void Model::render(const std::uint32_t queries, QueryData* data) {
 			}
 		}
 	}
-
-	const glm::mat4 modelMatrix = getGlobalTransformMatrix();
-	const glm::mat3 inversedTransposedModelMatrix = getInversedTransposedGlobalTransformMatrix();
 	
 	Bindable* shader = nullptr;
 

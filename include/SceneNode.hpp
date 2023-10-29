@@ -6,6 +6,9 @@
 
 #include <memory>
 #include <set>
+#include <string>
+
+#include <Renderable.hpp>
 
 namespace plp {
 
@@ -14,8 +17,20 @@ class SceneNode
 
 public:
 
-	void addChild(std::shared_ptr<SceneNode> const& child);
+	SceneNode() = default;
+
+	virtual ~SceneNode() = default;
+
+	struct RenderObject {
+		std::shared_ptr<Renderable> renderable;
+		std::uint32_t queries;
+		Renderable::QueryData* data;
+	};
+
+	void addChildNode(std::shared_ptr<SceneNode> const& child);
 	std::size_t childrenCount() const;
+
+	void addModel(std::shared_ptr<Renderable> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
 
 	void setTransformations(glm::vec3 const& position, glm::quat const& rotation, glm::vec3 scaleFactor);
 
@@ -37,9 +52,12 @@ public:
 	glm::mat3 getInversedTransposedLocalTransformMatrix();
 	glm::mat3 getInversedTransposedGlobalTransformMatrix();
 
+	virtual void render();
+
 protected:
 
 	std::set<std::shared_ptr<SceneNode>> children;
+	std::vector<RenderObject> objects;
 	SceneNode* parent = nullptr;
 
 	bool transformMatrixNeedUpdate = true;
@@ -59,6 +77,5 @@ private:
 };
 
 }
-
 
 #endif

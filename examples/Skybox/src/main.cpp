@@ -7,6 +7,7 @@
 #include <Teapot.hpp>
 #include <Model.hpp>
 #include <LightManager.hpp>
+#include <SceneNode.hpp>
 #include <SFML-based/Font.hpp>
 #include <SFML-based/Text.hpp>
 
@@ -152,9 +153,14 @@ int main(void)
 	lightman.addDirectionalLight({ 0.f, -2.f, 5.f }, glm::vec3(1.f));
 
 	loadMaterial("resources/materials.csv");
-	plp::Model teapotModel(rawteapot, pipeline);
-	teapotModel.setMaterial(currentMaterialCopy);
-	teapotModel.setCullFace(false);
+
+	auto teapotModel = std::make_shared<plp::Model>(rawteapot, pipeline);
+	teapotModel->setMaterial(currentMaterialCopy);
+	teapotModel->setCullFace(false);
+
+	plp::SceneNode teapot;
+	plp::Model::QueryData data;
+	teapot.addModel(teapotModel, plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED, &data);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -167,7 +173,6 @@ int main(void)
 
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
-	plp::Model::QueryData data;
 	
 	while(!glfwWindowShouldClose(window)) {
 
@@ -176,7 +181,7 @@ int main(void)
 		lastTime = currentTime;
 
 		glfwPollEvents();
-		update(window, teapotModel);
+		update(window, *teapotModel);
 
 		if(captureInput) {
 			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;	// Disable Keyboard Controls
@@ -222,14 +227,14 @@ int main(void)
 			ImGui::End();
 		}
 
-		teapotModel.setRotation(glm::angleAxis(teapotAngle, glm::vec3(0.0, 1.0, 0.0)));
+		teapot.setRotation(glm::angleAxis(teapotAngle, glm::vec3(0.0, 1.0, 0.0)));
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		teapotModel.render(plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED, &data);
+		teapot.render();
 		if(showNormals){
 			pipeline->useProgramStages(shaderNormals, GL_GEOMETRY_SHADER_BIT | GL_FRAGMENT_SHADER_BIT);
-			teapotModel.render();
+			teapot.render();
 			pipeline->useProgramStages(nullptr, GL_GEOMETRY_SHADER_BIT);
 			pipeline->useProgramStages(teapotLighting, GL_FRAGMENT_SHADER_BIT);
 		}
