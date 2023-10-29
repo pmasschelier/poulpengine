@@ -118,10 +118,15 @@ glm::mat3 SceneNode::getInversedTransposedGlobalTransformMatrix()
 
 void SceneNode::render()
 {
-	for(auto& obj: objects)
-		obj.renderable->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix(), obj.queries, obj.data);
+	renderMeshes();
 	for(auto& child: children)
 		child->render();
+}
+
+void SceneNode::renderMeshes()
+{
+	for(auto& obj: objects)
+		obj.renderable->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix(), obj.queries, obj.data);
 }
 
 }

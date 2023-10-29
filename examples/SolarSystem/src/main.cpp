@@ -53,9 +53,7 @@ int main(void)
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(300.f);
 
-	plp::Skybox skybox;
-
-	skybox.loadFromFiles({
+	scene.loadSkyboxFromFiles({
 		"resources/skybox/right.png",
 		"resources/skybox/left.png",
 		"resources/skybox/top.png",
@@ -148,7 +146,7 @@ int main(void)
 
 		double angle_disp = elapsedTime / 120.f * 2 * pi;
 		angle += angle_disp;
-		
+
 		earthCenter->setPosition(glm::vec3(kRadOrbitEarth * std::cos(angle * 0.5), 0.f, kRadOrbitEarth * std::sin(angle * 0.5)));
 
 		earth->rotate(glm::angleAxis((float)angle_disp, earth_rotation_axis));
@@ -160,11 +158,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		sun->render();
-		earth->render();
-		moon->render();
-
-		skybox.render();
+		scene.render();
 
 		/* ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); */

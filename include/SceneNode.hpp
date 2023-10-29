@@ -52,7 +52,9 @@ public:
 	glm::mat3 getInversedTransposedLocalTransformMatrix();
 	glm::mat3 getInversedTransposedGlobalTransformMatrix();
 
-	virtual void render();
+	void render();
+
+	void renderMeshes();
 
 protected:
 

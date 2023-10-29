@@ -76,4 +76,12 @@ SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel>
 	});
 }
 
+void SceneManager::render() const
+{
+	for(auto const& [_, node]: nodes)
+		node->renderMeshes();
+	if(skybox)
+		skybox->render();
+}
+
 } // namespace plp
