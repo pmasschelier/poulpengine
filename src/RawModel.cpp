@@ -47,12 +47,24 @@ RawModel::~RawModel()
 
 void RawModel::addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride)
 {
+#ifndef NDEBUG
+	if(bindingPoint >= getMaxVertexAttribBindings())
+		throw std::runtime_error("Array attrib binding can't be greater than " + std::to_string(getMaxVertexAttribBindings() - 1));
+	if(stride > getMaxVertexAttribStride())
+		throw std::runtime_error("Array attrib stride can't be greater than " + std::to_string(getMaxVertexAttribStride()));
+#endif
 	constexpr auto OFFSET = 0;
 	glVertexArrayVertexBuffer(id, bindingPoint, vbo, OFFSET, stride);
 }
 
 void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset)
 {
+#ifndef NDEBUG
+	if(attrib.index >= getMaxVertexAttribs())
+		throw std::runtime_error("Array attrib index can't be greater than " + std::to_string(getMaxVertexAttribBindings() - 1));
+	if(relativeOffset > getMaxVertexAttribRelativeOffset())
+		throw std::runtime_error("Array attrib relative offset can't be greater than " + std::to_string(getMaxVertexAttribRelativeOffset()));
+#endif
 	glEnableVertexArrayAttrib(id, attrib.index);
 	if(Attribute::isInteger(attrib.type))
 		glVertexArrayAttribIFormat(id, attrib.index, attrib.width, attrib.type, relativeOffset);
@@ -206,11 +218,35 @@ void RawModel::draw(TransformFeedbackObject const &tf)
 	glBindVertexArray(0);
 }
 
-GLuint RawModel::getMaxVertexAttribute()
+GLuint RawModel::getMaxVertexAttribs()
 {
 	static GLint value = -1;
 	if(value == -1)
 		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &value);
+	return static_cast<GLuint>(value);
+}
+
+GLuint RawModel::getMaxVertexAttribBindings()
+{
+	static GLint value = -1;
+	if(value == -1)
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIB_BINDINGS, &value);
+	return static_cast<GLuint>(value);
+}
+
+GLuint RawModel::getMaxVertexAttribStride()
+{
+	static GLint value = -1;
+	if(value == -1)
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIB_STRIDE, &value);
+	return static_cast<GLuint>(value);
+}
+
+GLuint RawModel::getMaxVertexAttribRelativeOffset()
+{
+	static GLint value = -1;
+	if(value == -1)
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIB_RELATIVE_OFFSET, &value);
 	return static_cast<GLuint>(value);
 }
 

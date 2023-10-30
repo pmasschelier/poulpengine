@@ -9,6 +9,7 @@
 #include <string>
 
 #include <Renderable.hpp>
+#include <TransformFeedbackParticleSystem.hpp>
 
 namespace plp {
 
@@ -32,6 +33,10 @@ public:
 
 	void addModel(std::shared_ptr<Renderable> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
 
+	std::size_t modelCount() const;
+
+	void addParticleSystem(std::shared_ptr<TransformFeedbackParticleSystem> system);
+
 	void setTransformations(glm::vec3 const& position, glm::quat const& rotation, glm::vec3 scaleFactor);
 
 	void setPosition(glm::vec3 const& position);
@@ -52,14 +57,14 @@ public:
 	glm::mat3 getInversedTransposedLocalTransformMatrix();
 	glm::mat3 getInversedTransposedGlobalTransformMatrix();
 
-	void render();
-
 	void renderMeshes();
+	void renderParticleSystems();
 
 protected:
 
 	std::set<std::shared_ptr<SceneNode>> children;
 	std::vector<RenderObject> objects;
+	std::vector<std::shared_ptr<TransformFeedbackParticleSystem>> systems;
 	SceneNode* parent = nullptr;
 
 	bool transformMatrixNeedUpdate = true;

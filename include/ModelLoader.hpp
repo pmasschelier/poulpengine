@@ -8,6 +8,7 @@
 #include <filesystem>
 
 #include "SceneNode.hpp"
+#include "SceneManager.hpp"
 
 namespace plp
 {
@@ -17,11 +18,11 @@ class ModelLoader
 
 public:
 
-	[[nodiscard]] std::shared_ptr<SceneNode> loadFromFile(std::filesystem::path const& path);
+	[[nodiscard]] Opt<SceneNode> loadFromFile(SceneManager& scene, std::filesystem::path const& path);
 
 private:
 
-	[[nodiscard]] std::shared_ptr<SceneNode> loadFromScene(std::filesystem::path const &path, const aiScene* scene);
+	[[nodiscard]] Opt<SceneNode> loadFromScene(SceneManager& scene, std::filesystem::path const &path, const aiScene* assimpScene);
 	
 	Assimp::Importer importer;
 

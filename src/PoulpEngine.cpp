@@ -86,7 +86,7 @@ bool init() {
     }
 
 	// Accepte le fragment s'il est plus proche de la caméra que l'ancien
-	glDepthFunc(GL_LESS); 
+	glDepthFunc(GL_LESS);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_MULTISAMPLE);  

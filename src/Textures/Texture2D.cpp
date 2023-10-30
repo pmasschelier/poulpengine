@@ -45,9 +45,9 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
     {
         // Load the entire image
 		ret = create(image.getSize());
-        if (ret)
-            update(image);
-		return ret;
+        if (!ret)
+			return false;
+        update(image);
     }
     else
     {
@@ -69,10 +69,13 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
         if (ret)
         {
 			glTextureSubImage2D(m_texture, 0, rect.left, rect.top, rect.width, rect.height, GL_RGBA, GL_UNSIGNED_INT, image.getPixelsPtr());
-            glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
-            m_hasMipmap = false;
         }
     }
+
+	generateMipmap();
+	setSmooth(true);
+	setRepeated(true);
+
 	return ret;
 }
 

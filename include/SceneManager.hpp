@@ -27,11 +27,16 @@ public:
 	SceneManager(SceneManager&&) = default;
 	SceneManager& operator=(SceneManager&&) = default;
 
-	[[nodiscard]] Opt<Texture> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
+	[[nodiscard]] Opt<Texture> getTexture(std::string const& name) const;
+
+	[[nodiscard]] Opt<SceneNode> loadSceneFromFile(std::string const& name, std::filesystem::path const& path);
+	[[nodiscard]] Opt<Texture2D> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 	/* [[nodiscard]] Opt<ShaderObject> loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename); */
 
 	[[nodiscard]] bool addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
+
+	[[nodiscard]] bool addSceneNode(std::string const& name, std::shared_ptr<SceneNode> const& node);
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name);
 
@@ -52,7 +57,7 @@ protected:
 	template<typename T>
 	using SharedMap = std::unordered_map<std::string, std::shared_ptr<T>>;
 	
-	SharedMap<Texture> textures;
+	SharedMap<Texture2D> textures;
 	/* SharedMap<ShaderObject> objects; */
 	SharedMap<ShaderProgram> programs;
 	SharedMap<SceneNode> nodes;

@@ -3,21 +3,34 @@
 
 namespace plp
 {
-
-Opt<Texture> SceneManager::loadTextureFromFile(std::string const& name, std::filesystem::path const &filename)
+Opt<Texture> SceneManager::getTexture(std::string const &name) const
 {
-	auto&& [it, occured] = textures.emplace(name, std::make_shared<Texture2D>());
+	auto tex = textures.find(name);
+	if(tex == textures.end())
+		return std::nullopt;
+	return tex->second;
+}
+
+Opt<Texture2D> SceneManager::loadTextureFromFile(std::string const& name, std::filesystem::path const &filename)
+{
+	auto [it, occured] = textures.emplace(name, std::make_shared<Texture2D>());
 	if(!occured) {
 		std::cerr << "A texture with the name " << name << "already exists" << std::endl;
 		return std::nullopt;
 	}
-	auto tex = dynamic_cast<Texture2D*>(it->second.get());
-	if(tex->loadFromFile(filename)) {
-		std::cerr << "Error while loading: " << filename << std::endl;
-		textures.erase(it);
-		return std::nullopt;
+	Image img;
+	if(!img.loadFromFile(filename)) {
+		std::cerr << "Error while loading: " << filename << " from Disk to RAM" << std::endl;
+		goto fail;
+	}
+	if(!it->second->loadFromImage(img)) {
+		std::cerr  << "Error while loading: " << filename << " from RAM to VRAM" << std::endl;
+		goto fail;
 	}
 	return it->second;
+fail:
+	textures.erase(it);
+	return std::nullopt;
 }
 
 bool SceneManager::loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames) {
@@ -47,9 +60,15 @@ bool SceneManager::addShaderProgram(std::string const &name, std::shared_ptr<Sha
 	return occured;
 }
 
+bool SceneManager::addSceneNode(std::string const &name, std::shared_ptr<SceneNode> const &node)
+{
+	auto [_, occured] = nodes.emplace(name, node);
+	return occured;
+}
+
 Opt<SceneNode> SceneManager::createSceneNode(std::string const& name)
 {
-	auto [it, occured] = nodes.emplace(name, new SceneNode());
+	auto [it, occured] = nodes.emplace(name, std::make_shared<SceneNode>());
 	if(!occured)
 		return std::nullopt;
 	return it->second;
@@ -57,9 +76,9 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const& name)
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Renderable> renderable)
 {
-	auto [it, occured] = nodes.emplace(name, new SceneNode());
+	auto [it, occured] = nodes.emplace(name, std::make_shared<SceneNode>());
 	if(!occured) {
-		std::cerr << "An object with the name " << name << " already exists" << std::endl;
+		std::cerr << "An scene node with the name " << name << " already exists" << std::endl;
 		return std::nullopt;
 	}
 	it->second->addModel({ renderable });
@@ -78,7 +97,13 @@ SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel>
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system)
 {
-	return Opt<SceneNode>();
+	auto [it, occured] = nodes.emplace(name, std::make_shared<SceneNode>());
+	if(!occured) {
+		std::cerr << "An scene node with the name " << name << " already exists" << std::endl;
+		return std::nullopt;
+	}
+	it->second->addParticleSystem(system);
+	return it->second;
 }
 
 void SceneManager::render() const
@@ -87,6 +112,8 @@ void SceneManager::render() const
 		node->renderMeshes();
 	if(skybox)
 		skybox->render();
+	for(auto const& [_, node]: nodes)
+		node->renderParticleSystems();
 }
 
 } // namespace plp

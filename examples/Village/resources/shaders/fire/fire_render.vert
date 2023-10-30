@@ -7,9 +7,11 @@ layout (location = 4) in float inSize;
 out float ioLifetime;
 out float ioSize;
 
+uniform mat4 model;
+
 void main()
 {
-    gl_Position = vec4(inPosition, 1.0);
+    gl_Position = model * vec4(inPosition, 1.0);
     ioLifetime = inLifetime;
     ioSize = inSize;
 }

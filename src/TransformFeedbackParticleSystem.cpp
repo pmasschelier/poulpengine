@@ -113,7 +113,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 	return true;
 }
 
-void TransformFeedbackParticleSystem::renderParticles(Camera const &camera)
+void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData * data)
 {
 	// Can't render if system is not initialized
 	if (status == UNINITIALIZED)
@@ -121,13 +121,10 @@ void TransformFeedbackParticleSystem::renderParticles(Camera const &camera)
 
 	TextureBinder texture_binder(*texture);
 
-	const auto billboardVectors = camera.computeBillboardingVectors();
-	renderShader->setUniform("billboardHorizontalVector", billboardVectors.first);
-	renderShader->setUniform("billboardVerticalVector", billboardVectors.second);
-
 	Enabler enabler(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 	glDepthMask(GL_FALSE);
+	renderShader->setUniform("model", modelMatrix);
 
 	renderShader->bind([this]() {
 		renderVAO.first.draw(updateShader->getTransformFeedBackObject()); 

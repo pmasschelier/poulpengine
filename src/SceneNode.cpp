@@ -18,6 +18,16 @@ void SceneNode::addModel(std::shared_ptr<Renderable> renderable, std::uint32_t q
 	objects.push_back({ renderable, queries, data });
 }
 
+std::size_t SceneNode::modelCount() const
+{
+	return objects.size();
+}
+
+void SceneNode::addParticleSystem(std::shared_ptr<TransformFeedbackParticleSystem> system)
+{
+	systems.push_back(system);
+}
+
 void SceneNode::setTransformations(glm::vec3 const &position, glm::quat const &rotation, glm::vec3 scaleFactor)
 {
 	this->position = position;
@@ -116,17 +126,16 @@ glm::mat3 SceneNode::getInversedTransposedGlobalTransformMatrix()
 	return inversedTransposedGlobalTransform;
 }
 
-void SceneNode::render()
-{
-	renderMeshes();
-	for(auto& child: children)
-		child->render();
-}
-
 void SceneNode::renderMeshes()
 {
 	for(auto& obj: objects)
 		obj.renderable->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix(), obj.queries, obj.data);
+}
+
+void SceneNode::renderParticleSystems()
+{
+	for(auto& system: systems)
+		system->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix());
 }
 
 }

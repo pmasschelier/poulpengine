@@ -39,7 +39,7 @@ public:
 
 	void setMaterial(Material const& material);
 	
-	void addTexture(std::shared_ptr<Texture2D> const& texture, std::string const& samplerName = "tex", std::size_t unit = 0);
+	void addTexture(std::shared_ptr<Texture> const& texture, std::string const& samplerName = "tex", std::size_t unit = 0);
 
 	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) override;
 
@@ -61,7 +61,7 @@ protected:
 	std::shared_ptr<ShaderProgram> program;
 	std::shared_ptr<ProgramPipeline> pipeline;
 
-	std::array<std::optional<std::pair<std::string, std::shared_ptr<Texture2D>>>, MAX_TEXTURE_UNITS> textures;
+	std::array<std::optional<std::pair<std::string, std::shared_ptr<Texture>>>, MAX_TEXTURE_UNITS> textures;
 	std::array<GLuint, 16> texturesId;
 
 	bool cullFace = true;

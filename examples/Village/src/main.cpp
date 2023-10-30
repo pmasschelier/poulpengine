@@ -25,11 +25,11 @@ void update(GLFWwindow* window) {
 }
 
 plp::ShaderBuilder builder;
-plp::SceneManager manager;
+plp::SceneManager scene;
 
-std::shared_ptr<plp::SceneNode> createFloor(plp::SceneManager& manager);
-plp::TransformFeedbackParticleSystem createFire();
-plp::TransformFeedbackParticleSystem createSnow();
+std::shared_ptr<plp::Model> createFloor();
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire();
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow();
 
 int main(void)
 {
@@ -49,26 +49,34 @@ int main(void)
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(300.f);
-	
 
-	plp::Skybox skybox;
-
-	skybox.loadFromFiles({
+	if(!scene.loadSkyboxFromFiles({
 		"resources/skyboxes/jajsnow1/right.jpg",
 		"resources/skyboxes/jajsnow1/left.jpg",
 		"resources/skyboxes/jajsnow1/top.jpg",
 		"resources/skyboxes/jajsnow1/bottom.jpg",
 		"resources/skyboxes/jajsnow1/front.jpg",
 		"resources/skyboxes/jajsnow1/back.jpg",
-	});
+	})) {
+		std::cerr << "Error while loading the Skybox." << std::endl;
+	}
 
-	auto floor = createFloor(manager);
+	auto floor = scene.createSceneNode("plane", createFloor()).value();
+	floor->setScale({ 200.0, 1.0, 200.0 });
+
 	auto fire = createFire();
-	auto snow = createSnow();
+	scene.createSceneNode("fire", fire).value()->setPosition(glm::vec3(90.0f, 0.0f, 70.0f));
 
-	/* plp::ModelLoader loader;
-	auto scheune = loader.loadFromFile("resources/models/scheune_3ds/scheune.3ds");
- */
+	auto snow = createSnow();
+	scene.createSceneNode("snow", snow).value();
+
+	plp::ModelLoader loader;
+	auto scheune = loader.loadFromFile(scene, "resources/models/scheune_3ds/scheune.3ds").value();
+	scheune->setScale(glm::vec3(0.03f, 0.03f, 0.03f));
+	scheune->rotate(glm::angleAxis(glm::radians(-90.f), glm::vec3(1.f, 0.f, 0.f)));
+	scheune->rotate(glm::angleAxis(glm::radians(45.f), glm::vec3(0.f, 1.f, 0.f)));
+	scheune->setPosition(glm::vec3(30.f, 0.f, 100.f));
+
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
@@ -90,16 +98,12 @@ int main(void)
 		glfwPollEvents();
 		update(window);
 
-		fire.updateParticles(elapsedTime);
-		snow.updateParticles(elapsedTime);
+		fire->updateParticles(elapsedTime);
+		snow->updateParticles(elapsedTime);
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 		
-		floor->render();
-		// scheune->render();
-		skybox.render();
-		fire.renderParticles(*camera);
-		snow.renderParticles(*camera);
+		scene.render();
 
 		/* ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); */
@@ -114,7 +118,7 @@ int main(void)
 	return EXIT_SUCCESS;
 }
 
-std::shared_ptr<plp::SceneNode> createFloor(plp::SceneManager& manager) {
+std::shared_ptr<plp::Model> createFloor() {
 	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
 	auto program = builder.createProgram();
@@ -142,21 +146,17 @@ std::shared_ptr<plp::SceneNode> createFloor(plp::SceneManager& manager) {
 	floor->addTexture(pavement_tex, "pavement", 1);
 	floor->addTexture(path_tex, "path", 2);
 
-	auto floorNode = manager.createSceneNode("plane", floor).value();
-
-	floorNode->setScale({ 200.0, 1.0, 200.0 });
-
-	return floorNode;
+	return floor;
 }
 
-plp::TransformFeedbackParticleSystem createFire() {
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire() {
 	using namespace plp;
 
 	auto fire_tex = std::make_shared<Texture2D>();
 	fire_tex->loadFromFile("resources/textures/particles/fire.bmp");
 
-	plp::TransformFeedbackParticleSystem fire;
-	fire.init({
+	auto fire = std::make_shared<plp::TransformFeedbackParticleSystem>();
+	fire->init({
 		1000,
 		fire_tex,
 		{
@@ -185,30 +185,30 @@ plp::TransformFeedbackParticleSystem createFire() {
 		}
 	});
 
-	fire.setGeneratedAmount(40, 0.01f);
-	fire.setParameter("generatedPositionMin", glm::vec3(50.0f, 0.0f, 16.0f));
-	fire.setParameter("generatedPositionRange", glm::vec3(4.0f, 0.0f, 4.0f));
-	fire.setParameter("generatedVelocityMin", glm::vec3(-2.5f, 0.0f, -2.5f));
-	fire.setParameter("generatedVelocityRange", glm::vec3(5.0f, 32.0f, 5.0f));
+	fire->setGeneratedAmount(40, 0.01f);
+	fire->setParameter("generatedPositionMin", glm::vec3());
+	fire->setParameter("generatedPositionRange", glm::vec3(4.0f, 0.0f, 4.0f));
+	fire->setParameter("generatedVelocityMin", glm::vec3(-2.5f, 0.0f, -2.5f));
+	fire->setParameter("generatedVelocityRange", glm::vec3(5.0f, 32.0f, 5.0f));
 
-	fire.setParameter("generatedLifetimeMin", 2.5f);
-	fire.setParameter("generatedLifetimeRange", 3.5f);
-	fire.setParameter("generatedSizeMin", 0.1f);
-	fire.setParameter("generatedSizeRange", 0.3f);
+	fire->setParameter("generatedLifetimeMin", 2.5f);
+	fire->setParameter("generatedLifetimeRange", 3.5f);
+	fire->setParameter("generatedSizeMin", 0.1f);
+	fire->setParameter("generatedSizeRange", 0.3f);
 
-	fire.setRenderUniform("particlesColor", glm::vec3(0.83f, 0.435f, 0.0f));
+	fire->setRenderUniform("particlesColor", glm::vec3(0.83f, 0.435f, 0.0f));
 
 	return fire;
 }
 
-plp::TransformFeedbackParticleSystem createSnow() {
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow() {
 	using namespace plp;
 
 	auto snow_tex = std::make_shared<Texture2D>();
 	snow_tex->loadFromFile("resources/textures/particles/snowflakes.bmp");
 
-	plp::TransformFeedbackParticleSystem snow;
-	snow.init({
+	auto snow = std::make_shared<plp::TransformFeedbackParticleSystem>();
+	snow->init({
 		500'000,
 		snow_tex,
 		{
@@ -235,17 +235,17 @@ plp::TransformFeedbackParticleSystem createSnow() {
 		}
 	});
 
-	snow.setGeneratedAmount(40, 0.005f);
-	snow.setParameter("generatedPositionMin", glm::vec3(0.f, 50.f, 0.f));
-	snow.setParameter("generatedPositionRange", glm::vec3(200.f, 30.0, 200.f));
+	snow->setGeneratedAmount(40, 0.005f);
+	snow->setParameter("generatedPositionMin", glm::vec3(0.f, 50.f, 0.f));
+	snow->setParameter("generatedPositionRange", glm::vec3(200.f, 30.0, 200.f));
 
-	snow.setParameter("generatedSizeMin", .15f);
-	snow.setParameter("generatedSizeRange", .25f);
+	snow->setParameter("generatedSizeMin", .15f);
+	snow->setParameter("generatedSizeRange", .25f);
 
-	snow.setParameter("generatedAlphaMin", .5f);
-	snow.setParameter("generatedAlphaRange", .3f);
+	snow->setParameter("generatedAlphaMin", .5f);
+	snow->setParameter("generatedAlphaRange", .3f);
 
-	snow.setRenderUniform("particlesColor", glm::vec3(0.85f, 0.85f, 0.85f));
+	snow->setRenderUniform("particlesColor", glm::vec3(0.85f, 0.85f, 0.85f));
 
 	return snow;
 }

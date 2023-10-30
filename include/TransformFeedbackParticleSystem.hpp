@@ -12,6 +12,7 @@
 #include "Camera.hpp"
 #include "Attribute.hpp"
 #include "RawModel.hpp"
+#include "Renderable.hpp"
 
 namespace plp
 {
@@ -20,9 +21,12 @@ namespace plp
  * Base class containing common methods / components of
  * a transform feedback based particle system.
  */
-class TransformFeedbackParticleSystem
+class TransformFeedbackParticleSystem : public Renderable
 {
 public:
+
+	using Renderable::render;
+
 	enum ParticleType
 	{
 		PARTICLE_TYPE_GENERATOR, // Represents generator particle
@@ -76,7 +80,7 @@ public:
 	 * Renders all particles from the current read buffer that were
 	 * recorded during transform feedback.
 	 */
-	void renderParticles(Camera const &camera);
+	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries = 0, QueryData* data = nullptr) override;
 
 	/**
 	 * Updates all particles in the current read buffer using render

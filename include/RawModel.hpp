@@ -93,7 +93,13 @@ public:
 	 * The returned value will typically be 16
 	 * @return Value of GL_MAX_VERTEX_ATTRIBS
 	 */
-	static GLuint getMaxVertexAttribute();
+	static GLuint getMaxVertexAttribs();
+
+	static GLuint getMaxVertexAttribBindings();
+
+	static GLuint getMaxVertexAttribStride();
+
+	static GLuint getMaxVertexAttribRelativeOffset();
 
 private:
 	

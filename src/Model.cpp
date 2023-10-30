@@ -57,7 +57,7 @@ void Model::checkTextureUnit(std::size_t unit) {
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");
 }
 
-void Model::addTexture(std::shared_ptr<Texture2D> const& texture, std::string const& samplerName, std::size_t unit)
+void Model::addTexture(std::shared_ptr<Texture> const& texture, std::string const& samplerName, std::size_t unit)
 {
 #ifndef NDEBUG
 	checkTextureUnit(unit);
