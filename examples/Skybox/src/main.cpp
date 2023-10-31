@@ -7,9 +7,10 @@
 #include <Teapot.hpp>
 #include <Model.hpp>
 #include <LightManager.hpp>
-#include <SceneNode.hpp>
+#include <SceneManager.hpp>
 #include <SFML-based/Font.hpp>
 #include <SFML-based/Text.hpp>
+#include <NameGenerator.hpp>
 
 #include <ranges>
 
@@ -92,6 +93,7 @@ void update(GLFWwindow* window, plp::Model& teapot) {
 }
 
 plp::ShaderBuilder builder;
+plp::SceneManager scene;
 
 int main(void)
 {
@@ -110,9 +112,7 @@ int main(void)
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
-	plp::Skybox skybox;
-
-	skybox.loadFromFiles({
+	scene.loadSkyboxFromFiles({
 		"resources/skybox/skybox_px.jpg",
 		"resources/skybox/skybox_nx.jpg",
 		"resources/skybox/skybox_py.jpg",
@@ -121,46 +121,38 @@ int main(void)
 		"resources/skybox/skybox_nz.jpg",
 	});
 
-	/* skybox.loadFromFiles({
-		"resources/skybox2/left.png",
-		"resources/skybox2/right.png",
-		"resources/skybox2/top.png",
-		"resources/skybox2/bottom.png",
-		"resources/skybox2/front.png",
-		"resources/skybox2/back.png",
-	}); */
-
 	float teapotAngle = 0.f;
 
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::Teapot::create());
 
 	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
-	builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs");
-	builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es");
+	auto control_shader = builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs").value();
+	auto evaluation_shader = builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es").value();
+	auto teapot_fragment_shader = builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/teapot.frag").value();
 	auto shaderCommon = builder.createProgram(true).value();
-	
-	auto teapotLighting = plp::ShaderBuilder::createStandaloneShaderFromFile(plp::ShaderObject::FRAGMENT, "resources/shaders/teapot.frag").value();
 
+	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
+	builder.addShader(control_shader);
+	builder.addShader(evaluation_shader);
 	builder.addFile(plp::ShaderObject::GEOMETRY, "resources/shaders/normals.geom");
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/normals.frag");
 	auto shaderNormals = builder.createProgram(true).value();
-
-	auto pipeline = std::make_shared<plp::ProgramPipeline>();
-	pipeline->useProgram(shaderCommon);
-	pipeline->useProgram(teapotLighting);
 	
 	plp::LightManager lightman;
 	lightman.addDirectionalLight({ 0.f, -2.f, 5.f }, glm::vec3(1.f));
 
 	loadMaterial("resources/materials.csv");
 
-	auto teapotModel = std::make_shared<plp::Model>(rawteapot, pipeline);
+	auto [teapot, teapotModel] = scene.createSceneNode("teapot", rawteapot, shaderCommon).value();
 	teapotModel->setMaterial(currentMaterialCopy);
 	teapotModel->setCullFace(false);
 
-	plp::SceneNode teapot;
 	plp::Model::QueryData data;
-	teapot.addModel(teapotModel, plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED, &data);
+	//teapot.addModel(teapotModel, plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED, &data);
+
+	auto [normals_teapot, normalsTeapotModel] = scene.createSceneNode("teapotNormals", rawteapot, shaderNormals).value();
+	teapot->addChild(normals_teapot);
+	normalsTeapotModel->setCullFace(false);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -227,19 +219,18 @@ int main(void)
 			ImGui::End();
 		}
 
-		teapot.setRotation(glm::angleAxis(teapotAngle, glm::vec3(0.0, 1.0, 0.0)));
+		teapot->setRotation(glm::angleAxis(teapotAngle, glm::vec3(0.0, 1.0, 0.0)));
+		scene.enableRender("teapotNormals", showNormals);
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		teapot.render();
-		if(showNormals){
+		scene.render();
+		/* if(showNormals){
 			pipeline->useProgramStages(shaderNormals, GL_GEOMETRY_SHADER_BIT | GL_FRAGMENT_SHADER_BIT);
 			teapot.render();
 			pipeline->useProgramStages(nullptr, GL_GEOMETRY_SHADER_BIT);
 			pipeline->useProgramStages(teapotLighting, GL_FRAGMENT_SHADER_BIT);
-		}
-		
-		skybox.render();
+		} */
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

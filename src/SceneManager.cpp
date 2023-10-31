@@ -60,36 +60,29 @@ bool SceneManager::addShaderProgram(std::string const &name, std::shared_ptr<Sha
 	return occured;
 }
 
-bool SceneManager::addSceneNode(std::string const &name, std::shared_ptr<SceneNode> const &node)
+/* bool SceneManager::addSceneNode(std::string const &name, std::shared_ptr<SceneNode> const &node, bool suffix)
 {
-	auto [_, occured] = nodes.emplace(name, node);
-	return occured;
+	return tryEmplaceSceneNode(name, node, suffix).has_value();
+} */
+
+Opt<SceneNode> SceneManager::createSceneNode(std::string const& name, bool suffix)
+{
+	return tryEmplaceSceneNode(name, suffix);
 }
 
-Opt<SceneNode> SceneManager::createSceneNode(std::string const& name)
+Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Renderable> renderable, bool suffix)
 {
-	auto [it, occured] = nodes.emplace(name, std::make_shared<SceneNode>());
-	if(!occured)
-		return std::nullopt;
-	return it->second;
-}
-
-Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Renderable> renderable)
-{
-	auto [it, occured] = nodes.emplace(name, std::make_shared<SceneNode>());
-	if(!occured) {
-		std::cerr << "An scene node with the name " << name << " already exists" << std::endl;
-		return std::nullopt;
-	}
-	it->second->addModel({ renderable });
-	return it->second;
+	auto ret = tryEmplaceSceneNode(name, suffix);
+	if(ret)
+		ret.value()->addModel(renderable);
+	return ret;
 }
 
 std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
-SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader)
+SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader, bool suffix)
 {
 	auto model = std::make_shared<Model>(raw, shader);
-	auto node = createSceneNode(name, model);
+	auto node = createSceneNode(name, model, suffix);
 	return node.transform([&model](std::shared_ptr<SceneNode> node) { 
 		return std::make_pair(node, model);
 	});
@@ -97,23 +90,82 @@ SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel>
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system)
 {
-	auto [it, occured] = nodes.emplace(name, std::make_shared<SceneNode>());
-	if(!occured) {
-		std::cerr << "An scene node with the name " << name << " already exists" << std::endl;
+	auto ret = tryEmplaceSceneNode(name);
+	if(ret)
+		ret.value()->addParticleSystem(system);
+	return ret;
+}
+
+std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const& node)
+{
+	return duplicateSceneNode(node, node->getParent());
+}
+
+std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node, SceneNode *parent)
+{
+	auto copy = createSceneNode(node->getName(), true).value();
+	copy->copyLocalTransform(*node);
+	copy->copyObjects(*node);
+
+	if(parent)
+		parent->addChild(copy);
+	
+	for(auto const& child: node->getChildren())
+		auto copy_child = duplicateSceneNode(child, copy.get());
+	return copy;
+}
+
+Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
+{
+	auto it = nodes.find(name);
+	if(it == nodes.end()) {
+		std::cerr << "There is no node with name " << name << std::endl;
 		return std::nullopt;
 	}
-	it->second->addParticleSystem(system);
-	return it->second;
+	auto copy = duplicateSceneNode(it->second.node);
+	return copy;
 }
 
 void SceneManager::render() const
 {
-	for(auto const& [_, node]: nodes)
-		node->renderMeshes();
+	std::cout << "BEGIN RENDER" << std::endl;
+	for(auto const& [name, infos]: nodes) {
+		if(!infos.shouldRender)
+			continue;
+		auto parent = infos.node->getParent();
+		std::cout << "RENDER NODE : " << name << " (" << infos.node->childrenCount() << " child nodes, "<< infos.node->modelCount() << " models, parent = \"" << (parent ? parent->getName() : "[NONE]") << "\")" << std::endl;
+		infos.node->renderMeshes();
+	}
 	if(skybox)
 		skybox->render();
-	for(auto const& [_, node]: nodes)
-		node->renderParticleSystems();
+	for(auto const& [name, infos]: nodes) {
+		if(!infos.shouldRender)
+			continue;
+		infos.node->renderParticleSystems();
+	}
+}
+
+Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix)
+{
+	if(suffix)
+		name = name_gen.addNameWithSuffix(name);
+	else if(!name_gen.addName(name)) {
+		std::cerr << "The name " << name << " is already used by another node" << std::endl;
+		return std::nullopt;
+	}
+	std::cout << "CREATE NODE : " << name << std::endl;
+	auto [it, occured] = nodes.try_emplace(name, std::make_shared<SceneNode>(name));
+	assert(occured);
+	return it->second.node;
+}
+
+bool SceneManager::enableRender(std::string const &name, bool enable)
+{
+	auto it = nodes.find(name);
+	if(it == nodes.end())
+		return false;
+	it->second.shouldRender = enable;
+	return true;
 }
 
 } // namespace plp

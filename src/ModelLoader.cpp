@@ -36,7 +36,6 @@ void copyNodesWithMeshes(
 {
 	aiVector3D scaling, position;
 	aiQuaternion rotation;
-	scene.addSceneNode(node->mName.C_Str(), parentNode);
 
 	node->mTransformation.Decompose(scaling, rotation, position);
 	parentNode->setTransformations(
@@ -51,8 +50,8 @@ void copyNodesWithMeshes(
 
 	// continue for all child nodes
 	for (unsigned i = 0; i < node->mNumChildren; i++) {
-		auto childNode = std::make_shared<SceneNode>();
-		parentNode->addChildNode(childNode);
+		auto childNode = scene.createSceneNode(node->mChildren[i]->mName.C_Str(), true).value();
+		parentNode->addChild(childNode);
 		copyNodesWithMeshes(scene, models, node->mChildren[i], childNode);
 	}
 }
@@ -153,8 +152,9 @@ Opt<SceneNode> ModelLoader::loadFromScene(SceneManager& scene, std::filesystem::
 		}
 	}
 
-	auto rootNode = std::make_shared<SceneNode>();
-	copyNodesWithMeshes(scene, meshes, assimpScene->mRootNode, rootNode);
+	aiNode* assimpRootNode = assimpScene->mRootNode;
+	auto rootNode = scene.createSceneNode(assimpRootNode->mName.C_Str(), true).value();
+	copyNodesWithMeshes(scene, meshes, assimpRootNode, rootNode);
 
 	return rootNode;
 }

@@ -18,17 +18,24 @@ class SceneNode
 
 public:
 
-	SceneNode() = default;
-
-	virtual ~SceneNode() = default;
-
 	struct RenderObject {
 		std::shared_ptr<Renderable> renderable;
 		std::uint32_t queries;
 		Renderable::QueryData* data;
 	};
 
-	void addChildNode(std::shared_ptr<SceneNode> const& child);
+	SceneNode(std::string const& name) : name(name) {}
+
+	virtual ~SceneNode() = default;
+
+	SceneNode(SceneNode const&) = delete;
+	SceneNode& operator=(SceneNode const&) = delete;
+
+	std::string getName() const;
+
+	SceneNode* getParent() const;
+
+	void addChild(std::shared_ptr<SceneNode> const& child);
 	std::size_t childrenCount() const;
 
 	void addModel(std::shared_ptr<Renderable> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
@@ -57,10 +64,17 @@ public:
 	glm::mat3 getInversedTransposedLocalTransformMatrix();
 	glm::mat3 getInversedTransposedGlobalTransformMatrix();
 
+	void copyLocalTransform(SceneNode const& other);
+	void copyObjects(SceneNode const& other);
+
 	void renderMeshes();
 	void renderParticleSystems();
 
+	std::set<std::shared_ptr<SceneNode>> const& getChildren() const;
+
 protected:
+
+	void notifyUpdate();
 
 	std::set<std::shared_ptr<SceneNode>> children;
 	std::vector<RenderObject> objects;
@@ -74,6 +88,8 @@ protected:
 	glm::vec3 scaleFactor = glm::vec3(1.f);
 
 private:
+
+	std::string name;
 
 	glm::mat4 localTransform;
 	glm::mat4 globalTransform;

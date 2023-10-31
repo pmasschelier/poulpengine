@@ -74,8 +74,18 @@ int main(void)
 	auto scheune = loader.loadFromFile(scene, "resources/models/scheune_3ds/scheune.3ds").value();
 	scheune->setScale(glm::vec3(0.03f, 0.03f, 0.03f));
 	scheune->rotate(glm::angleAxis(glm::radians(-90.f), glm::vec3(1.f, 0.f, 0.f)));
+
+	auto scheune1 = scene.duplicateSceneNode(scheune);
+	auto scheune2 = scene.duplicateSceneNode(scheune);
+
 	scheune->rotate(glm::angleAxis(glm::radians(45.f), glm::vec3(0.f, 1.f, 0.f)));
 	scheune->setPosition(glm::vec3(30.f, 0.f, 100.f));
+
+	scheune1->rotate(glm::angleAxis(glm::radians(90.f), glm::vec3(0.f, 1.f, 0.f)));
+	scheune1->setPosition(glm::vec3(80.f, 0.f, 160.f));
+
+	scheune2->rotate(glm::angleAxis(glm::radians(130.f), glm::vec3(0.f, 1.f, 0.f)));
+	scheune2->setPosition(glm::vec3(150.f, 0.f, 160.f));
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -128,19 +138,14 @@ std::shared_ptr<plp::Model> createFloor() {
 	auto snow_tex = std::make_shared<plp::Texture2D>();
 	if(!snow_tex->loadFromFile("resources/textures/snow.png"))
 		throw new std::runtime_error("snow.png couldn't be loaded.");
-	snow_tex->setRepeated(true);
-	snow_tex->generateMipmap();
 	
 	auto pavement_tex = std::make_shared<plp::Texture2D>();
 	if(!pavement_tex->loadFromFile("resources/textures/pavement.jpg"))
 		throw new std::runtime_error("pavement.png couldn't be loaded.");
-	pavement_tex->setRepeated(true);
-	pavement_tex->generateMipmap();
 	
 	auto path_tex = std::make_shared<plp::Texture2D>();
 	if(!path_tex->loadFromFile("resources/textures/path.png"))
 		throw new std::runtime_error("path.png couldn't be loaded.");
-	path_tex->setSmooth(true);
 
 	floor->addTexture(snow_tex, "snow", 0);
 	floor->addTexture(pavement_tex, "pavement", 1);

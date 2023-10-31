@@ -18,7 +18,7 @@ public:
      * \param filename Chemin vers le fichier à charger
      * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
      */
-    bool addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename);
+    Opt<ShaderObject> addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename);
 
     /* \brief Ajoute un shader au pipeline
      * Compile le code source avant de l'ajouter à la liste des shaders
@@ -26,7 +26,7 @@ public:
      * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
      * \param name nom du shader (facultatif, uniquement à des fins de débogage)
      */
-    bool addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source);
+    Opt<ShaderObject> addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source);
 
     /* \brief Ajoute un shader au pipeline
      * \param shader Shader a ajouter

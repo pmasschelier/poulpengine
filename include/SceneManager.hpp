@@ -10,14 +10,24 @@
 #include "Utils.hpp"
 #include "Model.hpp"
 #include "TransformFeedbackParticleSystem.hpp"
+#include "NameGenerator.hpp"
 
 namespace plp
 {
+
+class SceneNode;
 
 class SceneManager
 {
 	
 public:
+
+	struct SceneNodeInfos
+	{
+		std::shared_ptr<SceneNode> node;
+		bool shouldRender = true;
+	};
+	
 
 	SceneManager() = default;
 
@@ -36,18 +46,30 @@ public:
 
 	[[nodiscard]] bool addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
 
-	[[nodiscard]] bool addSceneNode(std::string const& name, std::shared_ptr<SceneNode> const& node);
+	/* [[nodiscard]] bool addSceneNode(std::string const& name, std::shared_ptr<SceneNode> const& node, bool suffix = false); */
 
-	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name);
+	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, bool suffix = false);
 
-	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<Renderable> renderable);
+	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<Renderable> renderable, bool suffix = false);
 
 	[[nodiscard]] std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
-	createSceneNode(std::string const& name, std::shared_ptr<RawModel> const& model, std::shared_ptr<ShaderProgram> const& shader);
+	createSceneNode(std::string const& name, std::shared_ptr<RawModel> const& model, std::shared_ptr<ShaderProgram> const& shader, bool suffix = false);
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<TransformFeedbackParticleSystem> const& system);
 
+	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node, SceneNode* parent);
+
+	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node);
+
+	[[nodiscard]] Opt<SceneNode> duplicateSceneNode(std::string const& name);
+
+	bool enableRender(std::string const &name, bool enable = true);
+
 	void render() const;
+ 
+private:
+
+	Opt<SceneNode> tryEmplaceSceneNode(std::string name, bool suffix = false);
 
 protected:
 
@@ -60,7 +82,9 @@ protected:
 	SharedMap<Texture2D> textures;
 	/* SharedMap<ShaderObject> objects; */
 	SharedMap<ShaderProgram> programs;
-	SharedMap<SceneNode> nodes;
+	std::unordered_map<std::string, SceneNodeInfos> nodes;
+
+	NameGenerator name_gen;
 
 };
 

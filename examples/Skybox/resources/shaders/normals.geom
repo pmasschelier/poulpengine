@@ -37,9 +37,6 @@ void GenerateLine(int index)
 	vec3 p1 = gs_in[index].wPos;
 	vec3 p2 = p1 + gs_in[index].wNormal * MAGNITUDE;
 
-	/* vec3 vNormal = normalize(vec3(vec4(mat3(inversedTransposedView) * gs_in[index].wNormal, 0.0)));
-	vec4 n = projection * vec4(vNormal, 0.0) * MAGNITUDE; */
-
     gl_Position = projectionView * vec4(p1, 1.0);
     EmitVertex();
 

@@ -50,7 +50,7 @@ ShaderBuilder::createStandaloneShaderFromFile(ShaderObject::Type shaderType, std
 	return program;
 }
 
-bool ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
+Opt<ShaderObject> ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
 {
 	auto shader = std::make_shared<ShaderObject>(shaderType);
 	bool result = shader->loadFromFile(filename);
@@ -58,10 +58,10 @@ bool ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path
 		objects.push_back(shader);
 		types |= shaderTypeToBit(shaderType);
 	}
-	return result;
+	return result ? std::optional(shader) : std::nullopt;
 }
 
-bool ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source)
+Opt<ShaderObject> ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source)
 {
 	auto shader = std::make_shared<ShaderObject>(shaderType);
 	bool result = shader->loadFromMemory(source, name);
@@ -69,7 +69,7 @@ bool ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &
 		objects.push_back(shader);
 		types |= shaderTypeToBit(shaderType);
 	}
-	return result;
+	return result ? std::optional(shader) : std::nullopt;
 }
 
 bool ShaderBuilder::addShader(std::shared_ptr<ShaderObject> const &shader)

@@ -34,6 +34,15 @@ const static float kRadOrbitMoon = 2;
 plp::ShaderBuilder builder;
 plp::SceneManager scene;
 
+#include <NameGenerator.hpp>
+
+static void print_gen(plp::NameGenerator const& gen) {
+	for(auto const& name: gen.getUsedNames())
+		std::cout << name << ", ";
+	std::cout << std::endl;
+	std::cout << "Max floor suffix: " << gen.getMaxSuffix("floor") << std::endl;
+}
+
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
@@ -118,8 +127,8 @@ int main(void)
 	////////////////////	EARTH CENTER	////////////////////
 	
 	auto earthCenter = scene.createSceneNode("earthCenter").value();
-	earthCenter->addChildNode(earth);
-	earthCenter->addChildNode(moon);
+	earthCenter->addChild(earth);
+	earthCenter->addChild(moon);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
