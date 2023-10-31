@@ -7,6 +7,7 @@ in vec3 wNormal;
 
 uniform float earthDistance;
 uniform float earthRadius;
+
 uniform sampler2D dayTexture;
 uniform sampler2D nightTexture;
 

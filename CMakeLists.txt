@@ -72,6 +72,7 @@ add_custom_command(
 	DEPENDS ${SHADER_DEPS} ${SHADER_SCRIPT}
 	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/shaders
 )
+
 add_custom_target(resources DEPENDS ${SHADER_OUTPUT_SOURCEFILE})
 add_dependencies(${PROJECT_NAME} resources)
 

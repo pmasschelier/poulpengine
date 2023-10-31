@@ -24,8 +24,14 @@ bool LightManager::addLight(Light const& light)
 	lights.push_back(light);
 	m_mappedUBO->lights[size] = light;
 	m_mappedUBO->nb_lights = size + 1;
+	m_mappedUBO->active = 1;
 	
 	return true;
+}
+
+void LightManager::setActive(bool active)
+{
+	m_mappedUBO->active = active;
 }
 
 } // namespace plp

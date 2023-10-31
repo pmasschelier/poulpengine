@@ -60,12 +60,27 @@ int main(void)
 	})) {
 		std::cerr << "Error while loading the Skybox." << std::endl;
 	}
+	
+	constexpr auto FIRE_POS = glm::vec4(90.0f, 0.0f, 70.0f, 1.f);
+	scene.addLight({
+		.type = plp::LightManager::POINT,
+		.constant = 1.f,
+		.linear = 0.0014,
+		.quadratic =  0.000007,
+		.position = FIRE_POS + glm::vec4(0.f, 5.f, 0.f, 0.f),
+	});
+
+	scene.addLight({
+		.type = plp::LightManager::DIRECTIONAL,
+		.constant = 2.f,
+		.direction = glm::vec4(-1.f, -.7f, -0.5f, 0.f),
+	});
 
 	auto floor = scene.createSceneNode("plane", createFloor()).value();
 	floor->setScale({ 200.0, 1.0, 200.0 });
 
 	auto fire = createFire();
-	scene.createSceneNode("fire", fire).value()->setPosition(glm::vec3(90.0f, 0.0f, 70.0f));
+	scene.createSceneNode("fire", fire).value()->setPosition(FIRE_POS);
 
 	auto snow = createSnow();
 	scene.createSceneNode("snow", snow).value();

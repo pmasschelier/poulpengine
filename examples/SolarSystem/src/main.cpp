@@ -107,7 +107,7 @@ int main(void)
 	earth_night->loadFromFile("resources/textures/2k_earth_nightmap.jpg");
 	earthModel->addTexture(earth_night, "nightTexture", 1);
 
-	constexpr double earth_angle = 23.5 / 180.0 * pi;
+	constexpr double earth_angle = glm::radians(23.5);
 	glm::vec3 earth_rotation_axis(std::sin(earth_angle), std::cos(earth_angle), 0.f);
 	earth->setRotation(glm::rotation(glm::vec3(0.0, 1.0, 0.0), earth_rotation_axis));
 

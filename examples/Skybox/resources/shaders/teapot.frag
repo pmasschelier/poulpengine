@@ -8,7 +8,7 @@ in VS_OUT {
 
 #include "/common/light_casters.glsl"
 
-layout (std140) uniform Camera
+layout (std140, binding = 0) uniform Camera
 {
 	mat4 projection; // 4 * 4 * 4 bytes = align 16
 	mat4 view; // 4 * 4 * 4 bytes = align 16

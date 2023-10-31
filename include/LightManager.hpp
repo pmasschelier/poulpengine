@@ -36,14 +36,17 @@ public:
 	};
 
 	struct LightsUniformData {
-		uint32_t nb_lights;
-		uint32_t padding[3];
+		uint32_t nb_lights = 0;
+		uint32_t active = 0;
+		uint32_t padding[2];
 		Light lights[MAX_LIGHT_NUMBER];
 	};
 
 	LightManager();
 
 	bool addLight(Light const& light);
+
+	void setActive(bool active = true);
 
 private:
 
