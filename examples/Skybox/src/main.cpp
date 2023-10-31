@@ -125,6 +125,8 @@ int main(void)
 
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::Teapot::create());
 
+	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
+
 	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	auto control_shader = builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs").value();
 	auto evaluation_shader = builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es").value();
@@ -138,8 +140,7 @@ int main(void)
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/normals.frag");
 	auto shaderNormals = builder.createProgram(true).value();
 	
-	plp::LightManager lightman;
-	lightman.addLight({
+	scene.addLight({
 		.type = plp::LightManager::DIRECTIONAL,
 		.direction = { 0.f, -2.f, 5.f, 1.f }
 	});
@@ -228,12 +229,6 @@ int main(void)
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
 		scene.render();
-		/* if(showNormals){
-			pipeline->useProgramStages(shaderNormals, GL_GEOMETRY_SHADER_BIT | GL_FRAGMENT_SHADER_BIT);
-			teapot.render();
-			pipeline->useProgramStages(nullptr, GL_GEOMETRY_SHADER_BIT);
-			pipeline->useProgramStages(teapotLighting, GL_FRAGMENT_SHADER_BIT);
-		} */
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

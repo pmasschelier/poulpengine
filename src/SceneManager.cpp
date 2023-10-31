@@ -60,6 +60,15 @@ bool SceneManager::addShaderProgram(std::string const &name, std::shared_ptr<Sha
 	return occured;
 }
 
+bool SceneManager::addLight(LightManager::Light const &light)
+{
+	if(!light_manager) {
+		light_manager = std::make_unique<LightManager>();
+		ShaderBuilder::loadCommonModule("/common/light_casters.glsl", LIGHT_CASTERS_GLSL_SOURCE);
+	}
+	return light_manager->addLight(light);
+}
+
 /* bool SceneManager::addSceneNode(std::string const &name, std::shared_ptr<SceneNode> const &node, bool suffix)
 {
 	return tryEmplaceSceneNode(name, node, suffix).has_value();

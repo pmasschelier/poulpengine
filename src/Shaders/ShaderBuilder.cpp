@@ -164,12 +164,52 @@ void ShaderBuilder::clear()
 	types = 0;
 }
 
-bool ShaderBuilder::loadModule(std::string const &virtual_filename, std::filesystem::path const &path)
-{
-	if(!GLEW_ARB_shading_language_include) {
+static bool checkARBShadingLanguageInclude() {
+	// https://registry.khronos.org/OpenGL/extensions/ARB/ARB_shading_language_include.txt
+	if(!GLEW_ARB_shading_language_include)
 		std::cerr << "Error: Your OpenGL implementation doesn't support the ARB_shading_language_include required by ShaderBuilder::loadModule.";
+	return GLEW_ARB_shading_language_include;
+}
+
+#include "Shaders/ShaderSources.inl"
+
+constexpr std::string_view getSource(CommonModuleSource source) {
+	switch (source)
+	{
+	case RANDOM_GLSL_SOURCE:
+		return Sources::RANDOM_GLSL;
+	case LIGHT_CASTERS_GLSL_SOURCE:
+		return Sources::LIGHT_CASTERS_GLSL;
+	default:
+		std::unreachable();
+	}
+}
+
+bool ShaderBuilder::loadCommonModule(std::string const &virtual_filename, CommonModuleSource source) {
+	if(!checkARBShadingLanguageInclude())
+		return false;
+
+	auto [it, success] = modulesLoaded.emplace(virtual_filename, virtual_filename);
+	if(!success) {
+		if(it->second == virtual_filename) {
+			std::cout << virtual_filename << " was already loaded, ignoring..." << std::endl;
+			return true;
+		}
+		std::cerr << "A module named " << virtual_filename << "already exists (file: " << it->second << ")." << std::endl;
 		return false;
 	}
+
+	auto content = getSource(source);
+	
+	std::cout << "Loading module " << virtual_filename << "..." << std::endl;
+	glNamedStringARB(GL_SHADER_INCLUDE_ARB, virtual_filename.size(), virtual_filename.data(), content.size(), content.data());
+	return true;
+}
+
+bool ShaderBuilder::loadModule(std::string const &virtual_filename, std::filesystem::path const &path)
+{
+	if(!checkARBShadingLanguageInclude())
+		return false;
 
 	auto [it, success] = modulesLoaded.emplace(virtual_filename, path);
 	if(!success) {
@@ -187,6 +227,8 @@ bool ShaderBuilder::loadModule(std::string const &virtual_filename, std::filesys
 		modulesLoaded.erase(it);
 		return false;
 	}
+	
+	std::cout << "Loading module " << virtual_filename << "..." << std::endl;
 	glNamedStringARB(GL_SHADER_INCLUDE_ARB, virtual_filename.size(), virtual_filename.data(), content.value().size(), content.value().data());
 	return true;
 }

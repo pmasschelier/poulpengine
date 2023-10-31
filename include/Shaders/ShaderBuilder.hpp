@@ -8,6 +8,11 @@
 namespace plp
 {
 
+enum CommonModuleSource {
+	RANDOM_GLSL_SOURCE,
+	LIGHT_CASTERS_GLSL_SOURCE,
+};
+
 class ShaderBuilder
 {
 
@@ -42,6 +47,8 @@ public:
 
 	[[nodiscard]] static Opt<ShaderProgram>
 	createStandaloneShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const& filename, bool retrievable = false);
+
+	[[nodiscard]] static bool loadCommonModule(std::string const &virtual_filename, CommonModuleSource source);
 
 	[[nodiscard]] static bool loadModule(std::string const& virtual_filename, std::filesystem::path const& path);
 

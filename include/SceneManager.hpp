@@ -11,6 +11,7 @@
 #include "Model.hpp"
 #include "TransformFeedbackParticleSystem.hpp"
 #include "NameGenerator.hpp"
+#include "LightManager.hpp"
 
 namespace plp
 {
@@ -44,6 +45,8 @@ public:
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 	/* [[nodiscard]] Opt<ShaderObject> loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename); */
 
+	bool addLight(LightManager::Light const& light);
+
 	[[nodiscard]] bool addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
 
 	/* [[nodiscard]] bool addSceneNode(std::string const& name, std::shared_ptr<SceneNode> const& node, bool suffix = false); */
@@ -75,6 +78,7 @@ protected:
 
 	std::unique_ptr<Camera> camera;
 	std::unique_ptr<Skybox> skybox;
+	std::unique_ptr<LightManager> light_manager;
 
 	template<typename T>
 	using SharedMap = std::unordered_map<std::string, std::shared_ptr<T>>;

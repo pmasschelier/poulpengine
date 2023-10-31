@@ -32,7 +32,7 @@ constexpr std::tuple<ShaderObject::Type, std::string_view, std::string_view> get
 			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
 		case NUM_SHADER_SOURCES:
 		default:
-			throw std::runtime_error("Common shader couldn't be found");
+			std::unreachable();
 	}
 }
 
