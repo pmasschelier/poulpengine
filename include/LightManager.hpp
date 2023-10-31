@@ -25,11 +25,14 @@ public:
 	};
 
 	struct Light {
-		uint32_t type{};
-		uint32_t padding[3] = {};
+		uint32_t type;
+		// ATTENUATION
+		float constant = 1.f;
+		float linear = 0.f;
+		float quadratic = 0.f;
 		glm::vec4 position{};
 		glm::vec4 direction{};
-		glm::vec4 color{};
+		glm::vec4 color{1.f};
 	};
 
 	struct LightsUniformData {
@@ -40,7 +43,7 @@ public:
 
 	LightManager();
 
-	bool addDirectionalLight(glm::vec3 direction, glm::vec3 color);
+	bool addLight(Light const& light);
 
 private:
 

@@ -13,17 +13,13 @@ LightManager::LightManager() : ubo(sizeof(LightsUniformData), BUFFER_WRITE_COHER
 }
 
 
-bool LightManager::addDirectionalLight(glm::vec3 direction, glm::vec3 color)
+bool LightManager::addLight(Light const& light)
 {
 	std::size_t size = lights.size();
 	if(size >= MAX_LIGHT_NUMBER)
 		return false;
-
-	Light light = {
-		.type = DIRECTIONAL,
-		.direction = glm::vec4(glm::normalize(direction), 0.0),
-		.color = glm::vec4(color, 1.0)
-	};
+	
+	std::cout << "Add light : type = " << light.type << ", constant = " << light.constant << ", linear = " << light.linear << ", quadratic = " << light.quadratic << std::endl;
 
 	lights.push_back(light);
 	m_mappedUBO->lights[size] = light;

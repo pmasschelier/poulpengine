@@ -139,7 +139,10 @@ int main(void)
 	auto shaderNormals = builder.createProgram(true).value();
 	
 	plp::LightManager lightman;
-	lightman.addDirectionalLight({ 0.f, -2.f, 5.f }, glm::vec3(1.f));
+	lightman.addLight({
+		.type = plp::LightManager::DIRECTIONAL,
+		.direction = { 0.f, -2.f, 5.f, 1.f }
+	});
 
 	loadMaterial("resources/materials.csv");
 

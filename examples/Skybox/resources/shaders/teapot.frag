@@ -7,7 +7,9 @@ in VS_OUT {
 
 struct Light {
 	uint type; 		// 4 bytes = align 4
-	// 12 bytes padding
+	float constant; // 4 bytes = align 4
+	float linear; 	// 4 bytes = align 4
+	float quadratic; // 4 bytes = align 4
 	vec3 position; 	// 4 * 4 bytes = align 16
 	vec3 direction;	// 4 * 4 bytes = align 16
 	vec3 color;		// 4 * 4 bytes = align 16
@@ -41,9 +43,9 @@ vec3 CalcLight(Light light, vec3 viewDir)
 {
 	vec3 lightDir;
 	if(light.type == 0)
-		lightDir = normalize(light.position - wPos);
+		lightDir = normalize(wPos - light.position);
 	else if(light.type == 1)
-		lightDir = light.direction;
+		lightDir = normalize(light.direction);
 	
 	// diffuse shading
 	float diff = max(- dot(wNormal, lightDir), 0.0);
@@ -53,19 +55,16 @@ vec3 CalcLight(Light light, vec3 viewDir)
 	float spec = pow(max(- dot(viewDir, reflectDir), 0.0), material.shininess);
 
 	// attenuation
-	/*float distance    = length(light.position - wPos);
+	float distance    = length(light.position - wPos);
 	float attenuation = 1.0 / (light.constant + light.linear * distance + 
-					light.quadratic * (distance * distance)); */
+					light.quadratic * (distance * distance));
 	// combine results
 
 	vec3 ambient  = 0.1 * material.ambient;
 	vec3 diffuse  = 1.0 * diff * material.diffuse;
 	vec3 specular = 0.5 * spec * material.specular;
 
-	/*ambient  *= attenuation;
-	diffuse  *= attenuation;
-	specular *= attenuation;*/
-	return (ambient + diffuse + specular) * light.color;
+	return (ambient + diffuse + specular) * attenuation * light.color;
 } 
 
 void main()
