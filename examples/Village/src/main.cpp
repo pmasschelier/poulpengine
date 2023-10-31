@@ -85,8 +85,7 @@ int main(void)
 	auto snow = createSnow();
 	scene.createSceneNode("snow", snow).value();
 
-	plp::ModelLoader loader;
-	auto scheune = loader.loadFromFile(scene, "resources/models/scheune_3ds/scheune.3ds").value();
+	auto scheune = scene.loadSceneFromFile("resources/models/scheune_3ds/scheune.3ds").value();
 	scheune->setScale(glm::vec3(0.03f, 0.03f, 0.03f));
 	scheune->rotate(glm::angleAxis(glm::radians(-90.f), glm::vec3(1.f, 0.f, 0.f)));
 

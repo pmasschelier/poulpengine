@@ -40,7 +40,7 @@ public:
 
 	[[nodiscard]] Opt<Texture> getTexture(std::string const& name) const;
 
-	[[nodiscard]] Opt<SceneNode> loadSceneFromFile(std::string const& name, std::filesystem::path const& path);
+	[[nodiscard]] Opt<SceneNode> loadSceneFromFile(std::filesystem::path const& path);
 	[[nodiscard]] Opt<Texture2D> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 	/* [[nodiscard]] Opt<ShaderObject> loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename); */
@@ -89,6 +89,7 @@ protected:
 	std::unordered_map<std::string, SceneNodeInfos> nodes;
 
 	NameGenerator name_gen;
+	ModelLoader model_loader;
 
 };
 

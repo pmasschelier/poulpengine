@@ -11,7 +11,12 @@ Opt<Texture> SceneManager::getTexture(std::string const &name) const
 	return tex->second;
 }
 
-Opt<Texture2D> SceneManager::loadTextureFromFile(std::string const& name, std::filesystem::path const &filename)
+Opt<SceneNode> SceneManager::loadSceneFromFile(std::filesystem::path const &path)
+{
+	return model_loader.loadFromFile(*this, path);
+}
+
+Opt<Texture2D> SceneManager::loadTextureFromFile(std::string const &name, std::filesystem::path const &filename)
 {
 	auto [it, occured] = textures.emplace(name, std::make_shared<Texture2D>());
 	if(!occured) {
