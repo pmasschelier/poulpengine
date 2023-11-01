@@ -103,9 +103,10 @@ Text::Text(const Font& font, std::string string, unsigned int characterSize) :
 m_string(std::move(string)),
 m_font(&font),
 m_characterSize(characterSize),
-m_rawmodel(0)
+m_rawmodel(0),
+m_buffer(std::make_shared<StreamingBufferObject<>>())
 {
-	m_rawmodel.addBuffer(m_buffer, 0, {
+	m_rawmodel.addBuffer(m_buffer, {
 		{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },
 		{ Attribute::FLOAT, Attribute::VEC2, Attribute::UVS }
 	});
@@ -536,7 +537,7 @@ void Text::ensureGeometryUpdate() const
     m_bounds.width  = maxX - minX;
     m_bounds.height = maxY - minY;
 
-	m_buffer.update(std::span(m_vertices));
+	m_buffer->update(std::span(m_vertices));
 	m_rawmodel.setNbVerticesToDraw(m_vertices.size());
 }
 

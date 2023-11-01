@@ -83,25 +83,23 @@ std::array<float, 48> computeTexCoords(unsigned widthTex, unsigned heightTex, st
 std::shared_ptr<RawModel> createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
 	auto cube = std::make_shared<RawModel>(INDICES.size());
-	cube->addBuffer(*getVerticesBO(), 0, { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
+	cube->addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 
 	auto colorVertices = computeColorsByFace(colors);
 
-	StaticBufferStorage<> colorBuffer{std::span(colorVertices)};
-	cube->addBuffer(colorBuffer, 1, { Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS });
-	cube->setElementBuffer(*getElementsBO());
+	cube->addBuffer(std::span(colorVertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS });
+	cube->setElementBuffer(getElementsBO());
 	return cube;
 }
 
 std::shared_ptr<RawModel> createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
 	auto cube = std::make_shared<RawModel>(INDICES.size());
-	cube->addBuffer(*getVerticesBO(), 0, { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
+	cube->addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 
 	auto uvs = computeTexCoords(widthTex, heightTex, index);
 
-	StaticBufferStorage<> uvsBuffer{std::span(uvs)};
-	cube->addBuffer(uvsBuffer, 1, { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
-	cube->setElementBuffer(*getElementsBO());
+	cube->addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
+	cube->setElementBuffer(getElementsBO());
 	return cube;
 }
 
@@ -110,7 +108,7 @@ std::shared_ptr<RawModel> createNudeCube()
 	static std::shared_ptr<RawModel> cube;
 	if(cube) return cube;
 	cube = std::make_shared<RawModel>(CUBE.size() / 3);
-	cube->addBuffer(*getCubeVBO(), 0, {Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS});
+	cube->addBuffer(getCubeVBO(), {Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS});
 	return cube;
 }
 

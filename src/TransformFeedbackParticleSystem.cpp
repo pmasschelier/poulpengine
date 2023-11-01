@@ -203,12 +203,11 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
 	buffers.first = std::make_shared<StaticBufferStorage<>>(bufferByteSize, std::span(&initialGeneratorType, 1));
 	buffers.second = std::make_shared<StaticBufferStorage<>>(bufferByteSize);
 
-	constexpr auto BINDING_INDEX = 0;
-	renderVAO.first.addBuffer(*buffers.first, BINDING_INDEX, renderAttribute);
-	renderVAO.second.addBuffer(*buffers.second, BINDING_INDEX, renderAttribute);
+	renderVAO.first.addBuffer(buffers.first, renderAttribute);
+	renderVAO.second.addBuffer(buffers.second, renderAttribute);
 
-	updateVAO.first.addBuffer(*buffers.first, BINDING_INDEX, updateAttribute);
-	updateVAO.second.addBuffer(*buffers.second, BINDING_INDEX, updateAttribute);
+	updateVAO.first.addBuffer(buffers.first, updateAttribute);
+	updateVAO.second.addBuffer(buffers.second, updateAttribute);
 }
 
 } // namespace plp

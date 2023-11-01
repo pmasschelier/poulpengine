@@ -50,15 +50,18 @@ int main(void)
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(300.f);
 
-	if(!scene.loadSkyboxFromFiles({
+	bool success = scene.loadSkyboxFromFiles({
 		"resources/skyboxes/jajsnow1/right.jpg",
 		"resources/skyboxes/jajsnow1/left.jpg",
 		"resources/skyboxes/jajsnow1/top.jpg",
 		"resources/skyboxes/jajsnow1/bottom.jpg",
 		"resources/skyboxes/jajsnow1/front.jpg",
 		"resources/skyboxes/jajsnow1/back.jpg",
-	})) {
+	});
+
+	if(!success) {
 		std::cerr << "Error while loading the Skybox." << std::endl;
+		return EXIT_FAILURE;
 	}
 	
 	constexpr auto FIRE_POS = glm::vec4(90.0f, 0.0f, 70.0f, 1.f);

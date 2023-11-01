@@ -116,11 +116,11 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 
 	if (mesh->HasPositions())
 	{
-		rawmodel->addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), 0, { Attribute::FLOAT, Attribute::VEC3, 0 });
+		rawmodel->addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), { Attribute::FLOAT, Attribute::VEC3, 0 });
 	}
 	if (mesh->HasNormals())
 	{
-		rawmodel->addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), 1, NORMALS_3D);
+		rawmodel->addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), NORMALS_3D);
 	}
 	// TODO: Manage multitextured models
 	if (mesh->HasTextureCoords(0))
@@ -132,7 +132,7 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 		std::vector<glm::vec2> uvs;
 		for(unsigned k = 0; k < mesh->mNumVertices; k++)
 			uvs.push_back(glm::vec2(mesh->mTextureCoords[0][k].x, mesh->mTextureCoords[0][k].y));
-		rawmodel->addBuffer(std::span(uvs), 2, TEXCOORDS);
+		rawmodel->addBuffer(std::span(uvs), TEXCOORDS);
 	}
 	if (mesh->HasFaces())
 	{

@@ -5,11 +5,11 @@
 #include "StaticBufferStorage.hpp"
 #include "StreamingBufferObject.hpp"
 #include "TransformFeedbackObject.hpp"
+#include "Utils.hpp"
 
 #include <cassert>
 #include <iostream>
-#include <memory>
-#include <vector>
+#include <set>
 
 namespace plp {
 
@@ -43,19 +43,17 @@ public:
 
 	~RawModel();
 
-private:
+	void addBuffer(StaticBufferStorage<>&& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
 
-	void addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride);
+	void addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
 
-	void addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0, std::size_t attribDivisor = 0);
+	void addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
 
-public:
+	void addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
 
-	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, Attribute const& attrib, std::size_t attribDivisor = 0);
+	bool setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER>&& buffer);
 
-	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, std::vector<Attribute> const& attribs, std::size_t attribDivisor = 0);
-
-	bool setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER> const& buffer);
+	bool setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer);
 
 	void setNbVerticesToDraw(std::size_t);
 
@@ -65,9 +63,13 @@ public:
 
 	GLuint getID() const;
 
-	void draw() const;
+	void draw(std::size_t instanceCount = 1) const;
 
-	void draw(TransformFeedbackObject const& tf);
+	void draw(TransformFeedbackObject const& tf) const;
+
+	std::optional<std::pair<unsigned int, Attribute>> getAttribute(unsigned int index) const;
+
+	void printAttributes() const;
 
 	/**
 	 * @brief Returns the maximum value for a vertex atribute's index
@@ -83,6 +85,10 @@ public:
 	static GLuint getMaxVertexAttribRelativeOffset();
 
 private:
+
+	void addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride, unsigned int attribDivisor = 0);
+
+	void addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0);
 	
 	GLuint id{};
 
@@ -92,12 +98,12 @@ private:
 
 	bool hasElementBuffer = false;
 	bool isPatches = false;
+
+	std::vector<Attribute> attributes;
+	std::vector<SharedBuffer<>> boundBuffers;
+	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements;
 };
 
-#include "RawModel.tpp"
-
-template<BufferObjectType T = ARRAY_BUFFER>
-using SharedBuffer = std::shared_ptr<StaticBufferStorage<T>>;
 using SharedRawModel = std::shared_ptr<RawModel>;
 
 }

@@ -143,7 +143,8 @@ protected:
     float generateEverySeconds{ 0.05f }; // How often is one batch of particles generated (in seconds)
     unsigned int numParticlesToGenerate{ 40 }; // Number of generated particles in one batch
 
-	std::pair<SharedBuffer<>, SharedBuffer<>> buffers;
+	using DoubleBuffer = std::pair<std::shared_ptr<StaticBufferStorage<>>, std::shared_ptr<StaticBufferStorage<>>>;
+	DoubleBuffer buffers;
 	std::pair<RawModel, RawModel> updateVAO;
 	std::pair<RawModel, RawModel> renderVAO;
 

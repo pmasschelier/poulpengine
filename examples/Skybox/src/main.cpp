@@ -112,7 +112,7 @@ int main(void)
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
-	scene.loadSkyboxFromFiles({
+	bool success = scene.loadSkyboxFromFiles({
 		"resources/skybox/skybox_px.jpg",
 		"resources/skybox/skybox_nx.jpg",
 		"resources/skybox/skybox_py.jpg",
@@ -120,6 +120,11 @@ int main(void)
 		"resources/skybox/skybox_pz.jpg",
 		"resources/skybox/skybox_nz.jpg",
 	});
+
+	if(!success) {
+		std::cerr << "Error while loading the Skybox." << std::endl;
+		return EXIT_FAILURE;
+	}
 
 	float teapotAngle = 0.f;
 

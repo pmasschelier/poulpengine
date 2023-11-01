@@ -4,6 +4,7 @@
 #include <GL/glew.h>
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -198,6 +199,9 @@ private:
 	bool mapped = false;
 
 };
+
+template<BufferObjectType T = ARRAY_BUFFER>
+using SharedBuffer = std::shared_ptr<const StaticBufferStorage<T>>;
 
 }
 
