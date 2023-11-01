@@ -2,7 +2,7 @@
 
 namespace plp {
 
-Model::Model(std::shared_ptr<RawModel> model,
+Model::Model(std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ShaderProgram> program) :
 	model(model), program(program)
 
@@ -10,7 +10,7 @@ Model::Model(std::shared_ptr<RawModel> model,
 	texturesId.fill(0);
 }
 
-Model::Model(std::shared_ptr<RawModel> model,
+Model::Model(std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ProgramPipeline> pipeline) :
 	model(model), pipeline(pipeline)
 {

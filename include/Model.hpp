@@ -25,10 +25,10 @@ public:
 		float shininess;
 	};
 
-	Model  (std::shared_ptr<RawModel> model,
+	Model  (std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ShaderProgram> program);
 
-	Model  (std::shared_ptr<RawModel> model,
+	Model  (std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ProgramPipeline> pipeline);
 
 	void setRawModel(std::shared_ptr<RawModel> model);
@@ -56,7 +56,7 @@ protected:
 	Material material;
 	GLuint m_materialUBO{};
 
-	std::shared_ptr<RawModel> model;
+	std::shared_ptr<const RawModel> model;
 
 	std::shared_ptr<ShaderProgram> program;
 	std::shared_ptr<ProgramPipeline> pipeline;
