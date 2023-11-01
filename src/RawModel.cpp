@@ -57,7 +57,7 @@ void RawModel::addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride)
 	glVertexArrayVertexBuffer(id, bindingPoint, vbo, OFFSET, stride);
 }
 
-void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset)
+void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset, std::size_t attribDivisor)
 {
 #ifndef NDEBUG
 	if(attrib.index >= getMaxVertexAttribs())
@@ -73,22 +73,24 @@ void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint rel
 	else
 		glVertexArrayAttribFormat(id, attrib.index, attrib.width, attrib.type, GL_FALSE, relativeOffset);
 	glVertexArrayAttribBinding(id, attrib.index, vboIndex);
+	if(attribDivisor != 0)
+		glVertexArrayBindingDivisor(id, attrib.index, attribDivisor);
 }
 
-void RawModel::addBuffer(StaticBufferStorage<> const& buffer, GLuint vboIndex, Attribute const& attrib)
+void RawModel::addBuffer(StaticBufferStorage<> const& buffer, GLuint vboIndex, Attribute const& attrib, std::size_t attribDivisor)
 {
 	addBuffer(buffer.id, vboIndex, attrib.getByteSize());
-	addAttribute(vboIndex, attrib);
+	addAttribute(vboIndex, attrib, attribDivisor);
 }
 
-void RawModel::addBuffer(StaticBufferStorage<> const& buffer, GLuint vboIndex, std::vector<Attribute> const& attribs)
+void RawModel::addBuffer(StaticBufferStorage<> const& buffer, GLuint vboIndex, std::vector<Attribute> const& attribs, std::size_t attribDivisor)
 {
 	GLsizei stride = Attribute::computeStride(attribs.begin(), attribs.end());
 	addBuffer(buffer.id, vboIndex, stride);
 	GLuint relativeOffset{};
 	for(auto const& attr : attribs) {
 		if(attr.index != Attribute::DUMMY)
-			addAttribute(vboIndex, attr, relativeOffset);
+			addAttribute(vboIndex, attr, relativeOffset, attribDivisor);
 		relativeOffset += attr.getByteSize();
 	}
 }

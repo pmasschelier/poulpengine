@@ -56,7 +56,7 @@ int main(void)
         return EXIT_FAILURE;
 	
 	camera = std::make_unique<plp::Camera>();
-	camera->setSpeed(30.f);
+	camera->setSpeed(8.f);
 	camera->setRatio(WSIZE.x / WSIZE.y);
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
@@ -69,6 +69,12 @@ int main(void)
 		"resources/skybox/bottom.png",
 		"resources/skybox/front.png",
 		"resources/skybox/back.png",
+	});
+
+	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
+
+	scene.addLight({
+		.type = plp::LightManager::POINT,
 	});
 
 	auto sphere = plp::Sphere::createTexturedSphere(100, 100);
@@ -129,6 +135,10 @@ int main(void)
 	auto earthCenter = scene.createSceneNode("earthCenter").value();
 	earthCenter->addChild(earth);
 	earthCenter->addChild(moon);
+
+	////////////////////	ASTEROID	////////////////////
+	auto asteroid = scene.loadSceneFromFile("resources/models/rock/rock.obj").value();
+	asteroid->setPosition(glm::vec3(0.f, 2.f, -5.f));
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();

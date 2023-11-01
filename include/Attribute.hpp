@@ -3,6 +3,7 @@
 
 #include <GL/glew.h>
 
+#include <array>
 #include <numeric>
 #include <utility>
 
@@ -65,6 +66,14 @@ struct Attribute
 		if(Attribute::VEC3 == width)
 			return Attribute::VEC4 * sizeOf(type);
 		return width * sizeOf(type);
+	}
+
+	template<std::size_t Rows, Width Column>
+	[[nodiscard]] constexpr std::array<Attribute, Rows> static matrixFloat(unsigned int index) {
+		std::array<Attribute, Rows> ret;
+		for(std::size_t i = 0; i < Rows; i++)
+			ret[i] = Attribute { FLOAT, Column, index + i };
+		return ret;
 	}
 
 	[[nodiscard]] constexpr static bool isInteger(Type type)

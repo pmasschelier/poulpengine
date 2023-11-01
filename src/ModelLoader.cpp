@@ -1,13 +1,52 @@
 #include "ModelLoader.hpp"
 #include "Shaders/ShaderBuilder.hpp"
 #include "Model.hpp"
+#include "SceneManager.hpp"
+
+#include <assimp/Importer.hpp>      // C++ importer interface
+#include <assimp/scene.h>           // Output data structure
+#include <assimp/postprocess.h>     // Post processing flags
 
 namespace plp
 {
 
+namespace 
+{
+
+class ModelLoaderImpl {
+
+public:
+
+	const aiScene* loadSceneFromFile(std::filesystem::path const &path);
+
+	static std::optional<Collection<Model>>
+	loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene);
+
+	static Opt<Model> loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index);
+
+	static ModelLoaderImpl& getInstance()
+	{
+		return instance;
+	}
+
+private:
+
+	ModelLoaderImpl() = default;
+
+	Assimp::Importer importer;
+
+	static ModelLoaderImpl instance;
+
+};
+
+ModelLoaderImpl ModelLoaderImpl::instance;
+
+} // namespace 
+
+
 std::shared_ptr<ShaderProgram> basicModelShader;
 
-Opt<SceneNode> ModelLoader::loadFromFile(SceneManager& scene, std::filesystem::path const &path)
+const aiScene* ModelLoaderImpl::loadSceneFromFile(std::filesystem::path const &path)
 {
 	// And have it read the given file with some example postprocessing
 	// Usually - if speed is not the most important aspect for you - you'll
@@ -19,45 +58,15 @@ Opt<SceneNode> ModelLoader::loadFromFile(SceneManager& scene, std::filesystem::p
 
 	// If the import failed, report it
 	if (nullptr == assimpScene)
-		return nullptr;
-
-	// Now we can access the file's contents.
-	return loadFromScene(scene, path, assimpScene);
+		std::cerr << "Error while loading " << path << std::endl;
+	return assimpScene;
 }
 
-template <typename T>
-using Collection = std::vector<std::shared_ptr<T>>;
-
-void copyNodesWithMeshes(
-	SceneManager& scene,
-	Collection<Model> const& models,
-	aiNode *node,
-	std::shared_ptr<SceneNode> parentNode)
+Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index)
 {
-	aiVector3D scaling, position;
-	aiQuaternion rotation;
+	std::shared_ptr<Model> model;
+	std::shared_ptr<Texture> texture;
 
-	node->mTransformation.Decompose(scaling, rotation, position);
-	parentNode->setTransformations(
-		{position.x, position.y, position.z},
-		{rotation.x, rotation.y, rotation.z, rotation.w},
-		{scaling.x, scaling.y, scaling.z}
-	);
-
-	for (unsigned i = 0; i < node->mNumMeshes; i++) {
-		parentNode->addModel(models[node->mMeshes[i]]);
-	}
-
-	// continue for all child nodes
-	for (unsigned i = 0; i < node->mNumChildren; i++) {
-		auto childNode = scene.createSceneNode(node->mChildren[i]->mName.C_Str(), true).value();
-		parentNode->addChild(childNode);
-		copyNodesWithMeshes(scene, models, node->mChildren[i], childNode);
-	}
-}
-
-Opt<SceneNode> ModelLoader::loadFromScene(SceneManager& scene, std::filesystem::path const &path, const aiScene *assimpScene)
-{
 	if (!basicModelShader)
 	{
 		ShaderBuilder builder;
@@ -65,6 +74,104 @@ Opt<SceneNode> ModelLoader::loadFromScene(SceneManager& scene, std::filesystem::
 		builder.addShader(ShaderObject::getShader(FRAGMENT_TEXTURE_SOURCE));
 		basicModelShader = builder.createProgram().value();
 	}
+
+	if(!assimpScene->HasMeshes() || index >= assimpScene->mNumMeshes) {
+		std::cout << "Mesh n°" << index << " doesn't exist in " << path << std::endl;
+		return std::nullopt;
+	}
+	
+	std::cout << "Load mesh n°" << index << std::endl;
+
+	const aiMesh *mesh = assimpScene->mMeshes[index];
+	if(assimpScene->HasMaterials()) {
+		unsigned int matIndex = mesh->mMaterialIndex;
+		if(matIndex >= assimpScene->mNumMaterials) {
+			std::cerr << "Material index of mesh n°" << index << " is greater than the number of materials loaded." << std::endl;
+			return std::nullopt;
+		}
+
+		const aiMaterial *mat = assimpScene->mMaterials[matIndex];
+
+		std::cout << "Loading material n°" << matIndex << "..." << std::endl;
+		if (mat->GetTextureCount(aiTextureType_DIFFUSE) > 0)
+		{
+			aiString Path;
+
+			if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &Path, NULL, NULL, NULL, NULL, NULL) == AI_SUCCESS)
+			{
+				auto fullPath = path.parent_path().append(Path.data);
+				auto tex = scene.getTexture(fullPath);
+				if(tex) {
+					texture = tex.value();
+				}
+				else {
+					std::cout << "Loading texture " << fullPath << "..." << std::endl;
+					texture = scene.loadTextureFromFile(fullPath, fullPath).value();
+				}
+			}
+		}
+	}
+
+	auto rawmodel = std::make_shared<RawModel>(mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices);
+
+	if (mesh->HasPositions())
+	{
+		rawmodel->addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), 0, { Attribute::FLOAT, Attribute::VEC3, 0 });
+	}
+	if (mesh->HasNormals())
+	{
+		rawmodel->addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), 1, NORMALS_3D);
+	}
+	// TODO: Manage multitextured models
+	if (mesh->HasTextureCoords(0))
+	{
+		if(mesh->mNumUVComponents[0] != 2) {
+			std::cerr << "Only 2D UVs are supported for models" << std::endl;
+			return std::nullopt;
+		}
+		std::vector<glm::vec2> uvs;
+		for(unsigned k = 0; k < mesh->mNumVertices; k++)
+			uvs.push_back(glm::vec2(mesh->mTextureCoords[0][k].x, mesh->mTextureCoords[0][k].y));
+		rawmodel->addBuffer(std::span(uvs), 2, TEXCOORDS);
+	}
+	if (mesh->HasFaces())
+	{
+		std::vector<unsigned int> elements;
+		for (unsigned j = 0; j < mesh->mNumFaces; j++)
+		{
+			elements.push_back(mesh->mFaces[j].mIndices[0]);
+			elements.push_back(mesh->mFaces[j].mIndices[1]);
+			elements.push_back(mesh->mFaces[j].mIndices[2]);
+		}
+		rawmodel->setElementBuffer(std::span(elements));
+	}
+
+	model = std::make_shared<Model>(rawmodel, basicModelShader);
+	if(texture)
+		model->addTexture(texture);
+	return model;
+}
+
+std::optional<Collection<Model>> ModelLoaderImpl::loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene)
+{
+	Collection<Model> models(assimpScene->mNumMeshes);
+	if (assimpScene->HasMeshes())
+	{
+		std::cout << assimpScene->mNumMeshes << " meshes to load." << std::endl;
+		for (unsigned i = 0; i < assimpScene->mNumMeshes; i++)
+		{
+			auto model = loadNthModelFromScene(path, scene, assimpScene, i);
+			if(!model)
+				return std::nullopt;
+			models[i] = model.value();
+		}
+	}
+	return models;
+}
+
+/* std::optional<Collection<Model>> ModelLoader::loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene)
+{
+	
 
 	Collection<Texture> textures(assimpScene->mNumMaterials);
 	Collection<Model> meshes(assimpScene->mNumMeshes);
@@ -94,8 +201,6 @@ Opt<SceneNode> ModelLoader::loadFromScene(SceneManager& scene, std::filesystem::
 					}
 				}
 			}
-			else
-				std::cout << "Material n°" << i << " doesn't have a diffuse texture." << std::endl;
 		}
 	}
 
@@ -151,12 +256,73 @@ Opt<SceneNode> ModelLoader::loadFromScene(SceneManager& scene, std::filesystem::
 				meshes[i]->addTexture(textures[mesh->mMaterialIndex]);
 		}
 	}
+	return meshes;
+} */
+
+void copyNodesWithMeshes(
+	SceneManager& scene,
+	Collection<Model> const& models,
+	aiNode *node,
+	std::shared_ptr<SceneNode> parentNode)
+{
+	aiVector3D scaling, position;
+	aiQuaternion rotation;
+
+	node->mTransformation.Decompose(scaling, rotation, position);
+	parentNode->setTransformations(
+		{position.x, position.y, position.z},
+		{rotation.x, rotation.y, rotation.z, rotation.w},
+		{scaling.x, scaling.y, scaling.z}
+	);
+
+	for (unsigned i = 0; i < node->mNumMeshes; i++) {
+		parentNode->addModel(models[node->mMeshes[i]]);
+	}
+
+	// continue for all child nodes
+	for (unsigned i = 0; i < node->mNumChildren; i++) {
+		auto childNode = scene.createSceneNode(node->mChildren[i]->mName.C_Str(), true).value();
+		parentNode->addChild(childNode);
+		copyNodesWithMeshes(scene, models, node->mChildren[i], childNode);
+	}
+}
+
+Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesystem::path const &path)
+{
+	const aiScene* assimpScene = ModelLoaderImpl::getInstance().loadSceneFromFile(path);
+	if(!assimpScene)
+		return std::nullopt;
+	// Now we can access the file's contents.
+
+	auto models = ModelLoaderImpl::loadModelsFromScene(path, scene, assimpScene);
+	if(!models)
+		return std::nullopt;
 
 	aiNode* assimpRootNode = assimpScene->mRootNode;
 	auto rootNode = scene.createSceneNode(assimpRootNode->mName.C_Str(), true).value();
-	copyNodesWithMeshes(scene, meshes, assimpRootNode, rootNode);
+	copyNodesWithMeshes(scene, models.value(), assimpRootNode, rootNode);
 
 	return rootNode;
+}
+
+std::optional<Collection<Model>> ModelLoader::loadModelsFromFile(SceneManager &scene, std::filesystem::path const &path)
+{
+	const aiScene* assimpScene = ModelLoaderImpl::getInstance().loadSceneFromFile(path);
+	if(!assimpScene)
+		return std::nullopt;
+	// Now we can access the file's contents.
+
+	return ModelLoaderImpl::loadModelsFromScene(path, scene, assimpScene);
+}
+
+Opt<Model> ModelLoader::loadNthModelFromFile(SceneManager &scene, std::filesystem::path const &path, unsigned int index)
+{
+	const aiScene* assimpScene = ModelLoaderImpl::getInstance().loadSceneFromFile(path);
+	if(!assimpScene)
+		return std::nullopt;
+	// Now we can access the file's contents.
+
+	return ModelLoaderImpl::loadNthModelFromScene(path, scene, assimpScene, index);
 }
 
 } // namespace plp

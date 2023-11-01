@@ -1,5 +1,6 @@
 #include "SceneManager.hpp"
 #include "Textures/Texture2D.hpp"
+#include "ModelLoader.hpp"
 
 namespace plp
 {
@@ -13,7 +14,7 @@ Opt<Texture> SceneManager::getTexture(std::string const &name) const
 
 Opt<SceneNode> SceneManager::loadSceneFromFile(std::filesystem::path const &path)
 {
-	return model_loader.loadFromFile(*this, path);
+	return ModelLoader::loadSceneFromFile(*this, path);
 }
 
 Opt<Texture2D> SceneManager::loadTextureFromFile(std::string const &name, std::filesystem::path const &filename)
@@ -142,12 +143,12 @@ Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
 
 void SceneManager::render() const
 {
-	std::cout << "BEGIN RENDER" << std::endl;
+	// std::cout << "BEGIN RENDER" << std::endl;
 	for(auto const& [name, infos]: nodes) {
 		if(!infos.shouldRender)
 			continue;
 		auto parent = infos.node->getParent();
-		std::cout << "RENDER NODE : " << name << " (" << infos.node->childrenCount() << " child nodes, "<< infos.node->modelCount() << " models, parent = \"" << (parent ? parent->getName() : "[NONE]") << "\")" << std::endl;
+		// std::cout << "RENDER NODE : " << name << " (" << infos.node->childrenCount() << " child nodes, "<< infos.node->modelCount() << " models, parent = \"" << (parent ? parent->getName() : "[NONE]") << "\")" << std::endl;
 		infos.node->renderMeshes();
 	}
 	if(skybox)

@@ -6,12 +6,12 @@
 
 #include "Camera.hpp"
 #include "Skybox.hpp"
-#include "ModelLoader.hpp"
 #include "Utils.hpp"
 #include "Model.hpp"
 #include "TransformFeedbackParticleSystem.hpp"
 #include "NameGenerator.hpp"
 #include "LightManager.hpp"
+#include "ModelLoader.hpp"
 
 namespace plp
 {
@@ -28,7 +28,6 @@ public:
 		std::shared_ptr<SceneNode> node;
 		bool shouldRender = true;
 	};
-	
 
 	SceneManager() = default;
 
@@ -89,7 +88,6 @@ protected:
 	std::unordered_map<std::string, SceneNodeInfos> nodes;
 
 	NameGenerator name_gen;
-	ModelLoader model_loader;
 
 };
 

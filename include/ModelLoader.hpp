@@ -1,30 +1,31 @@
 #ifndef MODELLOADER_HPP
 #define MODELLOADER_HPP
 
-#include <assimp/Importer.hpp>      // C++ importer interface
-#include <assimp/scene.h>           // Output data structure
-#include <assimp/postprocess.h>     // Post processing flags
-
-#include <filesystem>
-
 #include "SceneNode.hpp"
-#include "SceneManager.hpp"
+#include "Utils.hpp"
+#include "Model.hpp"
 
 namespace plp
 {
 
+class SceneManager;
+
 class ModelLoader
 {
+private:
+
+	ModelLoader();
 
 public:
 
-	[[nodiscard]] Opt<SceneNode> loadFromFile(SceneManager& scene, std::filesystem::path const& path);
+	[[nodiscard]] Opt<SceneNode> 
+	static loadSceneFromFile(SceneManager &scene, std::filesystem::path const &path);
 
-private:
+	[[nodiscard]] std::optional<Collection<Model>>
+	static loadModelsFromFile(SceneManager &scene, std::filesystem::path const &path);
 
-	[[nodiscard]] Opt<SceneNode> loadFromScene(SceneManager& scene, std::filesystem::path const &path, const aiScene* assimpScene);
-	
-	Assimp::Importer importer;
+	[[nodiscard]] Opt<Model>
+	static loadNthModelFromFile(SceneManager &scene, std::filesystem::path const &path, unsigned int index);
 
 };
 

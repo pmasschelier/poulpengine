@@ -35,8 +35,10 @@ public:
 
 	RawModel(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
 
-	RawModel(RawModel&&) noexcept;
+	RawModel(RawModel&) = delete;
+	RawModel& operator=(RawModel&) = delete;
 
+	RawModel(RawModel&&) noexcept;
 	RawModel& operator=(RawModel&&) noexcept;
 
 	~RawModel();
@@ -45,36 +47,15 @@ private:
 
 	void addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride);
 
-	void addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0);
+	void addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0, std::size_t attribDivisor = 0);
 
 public:
 
-	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, Attribute const& attrib);
+	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, Attribute const& attrib, std::size_t attribDivisor = 0);
 
-	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, std::vector<Attribute> const& attribs);
+	void addBuffer(StaticBufferStorage<> const& buffer, GLuint bindingPoint, std::vector<Attribute> const& attribs, std::size_t attribDivisor = 0);
 
 	bool setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER> const& buffer);
-	
-	/* bool addFloatVertexAttribute(std::span<float> const& attributes, AttributeLayout layout = POSITIONS, GLuint size = 3);
-
-	template<glm::length_t L, std::size_t N>
-	bool addFloatVertexAttribute(std::span<glm::vec<L, float>, N> const& attributes, AttributeLayout layout = POSITIONS);
-
-	bool addFloatVertexAttribute(GLuint vbo, GLsizei nb_vertex, AttributeLayout layout = POSITIONS, GLuint size = 3);
-
-	bool addStreamingVertexAttribute(AttributeLayout layout = POSITIONS, GLuint size = 3);
-
-	bool updateStreamingVertexAttribute(std::span<float> const& attributes, AttributeLayout layout = POSITIONS);
-
-	template<glm::length_t L>
-	bool updateStreamingVertexAttribute(std::span<glm::vec<L, float>> const& attributes, AttributeLayout layout = POSITIONS);
-
-	template<glm::length_t L, std::size_t N>
-	bool addPatches(std::span<glm::vec<L, float>, N> vertices, GLint patchSize);
-
-	bool addElementBuffer(std::span<unsigned int> const& elements);
-
-	bool addElementBuffer(GLuint ebo, GLsizei nb_elements); */
 
 	void setNbVerticesToDraw(std::size_t);
 
