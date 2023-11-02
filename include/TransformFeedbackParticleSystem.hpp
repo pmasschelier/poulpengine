@@ -105,10 +105,11 @@ public:
 	template<typename T>
 	bool setParameter(std::string const& name, T value)
 	{
+		auto& params_ptr = params_ubo->map();
 		auto it = offset_map.find(name);
 		if(it == offset_map.end())
 			return false;
-		std::memcpy(params_ptr + it->second, &value, sizeof(T));
+		std::memcpy(&params_ptr[it->second], &value, sizeof(T));
 		return true;
 	}
 
@@ -149,9 +150,9 @@ protected:
 	std::pair<RawModel, RawModel> renderVAO;
 
 	std::map<std::string, std::size_t> offset_map;
-	std::byte* params_ptr = nullptr;
+	std::span<std::byte>::iterator params_ptr;
 
-	std::unique_ptr<StaticBufferStorage<UNIFORM_BUFFER>> params_ubo = nullptr;
+	std::unique_ptr<StaticBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>> params_ubo = nullptr;
 
 	std::size_t maxParticleCount{}; // Holds maximal number of particles stored in the VBOs
 	std::size_t nbParticles{1};		// Holds current number of particles stored

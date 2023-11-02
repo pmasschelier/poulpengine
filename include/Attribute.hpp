@@ -7,6 +7,8 @@
 #include <numeric>
 #include <utility>
 
+#include "Utils.hpp"
+
 namespace plp
 {
 
@@ -52,7 +54,7 @@ struct Attribute
 		return width * sizeOf(type);
 	}
 
-	[[nodiscard]] constexpr static std::size_t sizeOf(Type type)
+	constexpr static std::size_t sizeOf(Type type)
 	{
 		if(BYTE == type || UNSIGNED_BYTE == type) return 1;
 		if(SHORT == type || UNSIGNED_SHORT == type || HALF_FLOAT == type) return 2;
@@ -61,7 +63,7 @@ struct Attribute
 		std::unreachable();
 	}
 
-	[[nodiscard]] constexpr std::size_t alignOf()
+	constexpr std::size_t alignOf()
 	{
 		if(Attribute::VEC3 == width)
 			return Attribute::VEC4 * sizeOf(type);
@@ -69,16 +71,32 @@ struct Attribute
 	}
 
 	template<std::size_t Rows, Width Column>
-	[[nodiscard]] constexpr std::array<Attribute, Rows> static matrixFloat(unsigned int index) {
+	constexpr std::array<Attribute, Rows> static matrixFloat(unsigned int index) {
 		std::array<Attribute, Rows> ret;
 		for(std::size_t i = 0; i < Rows; i++)
 			ret[i] = Attribute { FLOAT, Column, index + i };
 		return ret;
 	}
 
-	[[nodiscard]] constexpr static bool isInteger(Type type)
+	constexpr static bool isInteger(Type type)
 	{
 		return !(FIXED == type || HALF_FLOAT == type || FLOAT == type || DOUBLE == type);
+	}
+
+	constexpr std::string_view typeStr() const
+	{
+		switch(type) {
+			CASE_VALUE(BYTE);
+			CASE_VALUE(UNSIGNED_BYTE);
+			CASE_VALUE(SHORT);
+			CASE_VALUE(UNSIGNED_SHORT);
+			CASE_VALUE(INT);
+			CASE_VALUE(UNSIGNED_INT);
+			CASE_VALUE(FIXED);
+			CASE_VALUE(HALF_FLOAT);
+			CASE_VALUE(FLOAT);
+			CASE_VALUE(DOUBLE);
+		}
 	}
 
 	template <std::input_iterator Iter, 

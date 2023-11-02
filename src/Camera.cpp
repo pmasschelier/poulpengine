@@ -17,7 +17,8 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
     m_ratio(ratio),
     m_nearClipping(nearClipping),
     m_farClipping(farClipping),
-	ubo(sizeof(CameraUniformData), BUFFER_WRITE_COHERENT)
+	ubo(sizeof(CameraUniformData)),
+	mappedUBO(ubo.map())
 {
 	position = pos;
 	projection = glm::perspective(glm::radians(m_FOV), m_ratio, m_nearClipping, m_farClipping);
@@ -25,7 +26,7 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	projectionView = projection * view;
 
 	ubo.bind(ShaderProgram::CAMERA);
-	mappedUBO = reinterpret_cast<CameraUniformData*>(ubo.map());
+	// mappedUBO = reinterpret_cast<CameraUniformData*>(ubo.map());
 	mappedUBO->position = position;
 	mappedUBO->projection = projection;
 	mappedUBO->view = view;

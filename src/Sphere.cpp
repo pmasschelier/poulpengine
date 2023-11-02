@@ -133,8 +133,6 @@ std::shared_ptr<RawModel> createTexturedSphere(unsigned short meridians, unsigne
 	model->addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
 	model->setElementBuffer(std::span(elements));
 
-	model->printAttributes();
-
 	return model;
 }
 

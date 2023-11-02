@@ -36,8 +36,6 @@ constexpr std::tuple<ShaderObject::Type, std::string_view, std::string_view> get
 	}
 }
 
-#define CASE_VALUE(a) case a: return #a
-
 constexpr std::string_view printShaderType(GLenum type) {
 	switch(type) {
 	CASE_VALUE(GL_VERTEX_SHADER);

@@ -58,8 +58,8 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 		std::cout << p.name << " align = " << baseAlignement << " offset = " << p.offset << " end = " << offset << std::endl;
 	}
 
-	params_ubo = std::make_unique<StaticBufferStorage<UNIFORM_BUFFER>>(offset, BUFFER_WRITE_COHERENT);
-	params_ptr = params_ubo->map();
+	params_ubo = std::make_unique<StaticBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>>(offset);
+	auto& params_ptr = params_ubo->map();
 
 	if (!ShaderBuilder::loadCommonModule("/common/random.glsl", RANDOM_GLSL_SOURCE))
 		return false;
@@ -116,7 +116,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData * data)
 {
 	// Can't render if system is not initialized
-	if (status == UNINITIALIZED)
+	if (status == UNINITIALIZED || status == INITIALIZED)
 		return;
 
 	TextureBinder texture_binder(*texture);

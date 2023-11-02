@@ -1,6 +1,7 @@
 #include "RawModel.hpp"
 
 #include <utility>
+#include <ranges>
 
 namespace plp {
 
@@ -45,26 +46,55 @@ RawModel::~RawModel()
 	glDeleteVertexArrays(1, &id);
 }
 
-void RawModel::addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride, unsigned int divisor)
+bool RawModel::checkAttributeIndex(unsigned index) const
+{
+	if(index == Attribute::DUMMY)
+		return true;
+	if(index >= getMaxVertexAttribs()) {
+		std::cerr << "Error: Array attrib index can't be greater than " << getMaxVertexAttribs() - 1 << std::endl;
+		return false;
+	}
+	auto it = std::find_if(attributes.cbegin(), attributes.cend(), 
+		[index](auto const& attr) { return index == attr.second.index; }
+	);
+	if(it != attributes.end()) {
+		std::cerr << "Attribute index " << it->second.index << "(Width: " << it->second.width << ", Type: " << it->second.typeStr() << ")" << " is already used in VAO n°" << id << std::endl;
+		return false;
+	}
+	return true;
+}
+
+bool RawModel::addBuffer(GLuint vbo, GLuint bindingPoint, unsigned int stride, unsigned int divisor)
 {
 #ifndef NDEBUG
-	if(bindingPoint >= getMaxVertexAttribBindings())
-		throw std::runtime_error("Array attrib binding can't be greater than " + std::to_string(getMaxVertexAttribBindings() - 1));
-	if(stride > getMaxVertexAttribStride())
-		throw std::runtime_error("Array attrib stride can't be greater than " + std::to_string(getMaxVertexAttribStride()));
+	if(bindingPoint >= getMaxVertexAttribBindings()) {
+		std::cerr << "Array attrib binding can't be greater than " << getMaxVertexAttribBindings() - 1 << std::endl;
+		return false;
+	}
+	if(stride > getMaxVertexAttribStride()) {
+		std::cerr << "Array attrib stride can't be greater than " << getMaxVertexAttribStride() << std::endl;
+		return false;
+	}
 #endif
 	constexpr auto OFFSET = 0;
 	glVertexArrayVertexBuffer(id, bindingPoint, vbo, OFFSET, stride);
 	glVertexArrayBindingDivisor(id, bindingPoint, divisor);
+	return true;
 }
 
-void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset)
+bool RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset)
 {
+	if(attrib.index == Attribute::DUMMY)
+		return true;
 #ifndef NDEBUG
-	if(attrib.index >= getMaxVertexAttribs())
-		throw std::runtime_error("Array attrib index can't be greater than " + std::to_string(getMaxVertexAttribs() - 1));
-	if(relativeOffset > getMaxVertexAttribRelativeOffset())
-		throw std::runtime_error("Array attrib relative offset can't be greater than " + std::to_string(getMaxVertexAttribRelativeOffset()));
+	if(!checkAttributeIndex(attrib.index)) {
+		std::cerr << "Error: Invalid VBO attribute (width = " << attrib.width << ", type = " << attrib.typeStr() << ", index = " << attrib.index << ")" << std::endl;
+		return false;
+	}
+	if(relativeOffset > getMaxVertexAttribRelativeOffset()) {
+		std::cerr << "Error: Array attrib relative offset can't be greater than " << getMaxVertexAttribRelativeOffset() << std::endl;
+		return false;
+	}
 #endif
 	glEnableVertexArrayAttrib(id, attrib.index);
 	if(Attribute::isInteger(attrib.type))
@@ -74,55 +104,70 @@ void RawModel::addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint rel
 	else
 		glVertexArrayAttribFormat(id, attrib.index, attrib.width, attrib.type, GL_FALSE, relativeOffset);
 	glVertexArrayAttribBinding(id, attrib.index, vboIndex);
+	attributes.emplace(vboIndex, attrib);
+	return true;
 }
 
-void RawModel::addBuffer(StaticBufferStorage<>&& buffer, Attribute const &attrib, unsigned int attribDivisor)
+bool RawModel::addBuffer(StaticBufferStorage<>&& buffer, Attribute const &attrib, unsigned int attribDivisor)
 {
 	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attrib, attribDivisor);
 }
 
 
-void RawModel::addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor)
+bool RawModel::addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor)
 {
 	GLuint vboIndex = boundBuffers.size();
-	addBuffer(buffer->id, vboIndex, attrib.getByteSize(), attribDivisor);
-	addAttribute(vboIndex, attrib);
+	if(!addBuffer(buffer->id, vboIndex, attrib.getByteSize(), attribDivisor))
+		return false;
+	if(!addAttribute(vboIndex, attrib))
+		return false;
 	boundBuffers.push_back(buffer);
+	return true;
 }
 
-void RawModel::addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const &attribs, unsigned int attribDivisor)
+bool RawModel::addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const &attribs, unsigned int attribDivisor)
 {
 	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attribs, attribDivisor);
 }
 
-void RawModel::addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor)
+bool RawModel::addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor)
 {
+	bool alreadyUsed = false;
+	for(auto const& attr : attribs) {
+		if(!checkAttributeIndex(attr.index)) {
+			std::cerr << "Error: Invalid VBO attribute (width = " << attr.width << ", type = " << attr.typeStr() << ", index = " << attr.index << ")" << std::endl;
+			alreadyUsed = true;
+		}
+	}
+	if(alreadyUsed)
+		return false;
+	
 	GLuint vboIndex = boundBuffers.size();
 	GLsizei stride = Attribute::computeStride(attribs.begin(), attribs.end());
-	addBuffer(buffer->id, vboIndex, stride, attribDivisor);
+	if(!addBuffer(buffer->id, vboIndex, stride, attribDivisor))
+		return false;
+	boundBuffers.push_back(buffer);
+	
 	GLuint relativeOffset{};
 	for(auto& attr : attribs) {
-		if(attr.index != Attribute::DUMMY) {
-			addAttribute(vboIndex, attr, relativeOffset);
-			attributes.push_back(attr);
-		}
+		addAttribute(vboIndex, attr, relativeOffset);
 		relativeOffset += attr.getByteSize();
 	}
 	boundBuffers.push_back(buffer);
+	return true;
 }
 
 using ElementBuffer = StaticBufferStorage<ELEMENT_ARRAY_BUFFER>;
-bool RawModel::setElementBuffer(ElementBuffer&& buffer)
+void RawModel::setElementBuffer(ElementBuffer&& buffer)
 {
-	return setElementBuffer(std::make_shared<ElementBuffer>(std::forward<ElementBuffer>(buffer)));
+	setElementBuffer(std::make_shared<ElementBuffer>(std::forward<ElementBuffer>(buffer)));
 }
 
-bool RawModel::setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer)
+void RawModel::setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer)
 {
 	hasElementBuffer = true;
 	elements = buffer;
 	glVertexArrayElementBuffer(id, buffer->id);
-	return true;
 }
 
 void RawModel::setNbVerticesToDraw(std::size_t nb)
@@ -172,36 +217,6 @@ void RawModel::draw(TransformFeedbackObject const &tf) const
 	glBindVertexArray(id);
 	glDrawTransformFeedback(type, tf.getID());
 	glBindVertexArray(0);
-}
-
-std::optional<std::pair<unsigned int, Attribute>> RawModel::getAttribute(unsigned int index) const {
-	GLint bindingPoint{}, enabled{}, size{}, stride{}, type{}, normalized{}, integer{}, divisor{};
-
-	glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
-	if(!enabled) {
-		glBindVertexArray(0);
-		return std::nullopt;
-	}
-
-	glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING /* GL_VERTEX_BINDING_BUFFER */ , &bindingPoint);
-	glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_SIZE, &size);
-	// glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
-	glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type);
-	// glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &normalized);
-	// glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_INTEGER, &integer);
-	// glGetVertexArrayIndexediv(id, index, GL_VERTEX_ATTRIB_ARRAY_LONG, &long);
-
-	return std::make_pair(bindingPoint, Attribute {
-		.type = static_cast<Attribute::Type>(type),
-		.width = static_cast<Attribute::Width>(size),
-		.index = index
-	});
-}
-
-void RawModel::printAttributes() const {
-	/* for(auto attr : attributes) {
-		std::cout << "Attribute " << attr.index << ": bindingPoint = " << attr.first << ", size = " << attr.second.width << ", type = " << attr.second.type << std::endl;
-	} */
 }
 
 GLuint RawModel::getMaxVertexAttribs()

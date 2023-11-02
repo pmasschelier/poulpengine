@@ -159,8 +159,6 @@ bool ShaderProgram::bindUniformBlockToBindingPoint(const std::string& uniformBlo
 
 /// PRINT INFORMATIONS
 
-#define CASE_VALUE(a) case a: return #a
-
 static constexpr std::string_view printValue(GLint value) {
 	/// @see https://registry.khronos.org/OpenGL/specs/gl/glspec46.core.pdf#section.7.14
 	switch(value) {

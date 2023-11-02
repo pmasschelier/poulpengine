@@ -103,8 +103,8 @@ Text::Text(const Font& font, std::string string, unsigned int characterSize) :
 m_string(std::move(string)),
 m_font(&font),
 m_characterSize(characterSize),
-m_rawmodel(0),
-m_buffer(std::make_shared<StreamingBufferObject<>>())
+m_buffer(std::make_shared<StreamingBufferObject<>>()),
+m_rawmodel(0)
 {
 	m_rawmodel.addBuffer(m_buffer, {
 		{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },

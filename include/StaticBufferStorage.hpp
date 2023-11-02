@@ -3,6 +3,7 @@
 
 #include <GL/glew.h>
 
+#include <cassert>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -12,8 +13,6 @@
 #include <vector>
 
 namespace plp {
-
-class RawModel;
 
 enum BufferObjectType {
 	ARRAY_BUFFER =  GL_ARRAY_BUFFER,
@@ -32,6 +31,8 @@ enum BufferObjectType {
 	SHADER_STORAGE_BUFFER =  GL_SHADER_STORAGE_BUFFER
 };
 
+template<BufferObjectType K>
+constexpr bool is_bindable = K == ATOMIC_COUNTER_BUFFER || K == TRANSFORM_FEEDBACK_BUFFER || K == UNIFORM_BUFFER || K == SHADER_STORAGE_BUFFER;
 
 // -------------- STORAGE SPECIFIC FLAGS --------------
 constexpr std::uint16_t DYNAMIC_STORAGE_BIT = GL_DYNAMIC_STORAGE_BIT;
@@ -54,7 +55,23 @@ constexpr std::uint16_t MAPPING_FLAGS_MASK = MAP_READ_BIT | MAP_WRITE_BIT | MAP_
 constexpr std::uint16_t BUFFER_WRITE_COHERENT = MAP_WRITE_BIT | MAP_PERSISTENT_BIT | MAP_COHERENT_BIT;
 constexpr std::uint16_t BUFFER_READ_COHERENT = MAP_READ_BIT | MAP_PERSISTENT_BIT | MAP_COHERENT_BIT;
 
-template<BufferObjectType K = ARRAY_BUFFER>
+template<std::uint16_t FLAGS>
+constexpr bool coherent_storage_flags =
+	((FLAGS & (MAP_READ_BIT | MAP_WRITE_BIT) || !(FLAGS & MAP_PERSISTENT_BIT))) && // On the one hand we need R/W flags to have persistence
+	(FLAGS & MAP_PERSISTENT_BIT || !(FLAGS & MAP_COHERENT_BIT)); // On the other hand we need persistence to have coherence
+
+template<std::uint16_t FLAGS>
+constexpr bool flags_allow_mapping =
+	(FLAGS & (MAP_READ_BIT | MAP_WRITE_BIT)) && // MAP_READ_BIT or MAP_WRITE_BIT should be set
+	!(FLAGS & MAP_READ_BIT && (FLAGS & MAP_INVALIDATE_RANGE_BIT | MAP_INVALIDATE_BUFFER_BIT | MAP_UNSYNCHRONIZED_BIT)) && // if M
+	(FLAGS & MAP_WRITE_BIT || !(FLAGS & MAP_FLUSH_EXPLICIT_BIT));
+
+template<std::uint16_t FLAGS>
+constexpr bool flags_allow_writing = FLAGS & MAP_WRITE_BIT;
+
+class RawModel;
+
+template<BufferObjectType K = ARRAY_BUFFER, typename S = std::byte, std::uint16_t F = 0> requires coherent_storage_flags<F>
 class StaticBufferStorage
 {
 
@@ -66,53 +83,33 @@ protected:
 
 public:
 
-	static void checkStorageFlags(std::uint16_t flags)
+	template<typename T, std::size_t N>
+	StaticBufferStorage(std::span<T, N> const& data)
 	{
-		if((flags & MAP_PERSISTENT_BIT) && !((flags & MAP_READ_BIT) || (flags & MAP_WRITE_BIT)))
-			throw std::invalid_argument("Error: MAP_PERSISTENT_BIT should always be used in combination with MAP_READ_BIT or MAP_WRITE_BIT when creating a buffer storage.");
-		if((flags & MAP_COHERENT_BIT) && !(flags & MAP_PERSISTENT_BIT))
-			throw std::invalid_argument("Error: MAP_COHERENT_BIT should always be used in combination with MAP_PERSISTENT_BIT.");
+		create(data.size_bytes(), data.data());
 	}
 
-	static void allowMapping(std::uint16_t flags) {
-		if(!(flags & MAP_READ_BIT) && !(flags & MAP_WRITE_BIT))
-			throw std::logic_error("Error: Attempt to map a buffer without MAP_READ_BIT or MAP_WRITE_BIT set.");
-		if((flags & MAP_READ_BIT) && (flags & MAP_INVALIDATE_RANGE_BIT) && (flags & MAP_INVALIDATE_BUFFER_BIT) && (flags & MAP_UNSYNCHRONIZED_BIT))
-			throw std::logic_error("Error: Attempt to map a buffer with MAP_READ_BIT set and one of (MAP_INVALIDATE_RANGE_BIT, MAP_INVALIDATE_BUFFER_BIT, MAP_UNSYNCHRONIZED_BIT) bits set.");
-		if((flags & MAP_FLUSH_EXPLICIT_BIT) && !(flags & MAP_WRITE_BIT))
-			throw std::logic_error("Error: Attempt to map a buffer with MAP_FLUSH_EXPLICIT_BIT bit set while MAP_WRITE_BIT is not set.");
+	StaticBufferStorage(std::size_t sizeBytes)
+	{
+		create(sizeBytes, nullptr);
 	}
 
 	template<typename T, std::size_t N>
-	StaticBufferStorage(std::span<T, N> const& data, std::uint16_t flags = 0)
-	{
-		create(data.size_bytes(), data.data(), flags);
-	}
-
-	StaticBufferStorage(std::size_t sizeBytes, std::uint16_t flags = 0)
-	{
-		create(sizeBytes, nullptr, flags);
-	}
-
-	template<typename T, std::size_t N>
-	StaticBufferStorage(std::size_t sizeBytes, std::span<T, N> const& data, std::uint16_t flags = 0)
+	StaticBufferStorage(std::size_t sizeBytes, std::span<T, N> const& data)
 	{
 		std::vector<std::byte> bytes;
 		auto data_bytes = std::as_bytes(data);
 		bytes.assign(data_bytes.begin(), data_bytes.end());
 		bytes.resize(sizeBytes);
-		create(bytes.size(), bytes.data(), flags);
+		create(bytes.size(), bytes.data());
 	}
 
 private:
 
-	void create(GLsizeiptr sizeBytes, const void* data, std::uint16_t flags)
+	void create(GLsizeiptr sizeBytes, const void* data)
 	{
-#ifndef NDEBUG
-		checkStorageFlags(flags);
-#endif
 		glCreateBuffers(1, &id);
-		glNamedBufferStorage(id, sizeBytes, data, flags & STORAGE_FLAGS_MASK);
+		glNamedBufferStorage(id, sizeBytes, data, F & STORAGE_FLAGS_MASK);
 		this->sizeBytes = sizeBytes;
 		this->flags = flags;
 	}
@@ -137,29 +134,16 @@ public:
 
 	~StaticBufferStorage()
 	{
-		if(glIsBuffer(id))
-			glDeleteBuffers(1, &id);
+		glDeleteBuffers(1, &id);
 	}
 
-	void bind(GLuint index) const
+	void bind(GLuint index) const requires is_bindable<K>
 	{
-		static_assert(
-			K == ATOMIC_COUNTER_BUFFER ||
-			K == TRANSFORM_FEEDBACK_BUFFER ||
-			K == UNIFORM_BUFFER ||
-			K == SHADER_STORAGE_BUFFER, 
-			"Only ATOMIC_COUNTER_BUFFER, TRANSFORM_FEEDBACK_BUFFER, UNIFORM_BUFFER, SHADER_STORAGE_BUFFER can be bound to indexed targets.");
 		glBindBufferBase(K, index, id);
 	}
 
-	void bind(GLuint index, std::function<void()> const& action, bool save = false) const
+	void bind(GLuint index, std::function<void()> const& action, bool save = false) const requires is_bindable<K>
 	{
-		static_assert(
-			K == ATOMIC_COUNTER_BUFFER ||
-			K == TRANSFORM_FEEDBACK_BUFFER ||
-			K == UNIFORM_BUFFER ||
-			K == SHADER_STORAGE_BUFFER, 
-			"Only ATOMIC_COUNTER_BUFFER, TRANSFORM_FEEDBACK_BUFFER, UNIFORM_BUFFER, SHADER_STORAGE_BUFFER can be bound to indexed targets.");
 		GLint saved{};
 		if(save)
 			glGetIntegeri_v(K, index, &saved);
@@ -168,16 +152,55 @@ public:
 		glBindBufferBase(K, index, saved);
 	}
 
-	std::byte* map() {
-#ifndef NDEBUG
-		allowMapping(flags);
-#endif
-		return reinterpret_cast<std::byte*>(glMapNamedBufferRange(id, 0, sizeBytes, flags & MAPPING_FLAGS_MASK));
+
+
+	class UnMapper {
+	
+		GLuint id;
+
+	public:
+
+		UnMapper(GLuint id = 0) : id(id) {}
+
+		UnMapper(UnMapper&) = delete;
+		UnMapper& operator=(UnMapper&) = delete;
+
+		UnMapper(UnMapper&& other) = default;
+		UnMapper& operator=(UnMapper&&) = default;
+
+		void swap(UnMapper& other)
+		{
+			std::swap(id, other.id);
+		}
+	
+		void operator()(std::remove_extent_t<S>*) {
+			if(glIsBuffer(id))
+				glUnmapNamedBuffer(id);
+		}
+	};
+
+	using ConstMappedPtr = std::unique_ptr<const S, UnMapper>;
+
+	const ConstMappedPtr& map() requires flags_allow_mapping<F> && (!flags_allow_writing<F>) {
+		if(!data)
+			mapBuffer();
+		assert(data);
+		return data;
 	}
 
-	void unmap() {
-		if(mapped) glUnmapNamedBuffer(id);
+	using MappedPtr = std::unique_ptr<S, UnMapper>;
+	
+	const MappedPtr& map() requires flags_allow_mapping<F> && flags_allow_writing<F> {
+		if(!data)
+			mapBuffer();
+		assert(data);
+		return data;
 	}
+
+	/* void unmap() {
+		assert((mapped, "Error: Can't unmap a non-mapped buffer."));
+		data.reset();
+	} */
 
 	GLuint getID() const
 	{
@@ -191,12 +214,28 @@ public:
 
 protected:
 
+	void mapBuffer() {
+		void* void_ptr = glMapNamedBufferRange(id, 0, sizeBytes, F & MAPPING_FLAGS_MASK);
+		assert(void_ptr);
+		MappedPtr ptr (
+			reinterpret_cast<std::remove_extent_t<S>*>(void_ptr),
+			UnMapper(id)
+		);
+		assert(ptr);
+		data.swap(ptr);
+		assert(data);
+		assert(!ptr);
+	}
+
 	GLuint id;
 	std::size_t sizeBytes{};
 	std::uint16_t flags;
 
 private:
+
 	bool mapped = false;
+
+	MappedPtr data = nullptr;
 
 };
 

@@ -105,8 +105,9 @@ private:
     float m_ratio;
     float m_nearClipping, m_farClipping;
 
-	CameraUniformData* mappedUBO;
-	StaticBufferStorage<UNIFORM_BUFFER> ubo;
+	using CameraUniformBlock = StaticBufferStorage<UNIFORM_BUFFER, CameraUniformData, BUFFER_WRITE_COHERENT>;
+	CameraUniformBlock ubo;
+	const CameraUniformBlock::MappedPtr& mappedUBO;
 };
 
 }

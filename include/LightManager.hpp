@@ -52,8 +52,9 @@ private:
 
 	std::vector<Light> lights;
 
-	StaticBufferStorage<UNIFORM_BUFFER> ubo;
-	LightsUniformData* m_mappedUBO{};
+	using LightManagerUniformBlock = StaticBufferStorage<UNIFORM_BUFFER, LightsUniformData, BUFFER_WRITE_COHERENT>;
+	LightManagerUniformBlock ubo;
+	const LightManagerUniformBlock::MappedPtr& mappedUBO;
 };
 
 } // namespace plp

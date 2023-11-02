@@ -32,6 +32,8 @@ int main(void)
 
 	plp::ShaderProgram::implementationLimits(std::cout);
 
+	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
+
 	auto vert = plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE);
 	vert->outputProperties(std::cout);
 	builder.addShader(vert);

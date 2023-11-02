@@ -175,7 +175,8 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire() {
 	using namespace plp;
 
 	auto fire_tex = std::make_shared<Texture2D>();
-	fire_tex->loadFromFile("resources/textures/particles/fire.bmp");
+	if(!fire_tex->loadFromFile("resources/textures/particles/fire.bmp"))
+		throw new std::runtime_error("fire.png couldn't be loaded.");
 
 	auto fire = std::make_shared<plp::TransformFeedbackParticleSystem>();
 	fire->init({
@@ -227,7 +228,8 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow() {
 	using namespace plp;
 
 	auto snow_tex = std::make_shared<Texture2D>();
-	snow_tex->loadFromFile("resources/textures/particles/snowflakes.bmp");
+	if(!snow_tex->loadFromFile("resources/textures/particles/snowflakes.bmp"))
+		throw new std::runtime_error("snowflakes.bmp couldn't be loaded.");
 
 	auto snow = std::make_shared<plp::TransformFeedbackParticleSystem>();
 	snow->init({

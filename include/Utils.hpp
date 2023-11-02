@@ -9,6 +9,8 @@
 
 #include <GL/glew.h>
 
+#define CASE_VALUE(a) case a: return #a
+
 namespace plp
 {
 

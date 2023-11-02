@@ -9,6 +9,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <map>
 #include <set>
 
 namespace plp {
@@ -43,17 +44,17 @@ public:
 
 	~RawModel();
 
-	void addBuffer(StaticBufferStorage<>&& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
+	bool addBuffer(StaticBufferStorage<>&& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
 
-	void addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
+	bool addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
 
-	void addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
+	bool addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
 
-	void addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
+	bool addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
 
-	bool setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER>&& buffer);
+	void setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER>&& buffer);
 
-	bool setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer);
+	void setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer);
 
 	void setNbVerticesToDraw(std::size_t);
 
@@ -66,10 +67,6 @@ public:
 	void draw(std::size_t instanceCount = 1) const;
 
 	void draw(TransformFeedbackObject const& tf) const;
-
-	std::optional<std::pair<unsigned int, Attribute>> getAttribute(unsigned int index) const;
-
-	void printAttributes() const;
 
 	/**
 	 * @brief Returns the maximum value for a vertex atribute's index
@@ -86,9 +83,11 @@ public:
 
 private:
 
-	void addBuffer(GLuint vbo, GLuint bindingPoint, GLsizei stride, unsigned int attribDivisor = 0);
+	bool checkAttributeIndex(unsigned index) const;
 
-	void addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0);
+	[[nodiscard]] bool addBuffer(GLuint vbo, GLuint bindingPoint, unsigned int stride, unsigned int attribDivisor = 0);
+
+	[[nodiscard]] bool addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0);
 	
 	GLuint id{};
 
@@ -99,7 +98,7 @@ private:
 	bool hasElementBuffer = false;
 	bool isPatches = false;
 
-	std::vector<Attribute> attributes;
+	std::multimap<unsigned int, Attribute> attributes;
 	std::vector<SharedBuffer<>> boundBuffers;
 	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements;
 };
