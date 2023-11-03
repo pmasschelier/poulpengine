@@ -71,7 +71,8 @@ constexpr bool flags_allow_writing = FLAGS & MAP_WRITE_BIT;
 
 class RawModel;
 
-template<BufferObjectType K = ARRAY_BUFFER, typename S = std::byte, std::uint16_t F = 0> requires coherent_storage_flags<F>
+template<BufferObjectType K = ARRAY_BUFFER, typename S = std::byte, std::uint16_t F = 0>
+requires coherent_storage_flags<F>
 class StaticBufferStorage
 {
 
@@ -97,9 +98,8 @@ public:
 	template<typename T, std::size_t N>
 	StaticBufferStorage(std::size_t sizeBytes, std::span<T, N> const& data)
 	{
-		std::vector<std::byte> bytes;
 		auto data_bytes = std::as_bytes(data);
-		bytes.assign(data_bytes.begin(), data_bytes.end());
+		std::vector<std::byte> bytes(data_bytes.begin(), data_bytes.end());
 		bytes.resize(sizeBytes);
 		create(bytes.size(), bytes.data());
 	}
@@ -111,7 +111,6 @@ private:
 		glCreateBuffers(1, &id);
 		glNamedBufferStorage(id, sizeBytes, data, F & STORAGE_FLAGS_MASK);
 		this->sizeBytes = sizeBytes;
-		this->flags = flags;
 	}
 
 public:
@@ -121,14 +120,12 @@ public:
 
 	StaticBufferStorage(StaticBufferStorage&& other) noexcept :
 		id(std::exchange(other.id, 0)),
-		sizeBytes(std::exchange(other.sizeBytes, 0)),
-		flags(std::exchange(other.flags, 0)) {}
+		sizeBytes(std::exchange(other.sizeBytes, 0)) {}
 
 	StaticBufferStorage& operator=(StaticBufferStorage&& other) noexcept
 	{
 		id = std::exchange(other.id, 0);
 		sizeBytes = std::exchange(other.sizeBytes, 0);
-		flags = std::exchange(other.flags, 0);
 		return *this;
 	}
 
@@ -151,8 +148,6 @@ public:
 		action();
 		glBindBufferBase(K, index, saved);
 	}
-
-
 
 	class UnMapper {
 	
@@ -197,11 +192,6 @@ public:
 		return data;
 	}
 
-	/* void unmap() {
-		assert((mapped, "Error: Can't unmap a non-mapped buffer."));
-		data.reset();
-	} */
-
 	GLuint getID() const
 	{
 		return id;
@@ -216,24 +206,17 @@ protected:
 
 	void mapBuffer() {
 		void* void_ptr = glMapNamedBufferRange(id, 0, sizeBytes, F & MAPPING_FLAGS_MASK);
-		assert(void_ptr);
 		MappedPtr ptr (
 			reinterpret_cast<std::remove_extent_t<S>*>(void_ptr),
 			UnMapper(id)
 		);
-		assert(ptr);
 		data.swap(ptr);
-		assert(data);
-		assert(!ptr);
 	}
 
 	GLuint id;
 	std::size_t sizeBytes{};
-	std::uint16_t flags;
 
 private:
-
-	bool mapped = false;
 
 	MappedPtr data = nullptr;
 

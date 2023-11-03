@@ -14,8 +14,7 @@
 namespace plp
 {
 
-TransformFeedbackParticleSystem::TransformFeedbackParticleSystem() : updateVAO(RawModel(1, POINTS), RawModel(0, POINTS)),
-																		renderVAO(RawModel(1, POINTS), RawModel(0, POINTS))
+TransformFeedbackParticleSystem::TransformFeedbackParticleSystem()
 {
 }
 
@@ -126,6 +125,14 @@ void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 in
 	glDepthMask(GL_FALSE);
 	renderShader->setUniform("model", modelMatrix);
 
+	std::cout << "----------- RENDER ------------" << std::endl;
+	std::cout << "RenderVAO (READ): " << renderVAO.first.getID() << std::endl;
+	std::cout << "RenderVAO (WRITE): " << renderVAO.second.getID() << std::endl;
+	std::cout << "UpdateVAO (READ): " << updateVAO.first.getID() << std::endl;
+	std::cout << "UpdateVAO (WRITE): " << updateVAO.second.getID() << std::endl;
+	std::cout << "Buffer (READ): " << buffers.first->getID() << std::endl;
+	std::cout << "Buffer (WRITE): " << buffers.second->getID() << std::endl;
+
 	renderShader->bind([this]() {
 		renderVAO.first.draw(updateShader->getTransformFeedBackObject()); 
 	});
@@ -157,17 +164,27 @@ void TransformFeedbackParticleSystem::updateParticles(const float elapsedTime)
 
 	updateShader->getTransformFeedBackObject().setBuffer(buffers.second);
 
+	std::cout << "----------- UPDATE ------------" << std::endl;
+	std::cout << "RenderVAO (READ): " << renderVAO.first.getID() << std::endl;
+	std::cout << "RenderVAO (WRITE): " << renderVAO.second.getID() << std::endl;
+	std::cout << "UpdateVAO (READ): " << updateVAO.first.getID() << std::endl;
+	std::cout << "UpdateVAO (WRITE): " << updateVAO.second.getID() << std::endl;
+	std::cout << "Buffer (READ): " << buffers.first->getID() << std::endl;
+	std::cout << "Buffer (WRITE): " << buffers.second->getID() << std::endl;
+
+
 	// Update particles with special update shader program and also observe how many particles have been written
 	// Discard rasterization - we don't want to render this, it's only about updating
 	Enabler enabler(GL_RASTERIZER_DISCARD);
 
-	params_ubo->bind(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS, [this]()
-						{ updateShader->bind([this]()
-											{
-		if(status == INITIALIZED)
-			updateVAO.first.draw();
-		else
-			updateVAO.first.draw(updateShader->getTransformFeedBackObject()); }); });
+	params_ubo->bind(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS, [this]() {
+		updateShader->bind([this]() {
+			if(status == INITIALIZED)
+				updateVAO.first.draw();
+			else
+				updateVAO.first.draw(updateShader->getTransformFeedBackObject());
+		}); 
+	});
 
 	// Swap read / write buffers for the next frame
 	swapBuffers();
@@ -202,12 +219,12 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
 
 	buffers.first = std::make_shared<StaticBufferStorage<>>(bufferByteSize, std::span(&initialGeneratorType, 1));
 	buffers.second = std::make_shared<StaticBufferStorage<>>(bufferByteSize);
+	
+	renderVAO.first = RawModelBuilder::create(1, { buffers.first, renderAttribute }, nullptr, POINTS).value();
+	renderVAO.second = RawModelBuilder::create(0, { buffers.second, renderAttribute }, nullptr, POINTS).value();
 
-	renderVAO.first.addBuffer(buffers.first, renderAttribute);
-	renderVAO.second.addBuffer(buffers.second, renderAttribute);
-
-	updateVAO.first.addBuffer(buffers.first, updateAttribute);
-	updateVAO.second.addBuffer(buffers.second, updateAttribute);
+	updateVAO.first = RawModelBuilder::create(1, { buffers.first, updateAttribute }, nullptr, POINTS).value();
+	updateVAO.second = RawModelBuilder::create(0, { buffers.second, updateAttribute }, nullptr, POINTS).value();
 }
 
 } // namespace plp

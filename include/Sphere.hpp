@@ -2,6 +2,7 @@
 #define SPHERE_HPP
 
 #include <RawModel.hpp>
+#include "RawModelBuilder.hpp"
 
 #include <vector>
 
@@ -18,7 +19,7 @@ void computeVertices(
     std::vector<unsigned int>& elements,
     std::vector<float>& uvs);
 
-std::shared_ptr<RawModel> createTexturedSphere(unsigned short meridians, unsigned short parallels);
+RawModelBuilder createTexturedSphere(unsigned short meridians, unsigned short parallels);
 
 } // namespace Sphere
 

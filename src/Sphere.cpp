@@ -121,19 +121,19 @@ void computeVertices(
     assert(eindex == elements.size());
 }
 
-std::shared_ptr<RawModel> createTexturedSphere(unsigned short meridians, unsigned short parallels)
+RawModelBuilder createTexturedSphere(unsigned short meridians, unsigned short parallels)
 {
 	std::vector<float> vertices;
     std::vector<unsigned int> elements;
     std::vector<float> uvs;
 	computeVertices(meridians, parallels, vertices, elements, uvs);
 
-	auto model = std::make_shared<RawModel>(elements.size());
-	model->addBuffer(std::span(vertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
-	model->addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
-	model->setElementBuffer(std::span(elements));
+	RawModelBuilder builder(elements.size());
+	builder.addBuffer(std::span(vertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
+	builder.addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
+	builder.setElementBuffer(std::span(elements));
 
-	return model;
+	return builder;
 }
 
 } // namespace Sphere

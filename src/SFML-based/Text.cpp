@@ -95,26 +95,30 @@ void addGlyphQuad(std::vector<glm::vec4>& vertices, glm::uvec2 fontPageSize, Vec
 namespace plp
 {
 
-ShaderBuilder builder;
 std::shared_ptr<ShaderProgram> shader;
 
 ////////////////////////////////////////////////////////////
 Text::Text(const Font& font, std::string string, unsigned int characterSize) :
 m_string(std::move(string)),
 m_font(&font),
-m_characterSize(characterSize),
-m_buffer(std::make_shared<StreamingBufferObject<>>()),
-m_rawmodel(0)
+m_characterSize(characterSize)
 {
-	m_rawmodel.addBuffer(m_buffer, {
-		{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },
-		{ Attribute::FLOAT, Attribute::VEC2, Attribute::UVS }
-	});
+	{
+		RawModelBuilder builder(0);
+		builder.addBuffer(m_buffer, {
+			{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },
+			{ Attribute::FLOAT, Attribute::VEC2, Attribute::UVS }
+		});
+		m_rawmodel = builder.create().value();
+	}
 
-	if(!shader) {
-		builder.addShader(ShaderObject::getShader(VERTEX_2D_SPRITE_SOURCE));
-		builder.addShader(ShaderObject::getShader(FRAGMENT_COLOR_TEXTURE_SOURCE));
-		shader = builder.createProgram().value();
+	{
+		ShaderBuilder builder;
+		if(!shader) {
+			builder.addShader(ShaderObject::getShader(VERTEX_2D_SPRITE_SOURCE));
+			builder.addShader(ShaderObject::getShader(FRAGMENT_COLOR_TEXTURE_SOURCE));
+			shader = builder.createProgram().value();
+		}
 	}
 }
 

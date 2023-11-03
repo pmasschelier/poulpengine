@@ -233,7 +233,7 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow() {
 
 	auto snow = std::make_shared<plp::TransformFeedbackParticleSystem>();
 	snow->init({
-		500'000,
+		50'000,
 		snow_tex,
 		{
 			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_update.vert" },

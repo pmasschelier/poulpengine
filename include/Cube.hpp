@@ -6,6 +6,7 @@
 
 #include "PoulpEngine.hpp"
 #include "RawModel.hpp"
+#include "RawModelBuilder.hpp"
 
 namespace plp {
 
@@ -80,7 +81,7 @@ std::array<float, 72> computeColorsByFace(std::array<glm::vec3, 6> const& colors
 	*/
 std::array<float, 48> computeTexCoords(unsigned width, unsigned height, std::array<unsigned, 6> const& index);
 
-SharedRawModel createColoredCube(std::array<glm::vec3, 6> const& colors = {{
+RawModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors = {{
 	FloatColor::Red,
 	FloatColor::Green,
 	FloatColor::Blue,
@@ -89,7 +90,7 @@ SharedRawModel createColoredCube(std::array<glm::vec3, 6> const& colors = {{
 	FloatColor::Blue
 }});
 
-SharedRawModel createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index);
+RawModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index);
 
 SharedRawModel createNudeCube();
 

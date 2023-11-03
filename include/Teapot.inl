@@ -30,7 +30,5 @@ consteval std::array<glm::vec3, 32 * 16> getPatches() {
 
 RawModel create() {
 	auto teapot = getPatches();
-	RawModel rawteapot(teapot.size(), PATCHES, 16);
-	rawteapot.addBuffer(std::span(teapot), POSITIONS_3D);
-	return rawteapot;
+	return RawModelBuilder::create(teapot.size(), RawModel::BindingPoint { std::span(teapot), { POSITIONS_3D } }, nullptr, PATCHES, 16).value();
 }

@@ -112,15 +112,16 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 		}
 	}
 
-	auto rawmodel = std::make_shared<RawModel>(mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices);
+	std::size_t nbVerticesToDraw { mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices };
+	plp::RawModelBuilder builder(nbVerticesToDraw);
 
 	if (mesh->HasPositions())
 	{
-		rawmodel->addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), { Attribute::FLOAT, Attribute::VEC3, 0 });
+		builder.addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), { Attribute::FLOAT, Attribute::VEC3, 0 });
 	}
 	if (mesh->HasNormals())
 	{
-		rawmodel->addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), NORMALS_3D);
+		builder.addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), NORMALS_3D);
 	}
 	// TODO: Manage multitextured models
 	if (mesh->HasTextureCoords(0))
@@ -132,7 +133,7 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 		std::vector<glm::vec2> uvs;
 		for(unsigned k = 0; k < mesh->mNumVertices; k++)
 			uvs.push_back(glm::vec2(mesh->mTextureCoords[0][k].x, mesh->mTextureCoords[0][k].y));
-		rawmodel->addBuffer(std::span(uvs), TEXCOORDS);
+		builder.addBuffer(std::span(uvs), TEXCOORDS);
 	}
 	if (mesh->HasFaces())
 	{
@@ -143,9 +144,10 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 			elements.push_back(mesh->mFaces[j].mIndices[1]);
 			elements.push_back(mesh->mFaces[j].mIndices[2]);
 		}
-		rawmodel->setElementBuffer(std::span(elements));
+		builder.setElementBuffer(std::span(elements));
 	}
 
+	auto rawmodel = std::make_shared<RawModel>(builder.create().value());
 	model = std::make_shared<Model>(rawmodel, basicModelShader);
 	if(texture)
 		model->addTexture(texture);

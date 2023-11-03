@@ -29,12 +29,33 @@ enum PrimitiveType {
 	PATCHES = GL_PATCHES
 };
 
+class RawModelBuilder;
+
 class RawModel
 {
 
-public:
+	friend RawModelBuilder;
 
 	RawModel(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
+
+public:
+
+	struct BindingPoint {
+
+		BindingPoint(SharedBuffer<> buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) :
+			buffer(buffer),
+			attributes(attributes),
+			attribDivisor(attribDivisor) {}
+
+		BindingPoint(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) : 
+			BindingPoint(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attributes, attribDivisor) {}
+
+		SharedBuffer<> buffer;
+		std::vector<Attribute> attributes;
+		unsigned int attribDivisor = 0;
+	};
+
+	RawModel() = default;
 
 	RawModel(RawModel&) = delete;
 	RawModel& operator=(RawModel&) = delete;
@@ -43,18 +64,6 @@ public:
 	RawModel& operator=(RawModel&&) noexcept;
 
 	~RawModel();
-
-	bool addBuffer(StaticBufferStorage<>&& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
-
-	bool addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
-
-	bool addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
-
-	bool addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
-
-	void setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER>&& buffer);
-
-	void setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer);
 
 	void setNbVerticesToDraw(std::size_t);
 
@@ -82,12 +91,6 @@ public:
 	static GLuint getMaxVertexAttribRelativeOffset();
 
 private:
-
-	bool checkAttributeIndex(unsigned index) const;
-
-	[[nodiscard]] bool addBuffer(GLuint vbo, GLuint bindingPoint, unsigned int stride, unsigned int attribDivisor = 0);
-
-	[[nodiscard]] bool addAttribute(GLuint vboIndex, Attribute const& attrib, GLuint relativeOffset = 0);
 	
 	GLuint id{};
 
@@ -96,11 +99,6 @@ private:
 	std::size_t patchSize;
 
 	bool hasElementBuffer = false;
-	bool isPatches = false;
-
-	std::multimap<unsigned int, Attribute> attributes;
-	std::vector<SharedBuffer<>> boundBuffers;
-	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements;
 };
 
 using SharedRawModel = std::shared_ptr<RawModel>;

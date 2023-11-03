@@ -53,7 +53,7 @@ int main(void)
 	}
 	// craftingTex->setSmooth(true);
 
-	auto cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1});
+	auto cube = std::make_shared<plp::RawModel>(plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create());
 
 	plp::Model cubeModel(cube, program);	
 	cubeModel.addTexture(craftingTex);

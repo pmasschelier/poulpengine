@@ -80,35 +80,34 @@ std::array<float, 48> computeTexCoords(unsigned widthTex, unsigned heightTex, st
     return texCoords;
 }
 
-std::shared_ptr<RawModel> createColoredCube(std::array<glm::vec3, 6> const& colors)
+RawModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
-	auto cube = std::make_shared<RawModel>(INDICES.size());
-	cube->addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
+	RawModelBuilder builder(INDICES.size());
+	builder.addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 
 	auto colorVertices = computeColorsByFace(colors);
 
-	cube->addBuffer(std::span(colorVertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS });
-	cube->setElementBuffer(getElementsBO());
-	return cube;
+	builder.addBuffer(std::span(colorVertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS });
+	builder.setElementBuffer(getElementsBO());
+	return builder;
 }
 
-std::shared_ptr<RawModel> createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
-	auto cube = std::make_shared<RawModel>(INDICES.size());
-	cube->addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
+RawModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
+	RawModelBuilder builder(INDICES.size());
+	builder.addBuffer(getVerticesBO(), POSITIONS_3D);
 
 	auto uvs = computeTexCoords(widthTex, heightTex, index);
-
-	cube->addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
-	cube->setElementBuffer(getElementsBO());
-	return cube;
+	builder.addBuffer(std::span(uvs), TEXCOORDS);
+	builder.setElementBuffer(getElementsBO());
+	return builder;
 }
 
 std::shared_ptr<RawModel> createNudeCube()
 {
 	static std::shared_ptr<RawModel> cube;
 	if(cube) return cube;
-	cube = std::make_shared<RawModel>(CUBE.size() / 3);
-	cube->addBuffer(getCubeVBO(), {Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS});
+	RawModel rawmodel = RawModelBuilder::create(CUBE.size() / 3, { getCubeVBO(), { POSITIONS_3D }}).value();
+	cube = std::make_shared<RawModel>(std::move(rawmodel));
 	return cube;
 }
 
