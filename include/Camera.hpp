@@ -1,7 +1,7 @@
 #ifndef CAMERA_HPP
 #define CAMERA_HPP
 
-#include "StaticBufferStorage.hpp"
+#include "MappedBufferStorage.hpp"
 
 #include <glm/glm.hpp>
 #include <glm/gtx/transform.hpp>
@@ -105,7 +105,7 @@ private:
     float m_ratio;
     float m_nearClipping, m_farClipping;
 
-	using CameraUniformBlock = StaticBufferStorage<UNIFORM_BUFFER, CameraUniformData, BUFFER_WRITE_COHERENT>;
+	using CameraUniformBlock = MappedBufferStorage<UNIFORM_BUFFER, CameraUniformData, BUFFER_WRITE_COHERENT>;
 	CameraUniformBlock ubo;
 	const CameraUniformBlock::MappedPtr& mappedUBO;
 };

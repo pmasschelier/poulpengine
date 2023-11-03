@@ -1,7 +1,7 @@
 #ifndef STATIC_BUFFER_STORAGE_HPP
 #define STATIC_BUFFER_STORAGE_HPP
 
-#include <GL/glew.h>
+#include "ObjectGL.hpp"
 
 #include <cassert>
 #include <functional>
@@ -71,11 +71,10 @@ constexpr bool flags_allow_writing = FLAGS & MAP_WRITE_BIT;
 
 class RawModel;
 
-template<BufferObjectType K = ARRAY_BUFFER, typename S = std::byte, std::uint16_t F = 0>
-requires coherent_storage_flags<F>
-class StaticBufferStorage
+template<BufferObjectType K = ARRAY_BUFFER>
+class StaticBufferStorage : public ObjectGL
 {
-
+	
 	friend RawModel;
 
 protected:
@@ -109,7 +108,7 @@ private:
 	void create(GLsizeiptr sizeBytes, const void* data)
 	{
 		glCreateBuffers(1, &id);
-		glNamedBufferStorage(id, sizeBytes, data, F & STORAGE_FLAGS_MASK);
+		glNamedBufferStorage(id, sizeBytes, data, 0);
 		this->sizeBytes = sizeBytes;
 	}
 
@@ -119,11 +118,12 @@ public:
 	StaticBufferStorage& operator=(StaticBufferStorage&) = delete;
 
 	StaticBufferStorage(StaticBufferStorage&& other) noexcept :
-		id(std::exchange(other.id, 0)),
+		ObjectGL(std::move(other)),
 		sizeBytes(std::exchange(other.sizeBytes, 0)) {}
 
 	StaticBufferStorage& operator=(StaticBufferStorage&& other) noexcept
 	{
+		ObjectGL::operator=(std::move(other));
 		id = std::exchange(other.id, 0);
 		sizeBytes = std::exchange(other.sizeBytes, 0);
 		return *this;
@@ -149,49 +149,6 @@ public:
 		glBindBufferBase(K, index, saved);
 	}
 
-	class UnMapper {
-	
-		GLuint id;
-
-	public:
-
-		UnMapper(GLuint id = 0) : id(id) {}
-
-		UnMapper(UnMapper&) = delete;
-		UnMapper& operator=(UnMapper&) = delete;
-
-		UnMapper(UnMapper&& other) = default;
-		UnMapper& operator=(UnMapper&&) = default;
-
-		void swap(UnMapper& other)
-		{
-			std::swap(id, other.id);
-		}
-	
-		void operator()(std::remove_extent_t<S>*) {
-			if(glIsBuffer(id))
-				glUnmapNamedBuffer(id);
-		}
-	};
-
-	using ConstMappedPtr = std::unique_ptr<const S, UnMapper>;
-
-	const ConstMappedPtr& map() requires flags_allow_mapping<F> && (!flags_allow_writing<F>) {
-		if(!data)
-			mapBuffer();
-		assert(data);
-		return data;
-	}
-
-	using MappedPtr = std::unique_ptr<S, UnMapper>;
-	
-	const MappedPtr& map() requires flags_allow_mapping<F> && flags_allow_writing<F> {
-		if(!data)
-			mapBuffer();
-		assert(data);
-		return data;
-	}
-
 	GLuint getID() const
 	{
 		return id;
@@ -204,25 +161,11 @@ public:
 
 protected:
 
-	void mapBuffer() {
-		void* void_ptr = glMapNamedBufferRange(id, 0, sizeBytes, F & MAPPING_FLAGS_MASK);
-		MappedPtr ptr (
-			reinterpret_cast<std::remove_extent_t<S>*>(void_ptr),
-			UnMapper(id)
-		);
-		data.swap(ptr);
-	}
-
-	GLuint id;
 	std::size_t sizeBytes{};
-
-private:
-
-	MappedPtr data = nullptr;
 
 };
 
-template<BufferObjectType T = ARRAY_BUFFER>
+template<BufferObjectType T = ARRAY_BUFFER, typename S = std::byte, std::uint16_t F = 0>
 using SharedBuffer = std::shared_ptr<const StaticBufferStorage<T>>;
 
 }

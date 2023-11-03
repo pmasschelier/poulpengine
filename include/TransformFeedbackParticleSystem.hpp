@@ -153,7 +153,7 @@ protected:
 	std::map<std::string, std::size_t> offset_map;
 	std::span<std::byte>::iterator params_ptr;
 
-	std::unique_ptr<StaticBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>> params_ubo = nullptr;
+	std::unique_ptr<MappedBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>> params_ubo = nullptr;
 
 	std::size_t maxParticleCount{}; // Holds maximal number of particles stored in the VBOs
 	std::size_t nbParticles{1};		// Holds current number of particles stored
