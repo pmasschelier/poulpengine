@@ -18,7 +18,20 @@ TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(PrimitiveType rec
 	);
 }
 
-TransformFeedbackObject& TransformFeedbackShaderProgram::getTransformFeedBackObject()
+TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&& other) :
+	ShaderProgram::ShaderProgram(std::move(other)),
+	recordedPrimitive(std::move(other.recordedPrimitive)),
+	tf(std::move(other.tf))
+{}
+
+TransformFeedbackShaderProgram& TransformFeedbackShaderProgram::operator=(TransformFeedbackShaderProgram&& other)
+{
+	ShaderProgram::operator=(std::move(other));
+	recordedPrimitive = std::move(other.recordedPrimitive);
+	tf = std::move(other.tf);
+}
+
+TransformFeedbackObject &TransformFeedbackShaderProgram::getTransformFeedBackObject()
 {
 	return tf;
 }
@@ -29,15 +42,5 @@ void TransformFeedbackShaderProgram::bind(std::function<void()> const &action, b
 		tf.record(recordedPrimitive, action, save);
 	}, save);
 }
-
-/* GLuint TransformFeedbackShaderProgram::bind(bool save) const
-{
-	tf.bind(save);
-	ShaderProgram::bind(save);
-}
-void TransformFeedbackShaderProgram::unbind(GLuint resetValue) const
-{
-	ShaderProgram::unbind(resetValue);
-} */
 
 } // namespace plp

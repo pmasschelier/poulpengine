@@ -34,15 +34,15 @@ int main(void)
 
 	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
 
-	auto vert = plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE);
+	auto vert = plp::ShaderBuilder::getShader(plp::VERTEX_TEXTURE_SOURCE);
 	vert->outputProperties(std::cout);
 	builder.addShader(vert);
 
-	auto frag = plp::ShaderObject::getShader(plp::FRAGMENT_TEXTURE_SOURCE);
+	auto frag = plp::ShaderBuilder::getShader(plp::FRAGMENT_TEXTURE_SOURCE);
 	frag->outputProperties(std::cout);
 	builder.addShader(frag);
 
-	auto program = builder.createProgram().value();
+	auto program = std::make_shared<plp::ShaderProgram>(builder.createProgram().value());
 	
 	program->outputProperties(std::cout);
 	program->outputInterface(std::cout);
@@ -53,7 +53,7 @@ int main(void)
 	}
 	// craftingTex->setSmooth(true);
 
-	auto cube = std::make_shared<plp::RawModel>(plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create());
+	auto cube = std::make_shared<plp::RawModel>(plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create().value());
 
 	plp::Model cubeModel(cube, program);	
 	cubeModel.addTexture(craftingTex);

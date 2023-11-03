@@ -132,18 +132,18 @@ int main(void)
 
 	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
 
-	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	auto control_shader = builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs").value();
 	auto evaluation_shader = builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es").value();
 	auto teapot_fragment_shader = builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/teapot.frag").value();
-	auto shaderCommon = builder.createProgram(true).value();
+	auto shaderCommon = scene.addShaderProgram("teapot", builder.createProgram(true).value()).value();
 
-	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	builder.addShader(control_shader);
 	builder.addShader(evaluation_shader);
 	builder.addFile(plp::ShaderObject::GEOMETRY, "resources/shaders/normals.geom");
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/normals.frag");
-	auto shaderNormals = builder.createProgram(true).value();
+	auto shaderNormals = scene.addShaderProgram("normals", builder.createProgram(true).value()).value();
 	
 	scene.addLight({
 		.type = plp::LightManager::DIRECTIONAL,

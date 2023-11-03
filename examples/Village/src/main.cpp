@@ -146,11 +146,11 @@ int main(void)
 }
 
 std::shared_ptr<plp::Model> createFloor() {
-	builder.addShader(plp::ShaderObject::getShader(plp::VERTEX_TEXTURE_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_TEXTURE_SOURCE));
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
-	auto program = builder.createProgram();
+	auto program = std::make_shared<plp::ShaderProgram>(std::move(builder.createProgram().value()));
 
-	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program.value());
+	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program);
 	
 	auto snow_tex = std::make_shared<plp::Texture2D>();
 	if(!snow_tex->loadFromFile("resources/textures/snow.png"))

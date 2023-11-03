@@ -21,6 +21,12 @@ private:
 
 public:
 
+	TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&) =  delete;
+	TransformFeedbackShaderProgram& operator=(TransformFeedbackShaderProgram&) = delete;
+
+	TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&&);
+	TransformFeedbackShaderProgram& operator=(TransformFeedbackShaderProgram&&);
+
 	TransformFeedbackObject& getTransformFeedBackObject();
 	
 	void bind(std::function<void()> const& action, bool save = false) const;

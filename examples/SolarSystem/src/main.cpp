@@ -62,7 +62,7 @@ int main(void)
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(300.f);
 
-	scene.loadSkyboxFromFiles({
+	bool success = scene.loadSkyboxFromFiles({
 		"resources/skybox/right.png",
 		"resources/skybox/left.png",
 		"resources/skybox/top.png",
@@ -71,23 +71,29 @@ int main(void)
 		"resources/skybox/back.png",
 	});
 
-	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
+	if(!success) {
+		std::cerr << "Error while loading the Skybox." << std::endl;
+		return EXIT_FAILURE;
+	}
+
+	if(!plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE));
 
 	scene.addLight({
 		.type = plp::LightManager::POINT,
 	});
 
-	auto sphere = plp::Sphere::createTexturedSphere(100, 100);
+	auto sphere = std::make_shared<plp::RawModel>(plp::Sphere::createTexturedSphere(100, 100).create().value());
 
-	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderObject::VERTEX);
-	if(!sphere_vert->loadFromFile("resources/shaders/sphere.vert"))
-		std::cerr << "Erreur lors du chargement de sphere.vert" << std::endl;
+	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderBuilder::createShaderFromFile(
+		plp::ShaderObject::VERTEX,
+		"resources/shaders/sphere.vert"
+	).value());
 
 	////////////////////	SUN		////////////////////
 
 	builder.addShader(sphere_vert);
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/sun.frag");
-	auto sun_shader = builder.createProgram().value();
+	auto sun_shader = scene.addShaderProgram("sun", builder.createProgram().value()).value();
 	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
 	sun->setScale(glm::vec3(kSizeSun));
 
@@ -99,7 +105,7 @@ int main(void)
 
 	builder.addShader(sphere_vert);
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/earth.frag");
-	auto earth_shader = builder.createProgram().value();
+	auto earth_shader = scene.addShaderProgram("earth", builder.createProgram().value()).value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
 	auto [earth, earthModel] = scene.createSceneNode("earth", sphere, earth_shader).value();
@@ -121,7 +127,7 @@ int main(void)
 
 	builder.addShader(sphere_vert);
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/moon.frag");
-	auto moon_shader = builder.createProgram().value();
+	auto moon_shader = scene.addShaderProgram("moon", builder.createProgram().value()).value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
 	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();
 	moon->setScale(glm::vec3(kSizeMoon));

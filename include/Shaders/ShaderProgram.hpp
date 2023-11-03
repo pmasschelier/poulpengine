@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "Binder.hpp"
+#include "ObjectGL.hpp"
 #include "Utils.hpp"
 #include "Shaders/ShaderObject.hpp"
 
-#include <GL/glew.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -21,7 +21,7 @@ class ProgramPipeline;
 class ProgramInterface;
 class ShaderBuilder;
 
-class ShaderProgram : public Bindable {
+class ShaderProgram : public Bindable, public ObjectGL {
 
 	friend ProgramPipeline;
 	friend ShaderBuilder;
@@ -46,16 +46,10 @@ public:
 	ShaderProgram(ShaderProgram& other) = delete;
 	ShaderProgram& operator=(ShaderProgram const& other) = delete;
 
-	ShaderProgram(ShaderProgram&& other) = default;
-	ShaderProgram& operator=(ShaderProgram&& other) = default;
+	ShaderProgram(ShaderProgram&& other);
+	ShaderProgram& operator=(ShaderProgram&& other);
 
 	void outputInterface(std::ostream& out) const;
-
-    /* \brief Retourne l'id du programme
-     * L'id est celui renvoyé par glCreateProgram()
-     * \return id du programme
-     */
-    GLuint getID() const { return id; }
 
     bool linkedSuccessfully() const;
 
@@ -63,15 +57,15 @@ public:
 
 	bool isRetrievable() const;
 
-    bool setUniform(const std::string &name, bool value);  
-    bool setUniform(const std::string &name, int value);
-	bool setUniform(const std::string &name, unsigned int value);
-    bool setUniform(const std::string &name, float value);
-	bool setUniform(const std::string &name, glm::vec2 vec);
-    bool setUniform(const std::string &name, glm::vec3 vec);
-	bool setUniform(const std::string &name, glm::vec4 vec);
-    bool setUniform(const std::string &name, glm::mat3 mat);
-    bool setUniform(const std::string &name, glm::mat4 mat);
+    bool setUniform(const std::string &name, bool value) const;  
+    bool setUniform(const std::string &name, int value) const;
+	bool setUniform(const std::string &name, unsigned int value) const;
+    bool setUniform(const std::string &name, float value) const;
+	bool setUniform(const std::string &name, glm::vec2 vec) const;
+    bool setUniform(const std::string &name, glm::vec3 vec) const;
+	bool setUniform(const std::string &name, glm::vec4 vec) const;
+    bool setUniform(const std::string &name, glm::mat3 mat) const;
+    bool setUniform(const std::string &name, glm::mat4 mat) const;
 
 	bool bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const;
 
@@ -92,7 +86,7 @@ protected:
 	static constexpr std::string_view printType(GLenum type);
 	
 private:
-	GLuint id{};
+
 	GLuint types{};
 
 	bool separable = false;

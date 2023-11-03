@@ -1,8 +1,8 @@
 #ifndef TRANSFORM_FEEDBACK_OBJECT_HPP
 #define TRANSFORM_FEEDBACK_OBJECT_HPP
 
-#include <GL/glew.h>
 
+#include "ObjectGL.hpp"
 #include "QueryObject.hpp"
 #include "StaticBufferStorage.hpp"
 
@@ -13,7 +13,7 @@
 namespace plp
 {
 
-class TransformFeedbackObject
+class TransformFeedbackObject : public ObjectGL
 {
 
 public:
@@ -22,19 +22,19 @@ public:
 
 	~TransformFeedbackObject();
 
+	TransformFeedbackObject(TransformFeedbackObject&&) = default;
+
+	TransformFeedbackObject& operator=(TransformFeedbackObject&&) = default;
+
 	GLuint record(GLenum primitiveMode, std::function<void()> drawAction, bool save = false) const;
 
 	bool setBuffer(std::shared_ptr<StaticBufferStorage<>> const& buffer, unsigned char index = 0);
 
 	std::shared_ptr<StaticBufferStorage<>> getBuffer(unsigned char index) const;
 
-	GLuint getID() const;
-
 	static unsigned int getMaxTransformFeedbackBuffers();
 
 private:
-
-	GLuint id{};
 
 	QueryObject<TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN> query;
 

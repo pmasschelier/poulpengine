@@ -40,21 +40,29 @@ public:
 
 	void clear();
 
-	[[nodiscard]] Opt<ShaderProgram> createProgram(bool separable = false, bool retrievable = false);
+	[[nodiscard]] std::optional<ShaderProgram> createProgram(bool separable = false, bool retrievable = false);
 
-	[[nodiscard]] Opt<TransformFeedbackShaderProgram>
+	[[nodiscard]] std::optional<TransformFeedbackShaderProgram>
 	createTransformFeedbackProgram(PrimitiveType recordedPrimitive, std::vector<std::string> const& recordedAttributesNames, bool separable = false, bool retrievable = false);
 
 	[[nodiscard]] static Opt<ShaderProgram>
 	createStandaloneShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const& filename, bool retrievable = false);
 
+	[[nodiscard]] static std::optional<ShaderObject> createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const& path);
+
+	[[nodiscard]] static std::optional<ShaderObject> createShaderFromMemory(ShaderObject::Type shaderType, std::string const& name, std::string_view const& source);
+
 	[[nodiscard]] static bool loadCommonModule(std::string const &virtual_filename, CommonModuleSource source);
 
 	[[nodiscard]] static bool loadModule(std::string const& virtual_filename, std::filesystem::path const& path);
 
+	static std::shared_ptr<ShaderObject> getShader(CommonShaderSource num);
+
 private:
 
 	bool linkProgram(ShaderProgram& program, bool separable, bool retrievable);
+
+	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
 
 	std::vector<std::shared_ptr<ShaderObject>> objects;
 

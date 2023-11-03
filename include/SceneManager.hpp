@@ -46,7 +46,9 @@ public:
 
 	bool addLight(LightManager::Light const& light);
 
-	[[nodiscard]] bool addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
+	[[nodiscard]] Opt<ShaderProgram> addShaderProgram(std::string const& name, ShaderProgram&& program);
+
+	[[nodiscard]] Opt<ShaderProgram> addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
 
 	/* [[nodiscard]] bool addSceneNode(std::string const& name, std::shared_ptr<SceneNode> const& node, bool suffix = false); */
 

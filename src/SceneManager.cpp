@@ -60,10 +60,18 @@ bool SceneManager::loadSkyboxFromFiles(std::array<std::filesystem::path, 6> cons
 	return it->second;
 } */
 
-bool SceneManager::addShaderProgram(std::string const &name, std::shared_ptr<ShaderProgram> const &program)
+
+Opt<ShaderProgram> SceneManager::addShaderProgram(std::string const &name, ShaderProgram &&program)
 {
-	auto [_, occured] = programs.emplace(name, program);
-	return occured;
+	return addShaderProgram(name, std::make_shared<ShaderProgram>(std::forward<ShaderProgram>(program)));
+}
+
+Opt<ShaderProgram> SceneManager::addShaderProgram(std::string const &name, std::shared_ptr<ShaderProgram> const &program)
+{
+	auto [it, occured] = programs.emplace(name, program);
+	if(occured) 
+		return it->second;
+	return std::nullopt;
 }
 
 bool SceneManager::addLight(LightManager::Light const &light)

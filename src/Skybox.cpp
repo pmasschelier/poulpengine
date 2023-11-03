@@ -8,7 +8,7 @@ ShaderBuilder builder;
 std::shared_ptr<ShaderProgram> shader;
 
 static const std::string vertexShader = R"(
-#version 460
+#version 460 core
 
 layout (location = 0) in vec3 aPos;
 
@@ -38,7 +38,7 @@ void main()
 )";
 
 static const std::string fragmentShader = R"(
-#version 460
+#version 460 core
 
 in vec3 texCoords;
 
@@ -57,7 +57,7 @@ Skybox::Skybox()
     if(!shader) {
 		builder.addSource(ShaderObject::VERTEX, "Default Skybox Vertex Shader", vertexShader);
 		builder.addSource(ShaderObject::FRAGMENT, "Default Skybox Fragment Shader", fragmentShader);
-		shader = builder.createProgram().value();
+		shader = std::make_shared<ShaderProgram>(std::move(builder.createProgram().value()));
     }
 
 	Cube::createNudeCube();

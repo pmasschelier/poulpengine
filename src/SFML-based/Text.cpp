@@ -115,9 +115,9 @@ m_characterSize(characterSize)
 	{
 		ShaderBuilder builder;
 		if(!shader) {
-			builder.addShader(ShaderObject::getShader(VERTEX_2D_SPRITE_SOURCE));
-			builder.addShader(ShaderObject::getShader(FRAGMENT_COLOR_TEXTURE_SOURCE));
-			shader = builder.createProgram().value();
+			builder.addShader(ShaderBuilder::getShader(VERTEX_2D_SPRITE_SOURCE));
+			builder.addShader(ShaderBuilder::getShader(FRAGMENT_COLOR_TEXTURE_SOURCE));
+			shader = std::make_shared<ShaderProgram>(builder.createProgram().value());
 		}
 	}
 }

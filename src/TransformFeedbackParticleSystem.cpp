@@ -58,7 +58,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 	}
 
 	params_ubo = std::make_unique<StaticBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>>(offset);
-	auto& params_ptr = params_ubo->map();
+	params_ubo->map();
 
 	if (!ShaderBuilder::loadCommonModule("/common/random.glsl", RANDOM_GLSL_SOURCE))
 		return false;
@@ -91,7 +91,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 		std::cerr << "Error: The UPDATE shader program of the particle system couldn't be loaded." << std::endl;
 		return false;
 	}
-	updateShader = update.value();
+	updateShader = std::make_shared<TransformFeedbackShaderProgram>(std::move(update.value()));
 	updateShader->bindUniformBlockToBindingPoint("Parameters", ShaderProgram::PARTICLE_SYSTEM_PARAMETERS);
 
 	for (auto &object : params.renderShaderPaths)
@@ -103,7 +103,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 		std::cerr << "Error: The RENDER shader program of the particle system couldn't be loaded." << std::endl;
 		return false;
 	}
-	renderShader = render.value();
+	renderShader = std::make_shared<ShaderProgram>(std::move(render.value()));
 
 	// Now that all went through just fine, let's generate all necessary OpenGL objects
 	generateOpenGLObjects();
@@ -124,14 +124,6 @@ void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 in
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 	glDepthMask(GL_FALSE);
 	renderShader->setUniform("model", modelMatrix);
-
-	std::cout << "----------- RENDER ------------" << std::endl;
-	std::cout << "RenderVAO (READ): " << renderVAO.first.getID() << std::endl;
-	std::cout << "RenderVAO (WRITE): " << renderVAO.second.getID() << std::endl;
-	std::cout << "UpdateVAO (READ): " << updateVAO.first.getID() << std::endl;
-	std::cout << "UpdateVAO (WRITE): " << updateVAO.second.getID() << std::endl;
-	std::cout << "Buffer (READ): " << buffers.first->getID() << std::endl;
-	std::cout << "Buffer (WRITE): " << buffers.second->getID() << std::endl;
 
 	renderShader->bind([this]() {
 		renderVAO.first.draw(updateShader->getTransformFeedBackObject()); 
@@ -163,15 +155,6 @@ void TransformFeedbackParticleSystem::updateParticles(const float elapsedTime)
 	}
 
 	updateShader->getTransformFeedBackObject().setBuffer(buffers.second);
-
-	std::cout << "----------- UPDATE ------------" << std::endl;
-	std::cout << "RenderVAO (READ): " << renderVAO.first.getID() << std::endl;
-	std::cout << "RenderVAO (WRITE): " << renderVAO.second.getID() << std::endl;
-	std::cout << "UpdateVAO (READ): " << updateVAO.first.getID() << std::endl;
-	std::cout << "UpdateVAO (WRITE): " << updateVAO.second.getID() << std::endl;
-	std::cout << "Buffer (READ): " << buffers.first->getID() << std::endl;
-	std::cout << "Buffer (WRITE): " << buffers.second->getID() << std::endl;
-
 
 	// Update particles with special update shader program and also observe how many particles have been written
 	// Discard rasterization - we don't want to render this, it's only about updating

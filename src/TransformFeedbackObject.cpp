@@ -15,6 +15,22 @@ TransformFeedbackObject::~TransformFeedbackObject()
 	glDeleteTransformFeedbacks(1, &id);
 }
 
+
+/* TransformFeedbackObject::TransformFeedbackObject(TransformFeedbackObject&& other) :
+	ObjectGL(std::move(other)),
+	query(std::move(other.query)),
+	buffers(std::move(other.buffers)),
+	recordPrimitivesGenerated(std::move(other.recordPrimitivesGenerated))
+{}
+
+TransformFeedbackObject& TransformFeedbackObject::operator=(TransformFeedbackObject&& other)
+{
+	ObjectGL::operator=(std::move(other));
+	query = std::move(other.query);
+	buffers = std::move(buffers);
+	recordPrimitivesGenerated = std::move(recordPrimitivesGenerated);
+} */
+
 bool TransformFeedbackObject::setBuffer(std::shared_ptr<StaticBufferStorage<>> const& buffer, unsigned char index)
 {
 	if(index >= getMaxTransformFeedbackBuffers()) {
@@ -28,11 +44,6 @@ bool TransformFeedbackObject::setBuffer(std::shared_ptr<StaticBufferStorage<>> c
 std::shared_ptr<StaticBufferStorage<>> TransformFeedbackObject::getBuffer(unsigned char index) const
 {
 	return index < buffers.size() ? buffers[index] : nullptr;
-}
-
-GLuint TransformFeedbackObject::getID() const
-{
-	return id;
 }
 
 GLuint TransformFeedbackObject::record(GLenum primitiveMode, std::function<void()> drawAction, bool save) const

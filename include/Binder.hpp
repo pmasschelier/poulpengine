@@ -17,30 +17,6 @@ public:
 
 };
 
-
-/* class Binder
-{
-private:
-
-	Bindable const& obj;
-	GLuint resetValue = 0;
-
-public:
-
-	Binder(Bindable const& obj, bool save = false) : obj(obj)
-	{
-		resetValue = obj.bind(save);
-	}
-
-	~Binder()
-	{
-		obj.unbind(resetValue);
-	}
-
-	Binder(const Binder&) = delete;
-	Binder& operator=(const Binder&) = delete;
-}; */
-
 } // namespace plp
 
 

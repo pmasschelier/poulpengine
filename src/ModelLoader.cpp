@@ -70,9 +70,9 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 	if (!basicModelShader)
 	{
 		ShaderBuilder builder;
-		builder.addShader(ShaderObject::getShader(VERTEX_TEXTURE_SOURCE));
-		builder.addShader(ShaderObject::getShader(FRAGMENT_TEXTURE_SOURCE));
-		basicModelShader = builder.createProgram().value();
+		builder.addShader(ShaderBuilder::getShader(VERTEX_TEXTURE_SOURCE));
+		builder.addShader(ShaderBuilder::getShader(FRAGMENT_TEXTURE_SOURCE));
+		basicModelShader = std::make_shared<ShaderProgram>(builder.createProgram().value());
 	}
 
 	if(!assimpScene->HasMeshes() || index >= assimpScene->mNumMeshes) {

@@ -6,6 +6,31 @@
 namespace plp
 {
 
+#include "Shaders/ShaderSources.inl"
+
+constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSource(CommonShaderSource src)
+{
+	switch(src) {
+		case VERTEX_PASSTHROUGH_SOURCE:
+			return std::make_tuple(ShaderObject::VERTEX, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
+		case VERTEX_2D_SPRITE_SOURCE:
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
+		case FRAGMENT_COLOR_TEXTURE_SOURCE:
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Color Fragment Shader", Sources::COLOR_TEXTURE_FRAG);
+		case VERTEX_COLORS_SOURCE:
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Color Vertex Shader", Sources::COLORS_VERT);
+		case FRAGMENT_COLORS_SOURCE:
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
+		case VERTEX_TEXTURE_SOURCE:
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
+		case FRAGMENT_TEXTURE_SOURCE:
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
+		case NUM_SHADER_SOURCES:
+		default:
+			std::unreachable();
+	}
+}
+
 std::map<std::string, std::filesystem::path> ShaderBuilder::modulesLoaded;
 
 static constexpr GLuint shaderTypeToBit(ShaderObject::Type type) {
@@ -24,6 +49,21 @@ static void bindCommonUniformBlocks(ShaderProgram& program) {
 	program.bindUniformBlockToBindingPoint("Camera", ShaderProgram::CAMERA);
 	program.bindUniformBlockToBindingPoint("Lights", ShaderProgram::LIGHTS);
 	program.bindUniformBlockToBindingPoint("Material", ShaderProgram::MATERIAL);
+}
+
+std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderBuilder::common_shaders;
+
+std::shared_ptr<ShaderObject> ShaderBuilder::getShader(CommonShaderSource num) {
+	if(!common_shaders.at(num)) {
+		const auto& [type, name, source] = getSource(num);
+		auto shader = createShaderFromMemory(type, name, source);
+		assert(shader);
+		if(!shader) {
+			throw std::runtime_error("A common shader source couldn't be loaded.");
+		}
+		common_shaders[num] = std::make_shared<ShaderObject>(std::move(shader.value()));
+	}
+	return common_shaders[num];
 }
 
 Opt<ShaderProgram>
@@ -50,26 +90,60 @@ ShaderBuilder::createStandaloneShaderFromFile(ShaderObject::Type shaderType, std
 	return program;
 }
 
+std::optional<ShaderObject> ShaderBuilder::createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
+{
+	return readFile(filename).and_then([shaderType, filename](std::string const& source) { 
+		return createShaderFromMemory(shaderType, filename, source); 
+	});
+}
+
+std::optional<ShaderObject> ShaderBuilder::createShaderFromMemory(ShaderObject::Type shaderType, std::string const& name, std::string_view const &source)
+{
+	ShaderObject shader(shaderType);
+	shader.filename = name;
+
+	const char* sourcePointer = source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
+	glShaderSource(shader.id, 1, &sourcePointer, NULL); // shader id, count, string, length 
+	
+#ifndef NDEBUG
+	std::cout << "Compiling shader object n°" << shader.id << "(" << name << ")" << std::endl;
+#endif
+	if(GLEW_ARB_shading_language_include)
+		glCompileShaderIncludeARB(shader.id, 0, nullptr, nullptr);
+	else
+		glCompileShader(shader.id);
+
+	// Vérifie le vertex shader
+    GLint result = shader.isCompiled();
+
+	if (!result) {
+		shader.outputInfoLog(std::cerr);
+		return std::nullopt;
+	}
+	return shader;
+}
+
 Opt<ShaderObject> ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
 {
-	auto shader = std::make_shared<ShaderObject>(shaderType);
-	bool result = shader->loadFromFile(filename);
-	if(result) {
-		objects.push_back(shader);
-		types |= shaderTypeToBit(shaderType);
-	}
-	return result ? std::optional(shader) : std::nullopt;
+	auto shader = createShaderFromFile(shaderType, filename);
+	if(!shader) 
+		return std::nullopt;
+	auto shared_shader = std::make_shared<ShaderObject>(std::move(shader.value()));
+	objects.push_back(shared_shader);
+	types |= shaderTypeToBit(shaderType);
+	return shared_shader;
 }
 
 Opt<ShaderObject> ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source)
 {
-	auto shader = std::make_shared<ShaderObject>(shaderType);
-	bool result = shader->loadFromMemory(source, name);
-	if(result) {
-		objects.push_back(shader);
-		types |= shaderTypeToBit(shaderType);
-	}
-	return result ? std::optional(shader) : std::nullopt;
+	auto shader = createShaderFromMemory(shaderType, name, source);
+	if(!shader) 
+		return std::nullopt;
+	
+	auto shared_shader = std::make_shared<ShaderObject>(std::move(shader.value()));
+	objects.push_back(shared_shader);
+	types |= shaderTypeToBit(shaderType);
+	return shared_shader;
 }
 
 bool ShaderBuilder::addShader(std::shared_ptr<ShaderObject> const &shader)
@@ -121,40 +195,39 @@ bool ShaderBuilder::linkProgram(ShaderProgram &program, bool separable, bool ret
 	return true;
 }
 
-Opt<ShaderProgram> ShaderBuilder::createProgram(bool separable, bool retrievable)
+std::optional<ShaderProgram> ShaderBuilder::createProgram(bool separable, bool retrievable)
 {
-	auto program = std::shared_ptr<ShaderProgram>(new ShaderProgram);
+	ShaderProgram program;
 
-	if(!linkProgram(*program, separable, retrievable)) {
+	if(!linkProgram(program, separable, retrievable)) {
 		clear();
 		return std::nullopt;
 	}
 
-	bindCommonUniformBlocks(*program);
+	bindCommonUniformBlocks(program);
 
 	clear();
 	return program;
 }
 
-Opt<TransformFeedbackShaderProgram>
+std::optional<TransformFeedbackShaderProgram>
 ShaderBuilder::createTransformFeedbackProgram(
 	PrimitiveType recordedPrimitive,
 	std::vector<std::string> const& recordedAttributesNames,
 	bool separable,
 	bool retrievable)
 {
-	auto program = std::shared_ptr<TransformFeedbackShaderProgram>(
-		new TransformFeedbackShaderProgram(recordedPrimitive, recordedAttributesNames)
-	);
+	TransformFeedbackShaderProgram program(recordedPrimitive, recordedAttributesNames);
 
-	if(!linkProgram(*program, separable, retrievable)) {
+	if(!linkProgram(program, separable, retrievable)) {
 		clear();
 		return std::nullopt;
 	}
 
-	bindCommonUniformBlocks(*program);
+	bindCommonUniformBlocks(program);
 
 	clear();
+	
 	return program;
 }
 
@@ -170,8 +243,6 @@ static bool checkARBShadingLanguageInclude() {
 		std::cerr << "Error: Your OpenGL implementation doesn't support the ARB_shading_language_include required by ShaderBuilder::loadModule.";
 	return GLEW_ARB_shading_language_include;
 }
-
-#include "Shaders/ShaderSources.inl"
 
 constexpr std::string_view getSource(CommonModuleSource source) {
 	switch (source)

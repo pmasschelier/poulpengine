@@ -39,19 +39,23 @@ public:
 		FRAGMENT = GL_FRAGMENT_SHADER,
 	};
 
+private:
+
 	ShaderObject(Type shaderType);
 
 	ShaderObject(ShaderObject& other) = delete;
 	ShaderObject& operator=(ShaderObject& other) = delete;
 
-	ShaderObject(ShaderObject&& other) = default;
-	ShaderObject& operator=(ShaderObject&& other) = default;
+public:
+
+	ShaderObject(ShaderObject&& other);
+	ShaderObject& operator=(ShaderObject&& other);
 
 	~ShaderObject();
 	
-	[[nodiscard]] bool loadFromFile(std::filesystem::path const& filename);
+	/* [[nodiscard]] bool loadFromFile(std::filesystem::path const& filename);
 
-	[[nodiscard]] bool loadFromMemory(std::string_view const& source, std::string_view const& name);
+	[[nodiscard]] bool loadFromMemory(std::string_view const& source, std::string_view const& name); */
 
     /** @brief Retourne l'id du shader
      * L'id est celui renvoyé par glCreateShader()
@@ -67,23 +71,17 @@ public:
 
 	void outputInfoLog(std::ostream& out) const;
 
-	static std::shared_ptr<ShaderObject> getShader(CommonShaderSource num);
-
 private:
 
 	[[nodiscard]] bool compile(std::string_view const& source);
 
 	[[nodiscard]] bool isCompiled() const;
 
-private:
-
-	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
-
 protected:
 
-	std::filesystem::path filename;
 	GLuint id;
 	Type type;
+	std::filesystem::path filename;
 
 };
 

@@ -11,31 +11,6 @@
 namespace plp
 {
 
-#include "Shaders/ShaderSources.inl"
-
-constexpr std::tuple<ShaderObject::Type, std::string_view, std::string_view> getSource(CommonShaderSource src)
-{
-	switch(src) {
-		case VERTEX_PASSTHROUGH_SOURCE:
-			return std::make_tuple(ShaderObject::VERTEX, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
-		case VERTEX_2D_SPRITE_SOURCE:
-			return std::make_tuple(ShaderObject::VERTEX, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
-		case FRAGMENT_COLOR_TEXTURE_SOURCE:
-			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Color Fragment Shader", Sources::COLOR_TEXTURE_FRAG);
-		case VERTEX_COLORS_SOURCE:
-			return std::make_tuple(ShaderObject::VERTEX, "Simple Color Vertex Shader", Sources::COLORS_VERT);
-		case FRAGMENT_COLORS_SOURCE:
-			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
-		case VERTEX_TEXTURE_SOURCE:
-			return std::make_tuple(ShaderObject::VERTEX, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
-		case FRAGMENT_TEXTURE_SOURCE:
-			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
-		case NUM_SHADER_SOURCES:
-		default:
-			std::unreachable();
-	}
-}
-
 constexpr std::string_view printShaderType(GLenum type) {
 	switch(type) {
 	CASE_VALUE(GL_VERTEX_SHADER);
@@ -48,21 +23,6 @@ constexpr std::string_view printShaderType(GLenum type) {
 	}
 };
 
-#undef CASE_VALUE
-
-std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderObject::common_shaders;
-
-std::shared_ptr<ShaderObject> ShaderObject::getShader(CommonShaderSource num) {
-	if(!common_shaders.at(num)) {
-		const auto& [type, name, source] = getSource(num);
-		auto shader = std::shared_ptr<ShaderObject>(new ShaderObject(type));
-		if(!shader->loadFromMemory(source, name))
-			throw std::runtime_error("A common shader source couldn't be loaded.");
-		common_shaders[num] = shader;
-	}
-	return common_shaders[num];
-}
-
 ShaderObject::ShaderObject(Type shaderType) : type(shaderType)
 {
 	id = glCreateShader(shaderType);
@@ -71,10 +31,19 @@ ShaderObject::ShaderObject(Type shaderType) : type(shaderType)
 #endif
 }
 
-/* std::shared_ptr<ShaderObject> ShaderObject::createShared(Type shaderType)
+ShaderObject::ShaderObject(ShaderObject&& other) :
+	id(std::exchange(other.id, 0)),
+	type(std::move(type)),
+	filename(std::move(filename))
+{}
+
+ShaderObject& ShaderObject::operator=(ShaderObject&& other)
 {
-	return std::shared_ptr<ShaderObject>(new ShaderObject(shaderType));
-} */
+	id = std::exchange(other.id, 0);
+	type = std::move(other.type);
+	filename = std::move(other.filename);
+	return *this;
+}
 
 ShaderObject::~ShaderObject()
 {
@@ -93,43 +62,6 @@ void ShaderObject::outputInfoLog(std::ostream& out) const {
 	std::vector<char> shaderErrorMessage(InfoLogLength+1);
 	glGetShaderInfoLog(id, InfoLogLength, NULL, &shaderErrorMessage[0]);
 	out << &shaderErrorMessage[0] << std::endl;
-}
-
-bool ShaderObject::compile(std::string_view const& source)
-{
-    const char* sourcePointer = source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
-	glShaderSource(id, 1, &sourcePointer, NULL); // shader id, count, string, length 
-	
-#ifndef NDEBUG
-	std::cout << "Compiling shader object n°" << id << std::endl;
-#endif
-	if(GLEW_ARB_shading_language_include)
-		glCompileShaderIncludeARB(id, 0, nullptr, nullptr);
-	else
-		glCompileShader(id);
-
-	// Vérifie le vertex shader
-    GLint result = isCompiled();
-
-	if (!result)
-		outputInfoLog(std::cerr);
-
-    return result;
-}
-
-bool ShaderObject::loadFromFile(std::filesystem::path const& filename) {
-	auto source = readFile(filename);
-	return source && loadFromMemory(source.value(), filename.c_str());
-}
-
-bool ShaderObject::loadFromMemory(std::string_view const& source, std::string_view const& name)
-{
-#ifndef NDEBUG
-	std::cout << "Reading shader source: " << (name.empty() ? source : name) << std::endl;
-#endif
-	
-	filename = name;
-	return compile(source);
 }
 
 bool ShaderObject::isCompiled() const

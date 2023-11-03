@@ -2,7 +2,8 @@
 #define QUERY_OBJECT_HPP
 
 #include <functional>
-#include <GL/glew.h>
+
+#include "ObjectGL.hpp"
 
 namespace plp
 {
@@ -18,7 +19,7 @@ enum QueryType {
 };
 
 template<QueryType T>
-class QueryObject
+class QueryObject : public ObjectGL
 {
 
 public:
@@ -32,6 +33,9 @@ public:
 	{
 		glDeleteQueries(1, &id);
 	}
+
+	QueryObject(QueryObject&&) = default;
+	QueryObject& operator=(QueryObject&&) = default;
 
 	GLint querySync(std::function<void()> action) const
 	{
@@ -57,10 +61,6 @@ public:
 		glGetQueryObjectiv(id, GL_QUERY_RESULT, &result);
 		return result;
 	}
-
-private:
-
-	GLuint id{};
 	
 };
 
