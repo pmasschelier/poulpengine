@@ -2,6 +2,11 @@
 
 namespace plp {
 
+Model::Model(RawModel &&model, std::shared_ptr<ShaderProgram> program) :
+	Model(std::make_shared<RawModel>(std::forward<RawModel>(model)), program)
+{
+}
+
 Model::Model(std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ShaderProgram> program) :
 	model(model), program(program)
@@ -50,6 +55,15 @@ void Model::setMaterial(Material const& material)
 
 	this->material = material;
 	glNamedBufferSubData(m_materialUBO, 0, sizeof(Material), &material);
+}
+
+void Model::setInstanceCount(unsigned int instanceCount)
+{
+	this->instanceCount = instanceCount;
+}
+
+unsigned int Model::getInstanceCount() const {
+	return instanceCount;
 }
 
 void Model::checkTextureUnit(std::size_t unit) {
@@ -113,7 +127,7 @@ static void writeQueryResult(std::pair<GLenum, GLuint> query, Model::QueryData* 
 	if(query.first == GL_COMPUTE_SHADER_INVOCATIONS) data->compute_shader_invocations = value;
 }
 
-void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) {
+void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const {
 
 	std::vector<std::pair<GLenum, GLuint>> queryObjects;
 
@@ -163,7 +177,7 @@ void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatri
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
 	}
 
-	shader->bind([this]() { model->draw(); });
+	shader->bind([this]() { model->draw(instanceCount); });
 	
 	if(m_materialUBO) {
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, 0);

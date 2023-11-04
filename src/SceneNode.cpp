@@ -28,6 +28,11 @@ void SceneNode::addModel(std::shared_ptr<Renderable> renderable, std::uint32_t q
 	objects.push_back({ renderable, queries, data });
 }
 
+void SceneNode::addModel(std::shared_ptr<InstancedModel<TransformData>> instancedModel, unsigned int instanceId)
+{
+	instancedModels.push_back({ instancedModel, instanceId });
+}
+
 std::size_t SceneNode::modelCount() const
 {
 	return objects.size();
@@ -152,8 +157,12 @@ void SceneNode::copyObjects(SceneNode const &other)
 
 void SceneNode::renderMeshes()
 {
+	glm::mat4 model = getGlobalTransformMatrix();
+	glm::mat3 inversedTranformedModel = getInversedTransposedGlobalTransformMatrix();
 	for(auto& obj: objects)
-		obj.renderable->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix(), obj.queries, obj.data);
+		obj.renderable->render(model, inversedTranformedModel, obj.queries, obj.data);
+	for(auto& instance: instancedModels)
+		instance.model->instance({ model, inversedTranformedModel }, instance.instanceId);
 }
 
 void SceneNode::renderParticleSystems()
@@ -174,20 +183,4 @@ void SceneNode::notifyUpdate()
 		child->notifyUpdate();
 }
 
-/* Opt<SceneNode> SceneNode::copy(SceneManager& scene, std::string const& newName) const
-{
-	auto res = scene.createSceneNode(newName);
-	if(!res)
-		return std::nullopt;
-	auto node = res.value();
-	node->position = position;
-	node->rotation = rotation;
-	node->scaleFactor = scaleFactor;
-	node->objects = objects;
-	node->systems = systems;
-	for(auto const& child: children)
-		node->children.insert(child->copy(scene));
-	
-	return node;
-} */
 }

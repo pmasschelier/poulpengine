@@ -19,7 +19,7 @@ void computeVertices(
     std::vector<unsigned int>& elements,
     std::vector<float>& uvs);
 
-RawModelBuilder createTexturedSphere(unsigned short meridians, unsigned short parallels);
+ModelBuilder createTexturedSphere(unsigned short meridians, unsigned short parallels);
 
 } // namespace Sphere
 

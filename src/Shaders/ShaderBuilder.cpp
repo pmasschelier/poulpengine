@@ -23,6 +23,8 @@ constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSourc
 			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
 		case VERTEX_TEXTURE_SOURCE:
 			return std::make_tuple(ShaderObject::VERTEX, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
+		case VERTEX_TEXTURE_INSTANCED_SOURCE:
+			return std::make_tuple(ShaderObject::VERTEX, "Simple Instanced Texture Vertex Shader", Sources::TEXTURE_INSTANCED_VERT);
 		case FRAGMENT_TEXTURE_SOURCE:
 			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
 		case NUM_SHADER_SOURCES:

@@ -112,7 +112,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 	return true;
 }
 
-void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData * data)
+void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData * data) const
 {
 	// Can't render if system is not initialized
 	if (status == UNINITIALIZED || status == INITIALIZED)
@@ -130,7 +130,6 @@ void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 in
 	});
 
 	glDepthMask(GL_TRUE);
-	status = RENDERED;
 }
 
 void TransformFeedbackParticleSystem::updateParticles(const float elapsedTime)
@@ -203,11 +202,11 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
 	buffers.first = std::make_shared<StaticBufferStorage<>>(bufferByteSize, std::span(&initialGeneratorType, 1));
 	buffers.second = std::make_shared<StaticBufferStorage<>>(bufferByteSize);
 	
-	renderVAO.first = RawModelBuilder::create(1, { buffers.first, renderAttribute }, nullptr, POINTS).value();
-	renderVAO.second = RawModelBuilder::create(0, { buffers.second, renderAttribute }, nullptr, POINTS).value();
+	renderVAO.first = ModelBuilder::create(1, { buffers.first, renderAttribute }, nullptr, POINTS).value();
+	renderVAO.second = ModelBuilder::create(0, { buffers.second, renderAttribute }, nullptr, POINTS).value();
 
-	updateVAO.first = RawModelBuilder::create(1, { buffers.first, updateAttribute }, nullptr, POINTS).value();
-	updateVAO.second = RawModelBuilder::create(0, { buffers.second, updateAttribute }, nullptr, POINTS).value();
+	updateVAO.first = ModelBuilder::create(1, { buffers.first, updateAttribute }, nullptr, POINTS).value();
+	updateVAO.second = ModelBuilder::create(0, { buffers.second, updateAttribute }, nullptr, POINTS).value();
 }
 
 } // namespace plp

@@ -60,12 +60,12 @@ public:
 
 	virtual ~Renderable() = default;
 
-	void render(const std::uint32_t queries = 0, QueryData* data = nullptr)
+	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const
 	{
 		render(glm::mat4(1.f), glm::mat3(1.f), queries, data);
 	}
 
-	virtual void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) = 0;
+	virtual void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const = 0;
 
 };
 

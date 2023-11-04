@@ -81,7 +81,7 @@ public:
 	 * Renders all particles from the current read buffer that were
 	 * recorded during transform feedback.
 	 */
-	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries = 0, QueryData* data = nullptr) override;
+	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
 
 	/**
 	 * Updates all particles in the current read buffer using render
@@ -135,8 +135,7 @@ protected:
 	{
 		UNINITIALIZED,
 		INITIALIZED,
-		UPDATED,
-		RENDERED
+		UPDATED
 	};
 
 	Status status{ UNINITIALIZED }; // Flag telling if the particle system has been initialized

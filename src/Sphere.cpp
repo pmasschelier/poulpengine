@@ -121,14 +121,14 @@ void computeVertices(
     assert(eindex == elements.size());
 }
 
-RawModelBuilder createTexturedSphere(unsigned short meridians, unsigned short parallels)
+ModelBuilder createTexturedSphere(unsigned short meridians, unsigned short parallels)
 {
 	std::vector<float> vertices;
     std::vector<unsigned int> elements;
     std::vector<float> uvs;
 	computeVertices(meridians, parallels, vertices, elements, uvs);
 
-	RawModelBuilder builder(elements.size());
+	ModelBuilder builder(elements.size());
 	builder.addBuffer(std::span(vertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 	builder.addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
 	builder.setElementBuffer(std::span(elements));

@@ -9,7 +9,7 @@
 #include <Plane.hpp>
 #include <Model.hpp>
 
-#include <ranges>
+#include <random>
 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -30,9 +30,9 @@ const static float kSizeEarth = 0.5;
 const static float kSizeMoon = 0.25;
 const static float kRadOrbitEarth = 10;
 const static float kRadOrbitMoon = 2;
+const static float kRadOrbitAsteroid = 200;
 
 plp::ShaderBuilder builder;
-plp::SceneManager scene;
 
 #include <NameGenerator.hpp>
 
@@ -55,12 +55,14 @@ int main(void)
 	if(!plp::init())
         return EXIT_FAILURE;
 	
+	plp::SceneManager scene;
+	
 	camera = std::make_unique<plp::Camera>();
-	camera->setSpeed(8.f);
+	camera->setSpeed(6.f);
 	camera->setRatio(WSIZE.x / WSIZE.y);
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
-	camera->setFarClipping(300.f);
+	camera->setFarClipping(600.f);
 
 	bool success = scene.loadSkyboxFromFiles({
 		"resources/skybox/right.png",
@@ -143,8 +145,28 @@ int main(void)
 	earthCenter->addChild(moon);
 
 	////////////////////	ASTEROID	////////////////////
-	auto asteroid = scene.loadSceneFromFile("resources/models/rock/rock.obj").value();
-	asteroid->setPosition(glm::vec3(0.f, 2.f, -5.f));
+	plp::ModelLoader loader;
+	auto rock_builder = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
+	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_TEXTURE_INSTANCED_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getShader(plp::FRAGMENT_TEXTURE_SOURCE));
+	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
+	auto asteroids = scene.createInstancedSceneNodes("rock", rock_builder, asteroid_shader, 20000).value();
+
+	std::default_random_engine gen;
+    std::uniform_real_distribution<double> uniform_d(-1.0, 1.0);
+	std::normal_distribution normal_d(0.0, 1.0);
+	
+	for(auto const& asteroid: asteroids) {
+		float angleY = uniform_d(gen) * pi;
+		float ecartX = normal_d(gen) * 0.2;
+		float ecartY = normal_d(gen) * .02;
+		float ecartZ = normal_d(gen) * 0.2;
+		float scale = normal_d(gen) * 0.2;
+		auto eulerAngles = glm::vec3(uniform_d(gen) * pi, uniform_d(gen) * pi, uniform_d(gen) * pi);
+		asteroid->setPosition(kRadOrbitAsteroid * glm::vec3(std::cos(angleY) + ecartX, ecartY, std::sin(angleY) + ecartZ));
+		asteroid->setScale(glm::vec3(std::max(0.2f + scale, 0.f)));
+		asteroid->setRotation(glm::quat(eulerAngles));
+	}
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();

@@ -81,7 +81,7 @@ std::array<float, 72> computeColorsByFace(std::array<glm::vec3, 6> const& colors
 	*/
 std::array<float, 48> computeTexCoords(unsigned width, unsigned height, std::array<unsigned, 6> const& index);
 
-RawModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors = {{
+ModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors = {{
 	FloatColor::Red,
 	FloatColor::Green,
 	FloatColor::Blue,
@@ -90,7 +90,7 @@ RawModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors = {{
 	FloatColor::Blue
 }});
 
-RawModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index);
+ModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index);
 
 SharedRawModel createNudeCube();
 

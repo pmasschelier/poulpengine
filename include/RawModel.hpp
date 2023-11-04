@@ -29,12 +29,12 @@ enum PrimitiveType {
 	PATCHES = GL_PATCHES
 };
 
-class RawModelBuilder;
+class ModelBuilder;
 
 class RawModel
 {
 
-	friend RawModelBuilder;
+	friend ModelBuilder;
 
 	RawModel(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
 
@@ -42,9 +42,10 @@ public:
 
 	struct BindingPoint {
 
-		BindingPoint(SharedBuffer<> buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) :
+		BindingPoint(SharedBuffer<> buffer, std::vector<Attribute> const& attributes, std::size_t offset = 0, unsigned int attribDivisor = 0) :
 			buffer(buffer),
 			attributes(attributes),
+			offset(offset),
 			attribDivisor(attribDivisor) {}
 
 		BindingPoint(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) : 
@@ -52,6 +53,7 @@ public:
 
 		SharedBuffer<> buffer;
 		std::vector<Attribute> attributes;
+		std::size_t offset = 0;
 		unsigned int attribDivisor = 0;
 	};
 

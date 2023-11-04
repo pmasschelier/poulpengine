@@ -1,31 +1,39 @@
 #ifndef RAWMODELBUILDER_HPP
 #define RAWMODELBUILDER_HPP
 
-#include "RawModel.hpp"
+#include "InstancedModel.hpp"
 
 namespace plp
 {
 
-class RawModelBuilder
+class ModelBuilder
 {
 
 public:
 
-	RawModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
+	ModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
 
-	bool addBuffer(StaticBufferStorage<>&& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
+	bool addBuffer(StaticBufferStorage<>&& buffer, Attribute const& attrib, std::size_t offset = 0, unsigned int attribDivisor = 0);
 
-	bool addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, unsigned int attribDivisor = 0);
+	bool addBuffer(SharedBuffer<> const& buffer, Attribute const& attrib, std::size_t offset = 0, unsigned int attribDivisor = 0);
 
-	bool addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
+	bool addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attribs, std::size_t offset = 0, unsigned int attribDivisor = 0);
 
-	bool addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor = 0);
+	bool addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, std::size_t offset = 0, unsigned int attribDivisor = 0);
 
 	void setElementBuffer(StaticBufferStorage<ELEMENT_ARRAY_BUFFER>&& buffer);
 
 	void setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer);
 
+	void setName(std::string const& name);
+
+	std::string getName() const;
+
+	bool addTexture(std::shared_ptr<Texture> const& texture);
+
 	std::optional<RawModel> create();
+
+	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program);
 
 	static std::optional<RawModel> create(
 		std::size_t nbVerticesToDraw,
@@ -50,6 +58,9 @@ private:
 	std::vector<RawModel::BindingPoint> boundBuffers;
 	std::set<unsigned int> usedAttributeIndices;
 	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements;
+	Collection<Texture> textures;
+
+	std::string name;
 
 };
 

@@ -7,7 +7,7 @@
 #include "Camera.hpp"
 #include "Skybox.hpp"
 #include "Utils.hpp"
-#include "Model.hpp"
+#include "InstancedModel.hpp"
 #include "TransformFeedbackParticleSystem.hpp"
 #include "NameGenerator.hpp"
 #include "LightManager.hpp"
@@ -29,7 +29,11 @@ public:
 		bool shouldRender = true;
 	};
 
-	SceneManager() = default;
+	struct ModelInfos {
+		std::shared_ptr<Model> model;
+	};
+
+	SceneManager();
 
 	SceneManager(SceneManager&) = delete;
 	SceneManager& operator=(SceneManager&) = delete;
@@ -42,15 +46,14 @@ public:
 	[[nodiscard]] Opt<SceneNode> loadSceneFromFile(std::filesystem::path const& path);
 	[[nodiscard]] Opt<Texture2D> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
-	/* [[nodiscard]] Opt<ShaderObject> loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename); */
+
+	Opt<Model> addModel(std::string const& name, Model&& model, unsigned int instances = 1);
 
 	bool addLight(LightManager::Light const& light);
 
 	[[nodiscard]] Opt<ShaderProgram> addShaderProgram(std::string const& name, ShaderProgram&& program);
 
 	[[nodiscard]] Opt<ShaderProgram> addShaderProgram(std::string const& name, std::shared_ptr<ShaderProgram> const& program);
-
-	/* [[nodiscard]] bool addSceneNode(std::string const& name, std::shared_ptr<SceneNode> const& node, bool suffix = false); */
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, bool suffix = false);
 
@@ -60,6 +63,9 @@ public:
 	createSceneNode(std::string const& name, std::shared_ptr<RawModel> const& model, std::shared_ptr<ShaderProgram> const& shader, bool suffix = false);
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<TransformFeedbackParticleSystem> const& system);
+
+	[[nodiscard]] std::optional<Collection<SceneNode>>
+	createInstancedSceneNodes(std::string const &name, ModelBuilder builder, std::shared_ptr<ShaderProgram> program, unsigned int count);
 
 	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node, SceneNode* parent);
 
@@ -75,6 +81,10 @@ private:
 
 	Opt<SceneNode> tryEmplaceSceneNode(std::string name, bool suffix = false);
 
+	void createTransformationBuffer(unsigned int nodeCount);
+
+	void addNodeTransform();
+
 protected:
 
 	std::unique_ptr<Camera> camera;
@@ -88,6 +98,9 @@ protected:
 	/* SharedMap<ShaderObject> objects; */
 	SharedMap<ShaderProgram> programs;
 	std::unordered_map<std::string, SceneNodeInfos> nodes;
+	std::unordered_map<std::string, ModelInfos> models;
+
+	Collection<InstancedModel<SceneNode::TransformData>> instanced_models;
 
 	NameGenerator name_gen;
 

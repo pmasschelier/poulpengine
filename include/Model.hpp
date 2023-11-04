@@ -25,11 +25,17 @@ public:
 		float shininess;
 	};
 
+	Model  (RawModel&& model,
+			std::shared_ptr<ShaderProgram> program);
+
 	Model  (std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ShaderProgram> program);
 
 	Model  (std::shared_ptr<const RawModel> model,
 			std::shared_ptr<ProgramPipeline> pipeline);
+	
+	Model(Model&&) = default;
+	Model& operator=(Model&&) = default;
 
 	void setRawModel(std::shared_ptr<RawModel> model);
 
@@ -38,10 +44,14 @@ public:
 	void setPipeline(std::shared_ptr<ProgramPipeline> pipeline);
 
 	void setMaterial(Material const& material);
-	
+
+	void setInstanceCount(unsigned int instanceCount);
+
+	unsigned int getInstanceCount() const;
+
 	void addTexture(std::shared_ptr<Texture> const& texture, std::string const& samplerName = "tex", std::size_t unit = 0);
 
-	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) override;
+	virtual void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const override;
 
 	void setCullFace(bool activate = true);
 
@@ -64,6 +74,7 @@ protected:
 	std::array<std::optional<std::pair<std::string, std::shared_ptr<Texture>>>, MAX_TEXTURE_UNITS> textures;
 	std::array<GLuint, 16> texturesId;
 
+	unsigned int instanceCount = 1;
 	bool cullFace = true;
 };
 

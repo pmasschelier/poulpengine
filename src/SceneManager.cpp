@@ -4,6 +4,10 @@
 
 namespace plp
 {
+SceneManager::SceneManager()
+{
+}
+
 Opt<Texture> SceneManager::getTexture(std::string const &name) const
 {
 	auto tex = textures.find(name);
@@ -44,22 +48,15 @@ bool SceneManager::loadSkyboxFromFiles(std::array<std::filesystem::path, 6> cons
 	return skybox->loadFromFiles(filenames);
 }
 
-/* Opt<ShaderObject> SceneManager::loadShaderObjectFromFile(ShaderObject::Type shaderType, std::string const& name, std::filesystem::path const &filename)
+Opt<Model> SceneManager::addModel(std::string const &name, Model &&model, unsigned int instances)
 {
-	auto [it, occured] = objects.emplace(name, new ShaderObject(shaderType));
-	if(!occured) {
-		std::cerr << "An object with the name " << name << "already exists" << std::endl;
+	auto [it, occured] = models.emplace(name, ModelInfos {
+		std::make_shared<Model>(std::forward<Model>(model))
+	});
+	if(!occured)
 		return std::nullopt;
-	}
-	ShaderObject* obj = it->second.get();
-	if(!obj->loadFromFile(filename)) {
-		std::cerr << "Error while loading: " << filename << std::endl;
-		objects.erase(it);
-		return std::nullopt;
-	}
-	return it->second;
-} */
-
+	return it->second.model;
+}
 
 Opt<ShaderProgram> SceneManager::addShaderProgram(std::string const &name, ShaderProgram &&program)
 {
@@ -82,11 +79,6 @@ bool SceneManager::addLight(LightManager::Light const &light)
 	}
 	return light_manager->addLight(light);
 }
-
-/* bool SceneManager::addSceneNode(std::string const &name, std::shared_ptr<SceneNode> const &node, bool suffix)
-{
-	return tryEmplaceSceneNode(name, node, suffix).has_value();
-} */
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const& name, bool suffix)
 {
@@ -119,6 +111,39 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 	return ret;
 }
 
+std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, ModelBuilder builder, std::shared_ptr<ShaderProgram> program, unsigned int count)
+{
+	auto instancedBuffer = std::make_shared<MappedBufferStorage<ARRAY_BUFFER, SceneNode::TransformData[]>>(count * sizeof(SceneNode::TransformData));
+	
+	builder.addBuffer(
+		instancedBuffer,
+		{
+			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL),
+			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 1),
+			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 2),
+			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 3),
+			Attribute ( Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL),
+			Attribute ( Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 1),
+			Attribute ( Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 2),
+		},
+		0, 1
+	);
+
+	auto model = builder.create(program);
+	if(!model)
+		return std::nullopt;
+	
+	auto shared_model = std::make_shared<InstancedModel<SceneNode::TransformData>>(std::move(model.value()), instancedBuffer, count);
+	instanced_models.push_back(shared_model);
+	Collection<SceneNode> nodes;
+	for(unsigned i = 0; i < count; i++) {
+		std::shared_ptr<SceneNode> node = tryEmplaceSceneNode(name, true).value();
+		node->addModel(shared_model, i);
+		nodes.push_back(node);
+	}
+	return nodes;
+}
+
 std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const& node)
 {
 	return duplicateSceneNode(node, node->getParent());
@@ -135,6 +160,7 @@ std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<Scen
 	
 	for(auto const& child: node->getChildren())
 		auto copy_child = duplicateSceneNode(child, copy.get());
+	addNodeTransform();
 	return copy;
 }
 
@@ -159,6 +185,8 @@ void SceneManager::render() const
 		// std::cout << "RENDER NODE : " << name << " (" << infos.node->childrenCount() << " child nodes, "<< infos.node->modelCount() << " models, parent = \"" << (parent ? parent->getName() : "[NONE]") << "\")" << std::endl;
 		infos.node->renderMeshes();
 	}
+	for(auto const& instanced: instanced_models)
+		instanced->getModel().render();
 	if(skybox)
 		skybox->render();
 	for(auto const& [name, infos]: nodes) {
@@ -179,7 +207,13 @@ Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix)
 	std::cout << "CREATE NODE : " << name << std::endl;
 	auto [it, occured] = nodes.try_emplace(name, std::make_shared<SceneNode>(name));
 	assert(occured);
+	addNodeTransform();
 	return it->second.node;
+}
+
+void SceneManager::addNodeTransform()
+{
+	// nb_nodes++;
 }
 
 bool SceneManager::enableRender(std::string const &name, bool enable)

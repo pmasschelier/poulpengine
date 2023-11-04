@@ -40,7 +40,9 @@ struct Attribute
 		POSITIONS,
 		COLORS,
 		UVS,
-		NORMALS
+		NORMALS,
+		MODEL = 8,
+		INVERSED_TRANSPOSED_MODEL = 12
 	};
 
 	static constexpr auto DUMMY = static_cast<unsigned int>(-1);
@@ -97,6 +99,7 @@ struct Attribute
 			CASE_VALUE(FLOAT);
 			CASE_VALUE(DOUBLE);
 		}
+		std::unreachable();
 	}
 
 	template <std::input_iterator Iter, 
@@ -106,6 +109,14 @@ struct Attribute
 		return std::accumulate(begin, end, 0, [](std::size_t const& acc, Attribute const& attrib) {
 			return acc + attrib.getByteSize();
 		});
+	}
+
+	template<Type T>
+	constexpr static std::vector<Attribute> matrix(std::size_t R, Width C, unsigned int index) {
+		std::vector<Attribute> attributes;
+		for(unsigned i = 0; i < R; i++)
+			attributes.emplace_back(T, C, index + i);
+		return attributes;
 	}
 };
 

@@ -44,7 +44,7 @@ SharedRawModel sharedPlane;
 SharedRawModel getTexturedPlane()
 {
 	if(!sharedPlane) {
-		RawModelBuilder builder(INDICES.size());
+		ModelBuilder builder(INDICES.size());
 		builder.addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 		builder.addBuffer(getNormalsBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::NORMALS });
 		builder.addBuffer(getTexcoordsBO(), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });

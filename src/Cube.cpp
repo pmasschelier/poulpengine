@@ -80,9 +80,9 @@ std::array<float, 48> computeTexCoords(unsigned widthTex, unsigned heightTex, st
     return texCoords;
 }
 
-RawModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
+ModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
-	RawModelBuilder builder(INDICES.size());
+	ModelBuilder builder(INDICES.size());
 	builder.addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 
 	auto colorVertices = computeColorsByFace(colors);
@@ -92,8 +92,8 @@ RawModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
 	return builder;
 }
 
-RawModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
-	RawModelBuilder builder(INDICES.size());
+ModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
+	ModelBuilder builder(INDICES.size());
 	builder.addBuffer(getVerticesBO(), POSITIONS_3D);
 
 	auto uvs = computeTexCoords(widthTex, heightTex, index);
@@ -106,7 +106,7 @@ std::shared_ptr<RawModel> createNudeCube()
 {
 	static std::shared_ptr<RawModel> cube;
 	if(cube) return cube;
-	RawModel rawmodel = RawModelBuilder::create(CUBE.size() / 3, { getCubeVBO(), { POSITIONS_3D }}).value();
+	RawModel rawmodel = ModelBuilder::create(CUBE.size() / 3, { getCubeVBO(), { POSITIONS_3D } }).value();
 	cube = std::make_shared<RawModel>(std::move(rawmodel));
 	return cube;
 }

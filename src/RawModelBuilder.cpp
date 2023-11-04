@@ -1,9 +1,10 @@
 #include "RawModelBuilder.hpp"
+#include "Textures/Texture.hpp"
 
 namespace plp
 {
 
-bool RawModelBuilder::checkAttribute(Attribute const& attr, unsigned int relativeOffset) {
+bool ModelBuilder::checkAttribute(Attribute const& attr, unsigned int relativeOffset) {
 	if(attr.index == Attribute::DUMMY)
 		return true;
 
@@ -25,7 +26,7 @@ add_attribute_error:
 	return false;
 }
 
-bool RawModelBuilder::checkBuffer(SharedBuffer<> const& buffer, GLuint bindingIndex, unsigned int stride)
+bool ModelBuilder::checkBuffer(SharedBuffer<> const& buffer, GLuint bindingIndex, unsigned int stride)
 {
 	if(!buffer) {
 		std::cerr << "Error: Can't bind a SharedBuffer == nullptr" << std::endl;
@@ -44,35 +45,35 @@ bool RawModelBuilder::checkBuffer(SharedBuffer<> const& buffer, GLuint bindingIn
 	return false;
 }
 
-RawModelBuilder::RawModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type, std::size_t patchSize): 
+ModelBuilder::ModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type, std::size_t patchSize): 
 	nbVerticesToDraw(nbVerticesToDraw),
 	type(type),
 	patchSize(patchSize)
 {
 }
 
-bool RawModelBuilder::addBuffer(StaticBufferStorage<> &&buffer, Attribute const &attr, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(StaticBufferStorage<> &&buffer, Attribute const &attr, std::size_t offset, unsigned int attribDivisor)
 {
-	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attr, attribDivisor);
+	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attr, offset, attribDivisor);
 }
 
-bool RawModelBuilder::addBuffer(SharedBuffer<> const &buffer, Attribute const &attr, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(SharedBuffer<> const &buffer, Attribute const &attr, std::size_t offset, unsigned int attribDivisor)
 {
 	GLuint bindIndex = boundBuffers.size();
 	if(!checkBuffer(buffer, bindIndex, attr.getByteSize()))
 		return false;
 	if(!checkAttribute(attr, bindIndex))
 		return false;
-	boundBuffers.push_back({ buffer, { attr }, attribDivisor });
+	boundBuffers.push_back({ buffer, { attr }, offset, attribDivisor });
 	return true;
 }
 
-bool RawModelBuilder::addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const &attribs, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const &attribs, std::size_t offset, unsigned int attribDivisor)
 {
-	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attribs, attribDivisor);
+	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attribs, offset, attribDivisor);
 }
 
-bool RawModelBuilder::addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, std::size_t offset, unsigned int attribDivisor)
 {
 	GLuint bindIndex = boundBuffers.size();
 	GLuint relativeOffset{};
@@ -88,22 +89,38 @@ bool RawModelBuilder::addBuffer(SharedBuffer<> const& buffer, std::vector<Attrib
 	if(!checkBuffer(buffer, bindIndex, relativeOffset))
 		return false;
 
-	boundBuffers.push_back({ buffer, attribs, attribDivisor });
+	boundBuffers.push_back({ buffer, attribs, offset, attribDivisor });
 	return true;
 }
 
 using ElementBuffer = StaticBufferStorage<ELEMENT_ARRAY_BUFFER>;
-void RawModelBuilder::setElementBuffer(ElementBuffer&& buffer)
+void ModelBuilder::setElementBuffer(ElementBuffer&& buffer)
 {
 	setElementBuffer(std::make_shared<ElementBuffer>(std::forward<ElementBuffer>(buffer)));
 }
 
-void RawModelBuilder::setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer)
+void ModelBuilder::setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer)
 {
 	elements = buffer;
 }
 
-std::optional<RawModel> RawModelBuilder::create()
+void ModelBuilder::setName(std::string const &name)
+{
+	this->name = name;
+}
+
+std::string ModelBuilder::getName() const
+{
+	return name;
+}
+
+bool ModelBuilder::addTexture(std::shared_ptr<Texture> const &texture)
+{
+	textures.push_back(texture);
+	return true;
+}
+
+std::optional<RawModel> ModelBuilder::create()
 {
 	RawModel mesh(nbVerticesToDraw, type, patchSize);
 
@@ -149,6 +166,18 @@ std::optional<RawModel> RawModelBuilder::create()
 	return mesh;
 }
 
+std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &program)
+{
+	std::optional<RawModel> rawmodel = create();
+	if(!rawmodel)
+		return std::nullopt;
+	Model model(std::move(rawmodel.value()), program);
+	for(unsigned i = 0; i < textures.size(); i++) {
+		model.addTexture(textures[i], "tex", i);
+	}
+	return model;
+}
+
 /* std::optional<RawModel> RawModelBuilder::create(
 	std::size_t nbVerticesToDraw,
 	std::vector<RawModel::BindingPoint> bindingPoints,
@@ -165,21 +194,21 @@ std::optional<RawModel> RawModelBuilder::create()
 	return builder.create();
 } */
 
-std::optional<RawModel> RawModelBuilder::create(
+std::optional<RawModel> ModelBuilder::create(
 	std::size_t nbVerticesToDraw,
 	RawModel::BindingPoint bindingPoint,
 	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements,
 	PrimitiveType type,
 	std::size_t patchSize)
 {
-	RawModelBuilder builder(nbVerticesToDraw, type, patchSize);
+	ModelBuilder builder(nbVerticesToDraw, type, patchSize);
 	if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes, bindingPoint.attribDivisor))
 		return std::nullopt;
 	builder.setElementBuffer(elements);
 	return builder.create();
 }
 
-void RawModelBuilder::clear()
+void ModelBuilder::clear()
 {
 	boundBuffers.clear();
 	usedAttributeIndices.clear();

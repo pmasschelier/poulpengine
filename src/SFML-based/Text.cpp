@@ -104,7 +104,7 @@ m_font(&font),
 m_characterSize(characterSize)
 {
 	{
-		RawModelBuilder builder(0);
+		ModelBuilder builder(0);
 		builder.addBuffer(m_buffer, {
 			{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },
 			{ Attribute::FLOAT, Attribute::VEC2, Attribute::UVS }

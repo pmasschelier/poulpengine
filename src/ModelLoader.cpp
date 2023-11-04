@@ -19,10 +19,11 @@ public:
 
 	const aiScene* loadSceneFromFile(std::filesystem::path const &path);
 
-	static std::optional<Collection<Model>>
+	static std::optional<std::vector<ModelBuilder>>
 	loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene);
 
-	static Opt<Model> loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index);
+	static std::optional<ModelBuilder>
+	loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index);
 
 	static ModelLoaderImpl& getInstance()
 	{
@@ -44,7 +45,7 @@ ModelLoaderImpl ModelLoaderImpl::instance;
 } // namespace 
 
 
-std::shared_ptr<ShaderProgram> basicModelShader;
+std::shared_ptr<ShaderProgram> ModelLoader::basicModelShader;
 
 const aiScene* ModelLoaderImpl::loadSceneFromFile(std::filesystem::path const &path)
 {
@@ -62,18 +63,10 @@ const aiScene* ModelLoaderImpl::loadSceneFromFile(std::filesystem::path const &p
 	return assimpScene;
 }
 
-Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index)
+std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index)
 {
 	std::shared_ptr<Model> model;
 	std::shared_ptr<Texture> texture;
-
-	if (!basicModelShader)
-	{
-		ShaderBuilder builder;
-		builder.addShader(ShaderBuilder::getShader(VERTEX_TEXTURE_SOURCE));
-		builder.addShader(ShaderBuilder::getShader(FRAGMENT_TEXTURE_SOURCE));
-		basicModelShader = std::make_shared<ShaderProgram>(builder.createProgram().value());
-	}
 
 	if(!assimpScene->HasMeshes() || index >= assimpScene->mNumMeshes) {
 		std::cout << "Mesh n°" << index << " doesn't exist in " << path << std::endl;
@@ -83,6 +76,7 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 	std::cout << "Load mesh n°" << index << std::endl;
 
 	const aiMesh *mesh = assimpScene->mMeshes[index];
+	
 	if(assimpScene->HasMaterials()) {
 		unsigned int matIndex = mesh->mMaterialIndex;
 		if(matIndex >= assimpScene->mNumMaterials) {
@@ -113,7 +107,8 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 	}
 
 	std::size_t nbVerticesToDraw { mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices };
-	plp::RawModelBuilder builder(nbVerticesToDraw);
+	plp::ModelBuilder builder(nbVerticesToDraw);
+	builder.setName(mesh->mName.C_Str());
 
 	if (mesh->HasPositions())
 	{
@@ -147,16 +142,14 @@ Opt<Model> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &p
 		builder.setElementBuffer(std::span(elements));
 	}
 
-	auto rawmodel = std::make_shared<RawModel>(builder.create().value());
-	model = std::make_shared<Model>(rawmodel, basicModelShader);
 	if(texture)
-		model->addTexture(texture);
-	return model;
+		builder.addTexture(texture);
+	return builder;
 }
 
-std::optional<Collection<Model>> ModelLoaderImpl::loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene)
+std::optional<std::vector<ModelBuilder>> ModelLoaderImpl::loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene)
 {
-	Collection<Model> models(assimpScene->mNumMeshes);
+	std::vector<ModelBuilder> models;
 	if (assimpScene->HasMeshes())
 	{
 		std::cout << assimpScene->mNumMeshes << " meshes to load." << std::endl;
@@ -165,7 +158,7 @@ std::optional<Collection<Model>> ModelLoaderImpl::loadModelsFromScene(std::files
 			auto model = loadNthModelFromScene(path, scene, assimpScene, i);
 			if(!model)
 				return std::nullopt;
-			models[i] = model.value();
+			models.push_back(model.value());
 		}
 	}
 	return models;
@@ -296,18 +289,30 @@ Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesyst
 		return std::nullopt;
 	// Now we can access the file's contents.
 
-	auto models = ModelLoaderImpl::loadModelsFromScene(path, scene, assimpScene);
-	if(!models)
+	auto ret = ModelLoaderImpl::loadModelsFromScene(path, scene, assimpScene);
+	if(!ret)
 		return std::nullopt;
+	
+	std::vector<ModelBuilder> model_builders = std::move(ret.value());
+	Collection<Model> models;
+	for(auto& builder: model_builders) {
+		auto model = builder.create(getBasicModelShader());
+		if(!model)
+			return std::nullopt;
+		auto shared_model = scene.addModel(builder.getName(), std::move(model.value()));
+		if(!shared_model)
+			return std::nullopt;
+		models.push_back(shared_model.value());
+	}
 
 	aiNode* assimpRootNode = assimpScene->mRootNode;
 	auto rootNode = scene.createSceneNode(assimpRootNode->mName.C_Str(), true).value();
-	copyNodesWithMeshes(scene, models.value(), assimpRootNode, rootNode);
+	copyNodesWithMeshes(scene, models, assimpRootNode, rootNode);
 
 	return rootNode;
 }
 
-std::optional<Collection<Model>> ModelLoader::loadModelsFromFile(SceneManager &scene, std::filesystem::path const &path)
+std::optional<std::vector<ModelBuilder>> ModelLoader::loadModelsFromFile(SceneManager &scene, std::filesystem::path const &path)
 {
 	const aiScene* assimpScene = ModelLoaderImpl::getInstance().loadSceneFromFile(path);
 	if(!assimpScene)
@@ -317,7 +322,7 @@ std::optional<Collection<Model>> ModelLoader::loadModelsFromFile(SceneManager &s
 	return ModelLoaderImpl::loadModelsFromScene(path, scene, assimpScene);
 }
 
-Opt<Model> ModelLoader::loadNthModelFromFile(SceneManager &scene, std::filesystem::path const &path, unsigned int index)
+std::optional<ModelBuilder> ModelLoader::loadNthModelFromFile(SceneManager &scene, std::filesystem::path const &path, unsigned int index)
 {
 	const aiScene* assimpScene = ModelLoaderImpl::getInstance().loadSceneFromFile(path);
 	if(!assimpScene)
@@ -325,6 +330,18 @@ Opt<Model> ModelLoader::loadNthModelFromFile(SceneManager &scene, std::filesyste
 	// Now we can access the file's contents.
 
 	return ModelLoaderImpl::loadNthModelFromScene(path, scene, assimpScene, index);
+}
+
+std::shared_ptr<ShaderProgram> ModelLoader::getBasicModelShader()
+{
+	if (!basicModelShader)
+	{
+		ShaderBuilder builder;
+		builder.addShader(ShaderBuilder::getShader(VERTEX_TEXTURE_SOURCE));
+		builder.addShader(ShaderBuilder::getShader(FRAGMENT_TEXTURE_SOURCE));
+		basicModelShader = std::make_shared<ShaderProgram>(builder.createProgram().value());
+	}
+	return basicModelShader;
 }
 
 } // namespace plp
