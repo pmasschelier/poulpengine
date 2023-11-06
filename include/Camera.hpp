@@ -42,7 +42,7 @@ public:
         float ratio = 4.0f / 3.0f,
         float FoV = 45.f,
         float speed = 3.f,
-        float mouseSpeed = 0.05f,
+        float mouseSpeed = 0.002f,
         float nearClipping = 0.1f, 
         float farClipping = 100.0f
 	);
@@ -56,7 +56,7 @@ public:
 	glm::mat4 move(Movement movement, float elaspedTimeSec);
 
 	glm::mat4 moveView(glm::vec2 const& euler);
-	glm::mat4 moveView(glm::vec2 const mouseDisplacement, float elaspedTimeSec);
+	// glm::mat4 moveView(glm::vec2 const mouseDisplacement, float elaspedTimeSec);
 
     glm::mat4 setTarget(glm::vec3 const& target);
 

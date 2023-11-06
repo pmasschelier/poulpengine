@@ -54,6 +54,7 @@ static void bindCommonUniformBlocks(ShaderProgram& program) {
 }
 
 std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderBuilder::common_shaders;
+std::array<bool, NUM_MODULE_SOURCES> ShaderBuilder::common_modules;
 
 std::shared_ptr<ShaderObject> ShaderBuilder::getShader(CommonShaderSource num) {
 	if(!common_shaders.at(num)) {
@@ -246,36 +247,32 @@ static bool checkARBShadingLanguageInclude() {
 	return GLEW_ARB_shading_language_include;
 }
 
-constexpr std::string_view getSource(CommonModuleSource source) {
+constexpr std::pair<std::string, std::string_view> getModule(CommonModuleSource source) {
 	switch (source)
 	{
 	case RANDOM_GLSL_SOURCE:
-		return Sources::RANDOM_GLSL;
+		return std::make_pair("/common/random.glsl", Sources::RANDOM_GLSL);
 	case LIGHT_CASTERS_GLSL_SOURCE:
-		return Sources::LIGHT_CASTERS_GLSL;
+		return std::make_pair("/common/light_casters.glsl", Sources::LIGHT_CASTERS_GLSL);
+	case FOG_GLSL_SOURCE:
+		return std::make_pair("/common/fog.glsl", Sources::FOG_GLSL);
 	default:
 		std::unreachable();
 	}
 }
 
-bool ShaderBuilder::loadCommonModule(std::string const &virtual_filename, CommonModuleSource source) {
+bool ShaderBuilder::loadCommonModule(CommonModuleSource source) {
 	if(!checkARBShadingLanguageInclude())
 		return false;
 
-	auto [it, success] = modulesLoaded.emplace(virtual_filename, virtual_filename);
-	if(!success) {
-		if(it->second == virtual_filename) {
-			std::cout << virtual_filename << " was already loaded, ignoring..." << std::endl;
-			return true;
-		}
-		std::cerr << "A module named " << virtual_filename << "already exists (file: " << it->second << ")." << std::endl;
-		return false;
+	auto shaderInfos = getModule(source);
+	if(common_modules[source]) {
+		std::cout << shaderInfos.first << " was already loaded, ignoring..." << std::endl;
+		return true;
 	}
-
-	auto content = getSource(source);
 	
-	std::cout << "Loading module " << virtual_filename << "..." << std::endl;
-	glNamedStringARB(GL_SHADER_INCLUDE_ARB, virtual_filename.size(), virtual_filename.data(), content.size(), content.data());
+	std::cout << "Loading module " << shaderInfos.first << "..." << std::endl;
+	glNamedStringARB(GL_SHADER_INCLUDE_ARB, shaderInfos.first.size(), shaderInfos.first.data(), shaderInfos.second.size(), shaderInfos.second.data());
 	return true;
 }
 
@@ -283,6 +280,10 @@ bool ShaderBuilder::loadModule(std::string const &virtual_filename, std::filesys
 {
 	if(!checkARBShadingLanguageInclude())
 		return false;
+	if(virtual_filename.starts_with("/common")) {
+		std::cerr << "Error: No user module can be loaded to folder /common" << std::endl;
+		return false;
+	}
 
 	auto [it, success] = modulesLoaded.emplace(virtual_filename, path);
 	if(!success) {

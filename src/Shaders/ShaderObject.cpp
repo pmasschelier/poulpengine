@@ -31,20 +31,6 @@ ShaderObject::ShaderObject(Type shaderType) : type(shaderType)
 #endif
 }
 
-ShaderObject::ShaderObject(ShaderObject&& other) :
-	id(std::exchange(other.id, 0)),
-	type(std::move(type)),
-	filename(std::move(filename))
-{}
-
-ShaderObject& ShaderObject::operator=(ShaderObject&& other)
-{
-	id = std::exchange(other.id, 0);
-	type = std::move(other.type);
-	filename = std::move(other.filename);
-	return *this;
-}
-
 ShaderObject::~ShaderObject()
 {
 	if(glIsShader(id)) {

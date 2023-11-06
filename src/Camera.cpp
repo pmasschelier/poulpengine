@@ -106,8 +106,8 @@ glm::mat4 Camera::move(Movement movement, float elaspedTimeSec) {
 
 glm::mat4 Camera::moveView(glm::vec2 const& euler)
 {
-	m_horizontalAngle -= euler.x;
-	m_verticalAngle   += euler.y;
+	m_horizontalAngle -= euler.x * m_mouseSpeed;
+	m_verticalAngle   += euler.y * m_mouseSpeed;
 
 	const float lim_angle = 19./40.*pi;
 	if(m_verticalAngle < -lim_angle) m_verticalAngle = -lim_angle;
@@ -115,11 +115,6 @@ glm::mat4 Camera::moveView(glm::vec2 const& euler)
 
 	updateDirectionRightUp();
 	return updateView();
-}
-
-glm::mat4 Camera::moveView(glm::vec2 const mouseDisplacement, float elaspedTimeSec)
-{
-	return moveView(mouseDisplacement * m_mouseSpeed * elaspedTimeSec);
 }
 
 glm::mat4 Camera::setTarget(glm::vec3 const& target) {

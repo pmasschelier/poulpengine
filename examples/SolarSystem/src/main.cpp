@@ -78,7 +78,7 @@ int main(void)
 		return EXIT_FAILURE;
 	}
 
-	if(!plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE));
+	if(!plp::ShaderBuilder::loadCommonModule(plp::LIGHT_CASTERS_GLSL_SOURCE));
 
 	scene.addLight({
 		.type = plp::LightManager::POINT,
@@ -191,6 +191,34 @@ int main(void)
 		glfwPollEvents();
 		update(window);
 
+		if(captureInput) {
+			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;	// Disable Keyboard Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;	// Disable Gamepad Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NoMouse;				// Disable Mouse Controls
+		}
+		else {
+			io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;	// Enable Keyboard Controls
+			io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;	// Enable Gamepad Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;			// Disable Mouse Controls
+		}
+
+		// Start the Dear ImGui frame
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		{
+			ImGui::Begin("Teapot options");
+
+			ImGui::Checkbox("Capture events (Press P)", &captureInput);
+			ImGui::Checkbox("Wireframe mode (Press W)", &wireframeMode);
+
+			ImGui::SeparatorText("Statistics");
+			ImGui::Text("ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+
+			ImGui::End();
+		}
+
 		double angle_disp = elapsedTime / 120.f * 2 * pi;
 		angle += angle_disp;
 
@@ -207,8 +235,8 @@ int main(void)
 
 		scene.render();
 
-		/* ImGui::Render();
-		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); */
+		ImGui::Render();
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 		glfwSwapBuffers(window);
 	}

@@ -41,6 +41,7 @@ GLFWwindow* glfw_init(std::string_view const& title, glm::ivec2 wsize) {
 	}
 
 	glfwMakeContextCurrent(window);
+	glfwSwapInterval(0);
 	//glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetKeyCallback(window, glfw_key_callback);
@@ -76,7 +77,7 @@ void glfw_mouse_callback([[maybe_unused]]GLFWwindow* window, double xpos, double
     float yoffset = std::clamp(lastY - ypos, -200., 200.); 
     lastX = xpos;
     lastY = ypos;
-    camera->moveView({ xoffset, yoffset }, elapsedTime);
+    camera->moveView({ xoffset, yoffset });
 }
 
 void glfw_key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unused]] int scancode, int action, [[maybe_unused]] int mods)

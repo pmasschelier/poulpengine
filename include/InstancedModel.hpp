@@ -43,7 +43,10 @@ private:
 	Model model;
 
 	std::shared_ptr<TranformationBufferType> instancedBuffer;
+	std::shared_ptr<TranformationBufferType> culledInstancedBuffer;
 	const TranformationBufferType::MappedPtr& transformations;
+
+	static std::shared_ptr<ShaderProgram> cullingProgram;
 
 };
 

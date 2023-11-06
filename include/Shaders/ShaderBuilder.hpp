@@ -8,9 +8,23 @@
 namespace plp
 {
 
+enum CommonShaderSource {
+	VERTEX_PASSTHROUGH_SOURCE,
+	VERTEX_2D_SPRITE_SOURCE,
+	FRAGMENT_COLOR_TEXTURE_SOURCE,
+	VERTEX_COLORS_SOURCE,
+	FRAGMENT_COLORS_SOURCE,
+	VERTEX_TEXTURE_SOURCE,
+	VERTEX_TEXTURE_INSTANCED_SOURCE,
+	FRAGMENT_TEXTURE_SOURCE,
+	NUM_SHADER_SOURCES
+};
+
 enum CommonModuleSource {
 	RANDOM_GLSL_SOURCE,
 	LIGHT_CASTERS_GLSL_SOURCE,
+	FOG_GLSL_SOURCE,
+	NUM_MODULE_SOURCES
 };
 
 class ShaderBuilder
@@ -52,7 +66,7 @@ public:
 
 	[[nodiscard]] static std::optional<ShaderObject> createShaderFromMemory(ShaderObject::Type shaderType, std::string const& name, std::string_view const& source);
 
-	[[nodiscard]] static bool loadCommonModule(std::string const &virtual_filename, CommonModuleSource source);
+	[[nodiscard]] static bool loadCommonModule(CommonModuleSource source);
 
 	[[nodiscard]] static bool loadModule(std::string const& virtual_filename, std::filesystem::path const& path);
 
@@ -62,11 +76,13 @@ private:
 
 	bool linkProgram(ShaderProgram& program, bool separable, bool retrievable);
 
-	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
-
 	std::vector<std::shared_ptr<ShaderObject>> objects;
 
 	GLuint types{};
+
+	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
+
+	static std::array<bool, NUM_MODULE_SOURCES> common_modules;
 
 	static std::map<std::string, std::filesystem::path> modulesLoaded;
 

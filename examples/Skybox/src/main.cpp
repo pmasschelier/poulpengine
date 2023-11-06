@@ -130,7 +130,7 @@ int main(void)
 
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::Teapot::create());
 
-	plp::ShaderBuilder::loadCommonModule("/common/light_casters.glsl", plp::LIGHT_CASTERS_GLSL_SOURCE);
+	plp::ShaderBuilder::loadCommonModule(plp::LIGHT_CASTERS_GLSL_SOURCE);
 
 	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	auto control_shader = builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs").value();
@@ -222,7 +222,7 @@ int main(void)
 
 			ImGui::SeparatorText("Statistics");
 			ImGui::Text("Patches passed : %d", data.tess_control_shader_patches);
-			ImGui::Text("Primitives generated : %d", data.primitives_generated);;
+			ImGui::Text("Primitives generated : %d", data.primitives_generated);
 			ImGui::Text("ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
 			ImGui::End();

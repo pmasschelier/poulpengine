@@ -60,7 +60,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 	params_ubo = std::make_unique<MappedBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>>(offset);
 	params_ubo->map();
 
-	if (!ShaderBuilder::loadCommonModule("/common/random.glsl", RANDOM_GLSL_SOURCE))
+	if (!ShaderBuilder::loadCommonModule(RANDOM_GLSL_SOURCE))
 		return false;
 
 	ShaderBuilder builder;
