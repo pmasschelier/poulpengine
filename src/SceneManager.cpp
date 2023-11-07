@@ -48,13 +48,17 @@ bool SceneManager::loadSkyboxFromFiles(std::array<std::filesystem::path, 6> cons
 	return skybox->loadFromFiles(filenames);
 }
 
-Opt<Model> SceneManager::addModel(std::string const &name, Model &&model, unsigned int instances)
+Opt<Model> SceneManager::addModel(std::string name, Model &&model, unsigned int instances, bool suffix)
 {
-	auto [it, occured] = models.emplace(name, ModelInfos {
-		std::make_shared<Model>(std::forward<Model>(model))
-	});
-	if(!occured)
+	if(suffix)
+		name = meshNameDomain.addNameWithSuffix(name);
+	else if(!meshNameDomain.addName(name)) {
+		std::cerr << "The name " << name << " is already used by another node" << std::endl;
 		return std::nullopt;
+	}
+	std::cout << "ADD MESH TO SCENE : " << name << std::endl;
+	auto [it, occured] = models.try_emplace(name, std::make_shared<Model>(std::forward<Model>(model)));
+	assert(occured);
 	return it->second.model;
 }
 
@@ -110,34 +114,13 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 	return ret;
 }
 
-std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, ModelBuilder builder, std::shared_ptr<ShaderProgram> program, unsigned int count)
+std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model)
 {
-	auto instancedBuffer = std::make_shared<MappedBufferStorage<ARRAY_BUFFER, InstancedModel::TransformData[]>>(count * sizeof(InstancedModel::TransformData));
-	
-	builder.addBuffer(
-		instancedBuffer,
-		{
-			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL),
-			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 1),
-			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 2),
-			Attribute ( Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 3),
-			Attribute ( Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL),
-			Attribute ( Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 1),
-			Attribute ( Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 2),
-		},
-		0, 1
-	);
-
-	auto model = builder.create(program);
-	if(!model)
-		return std::nullopt;
-	
-	auto shared_model = std::make_shared<InstancedModel>(std::move(model.value()), instancedBuffer, count);
-	instanced_models.push_back(shared_model);
+	instanced_models.push_back(model);
 	Collection<SceneNode> nodes;
-	for(unsigned i = 0; i < count; i++) {
+	for(unsigned i = 0; i < model->getInstanceCount(); i++) {
 		std::shared_ptr<SceneNode> node = tryEmplaceSceneNode(name, true).value();
-		node->addModel(shared_model, i);
+		node->addModel(model, i);
 		nodes.push_back(node);
 	}
 	return nodes;
@@ -184,8 +167,9 @@ void SceneManager::render() const
 		// std::cout << "RENDER NODE : " << name << " (" << infos.node->childrenCount() << " child nodes, "<< infos.node->modelCount() << " models, parent = \"" << (parent ? parent->getName() : "[NONE]") << "\")" << std::endl;
 		infos.node->renderMeshes();
 	}
-	/* for(auto const& instanced: instanced_models)
-		instanced->getModel().render(); */
+	for(auto const& instanced: instanced_models) {
+		instanced->render();
+	}
 	if(skybox)
 		skybox->render();
 	for(auto const& [name, infos]: nodes) {
@@ -198,8 +182,8 @@ void SceneManager::render() const
 Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix)
 {
 	if(suffix)
-		name = name_gen.addNameWithSuffix(name);
-	else if(!name_gen.addName(name)) {
+		name = nodeNameDomain.addNameWithSuffix(name);
+	else if(!nodeNameDomain.addName(name)) {
 		std::cerr << "The name " << name << " is already used by another node" << std::endl;
 		return std::nullopt;
 	}

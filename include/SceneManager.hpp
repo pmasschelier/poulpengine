@@ -47,7 +47,7 @@ public:
 	[[nodiscard]] Opt<Texture2D> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 
-	Opt<Model> addModel(std::string const& name, Model&& model, unsigned int instances = 1);
+	Opt<Model> addModel(std::string name, Model&& model, unsigned int instances = 1, bool suffix = false);
 
 	bool addLight(LightManager::Light const& light);
 
@@ -65,7 +65,7 @@ public:
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<TransformFeedbackParticleSystem> const& system);
 
 	[[nodiscard]] std::optional<Collection<SceneNode>>
-	createInstancedSceneNodes(std::string const &name, ModelBuilder builder, std::shared_ptr<ShaderProgram> program, unsigned int count);
+	createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model);
 
 	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node, SceneNode* parent);
 
@@ -102,7 +102,7 @@ protected:
 
 	Collection<InstancedModel> instanced_models;
 
-	NameGenerator name_gen;
+	NameGenerator nodeNameDomain, meshNameDomain;
 
 };
 

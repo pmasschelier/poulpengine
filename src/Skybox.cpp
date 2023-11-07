@@ -4,7 +4,6 @@
 
 namespace plp {
 
-ShaderBuilder builder;
 std::shared_ptr<ShaderProgram> shader;
 
 static const std::string vertexShader = R"(
@@ -55,6 +54,7 @@ void main()
 Skybox::Skybox()
 {
     if(!shader) {
+		ShaderBuilder builder;
 		builder.addSource(ShaderObject::VERTEX, "Default Skybox Vertex Shader", vertexShader);
 		builder.addSource(ShaderObject::FRAGMENT, "Default Skybox Fragment Shader", fragmentShader);
 		shader = std::make_shared<ShaderProgram>(std::move(builder.createProgram().value()));

@@ -52,7 +52,7 @@ private:
 
 	std::vector<Light> lights;
 
-	using LightManagerUniformBlock = MappedBufferStorage<UNIFORM_BUFFER, LightsUniformData, BUFFER_WRITE_COHERENT>;
+	using LightManagerUniformBlock = MappedBufferStorage<LightsUniformData, BUFFER_WRITE_COHERENT>;
 	LightManagerUniformBlock ubo;
 	const LightManagerUniformBlock::MappedPtr& mappedUBO;
 };

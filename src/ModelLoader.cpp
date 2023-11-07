@@ -49,6 +49,7 @@ std::shared_ptr<ShaderProgram> ModelLoader::basicModelShader;
 
 const aiScene* ModelLoaderImpl::loadSceneFromFile(std::filesystem::path const &path)
 {
+	std::cout << "Loading scene: " << path << std::endl;
 	// And have it read the given file with some example postprocessing
 	// Usually - if speed is not the most important aspect for you - you'll
 	// probably to request more postprocessing than we do in this example.
@@ -72,10 +73,10 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesyst
 		std::cout << "Mesh n°" << index << " doesn't exist in " << path << std::endl;
 		return std::nullopt;
 	}
-	
-	std::cout << "Load mesh n°" << index << std::endl;
 
 	const aiMesh *mesh = assimpScene->mMeshes[index];
+
+	std::cout << "Load mesh n°" << index << ", name = \"" << mesh->mName.C_Str() << "\"" << std::endl;
 	
 	if(assimpScene->HasMaterials()) {
 		unsigned int matIndex = mesh->mMaterialIndex;
@@ -290,18 +291,24 @@ Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesyst
 	// Now we can access the file's contents.
 
 	auto ret = ModelLoaderImpl::loadModelsFromScene(path, scene, assimpScene);
-	if(!ret)
+	if(!ret) {
+		std::cerr << "Error: Failed to upload model from scene" << std::endl;
 		return std::nullopt;
+	}
 	
 	std::vector<ModelBuilder> model_builders = std::move(ret.value());
 	Collection<Model> models;
 	for(auto& builder: model_builders) {
 		auto model = builder.create(getBasicModelShader());
-		if(!model)
+		if(!model) {
+			std::cerr << "Error: Failed to build model: " << builder.getName() << std::endl;
 			return std::nullopt;
-		auto shared_model = scene.addModel(builder.getName(), std::move(model.value()));
-		if(!shared_model)
+		}
+		auto shared_model = scene.addModel(builder.getName(), std::move(model.value()), 1, true);
+		if(!shared_model) {
+			std::cerr << "Error: Failed to add node: " << builder.getName() << std::endl;
 			return std::nullopt;
+		}
 		models.push_back(shared_model.value());
 	}
 

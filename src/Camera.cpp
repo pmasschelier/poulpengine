@@ -25,7 +25,7 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	view = glm::lookAt(position, position + m_direction, m_up);
 	projectionView = projection * view;
 
-	ubo.bind(ShaderProgram::CAMERA);
+	ubo.bind<UNIFORM_BUFFER>(ShaderProgram::CAMERA);
 	// mappedUBO = reinterpret_cast<CameraUniformData*>(ubo.map());
 	mappedUBO->position = position;
 	mappedUBO->projection = projection;

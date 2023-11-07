@@ -6,9 +6,9 @@
 namespace plp
 {
 
-template<BufferObjectType K, typename S, std::uint16_t F = BUFFER_WRITE_COHERENT>
-requires coherent_storage_flags<F>
-class MappedBufferStorage : public StaticBufferStorage<K>
+template<typename S, std::uint16_t F = BUFFER_WRITE_COHERENT>
+requires coherent_storage_flags<F> && flags_allow_mapping<F>
+class MappedBufferStorage : public StaticBufferStorage
 {
 
 public:
@@ -49,7 +49,7 @@ public:
 
 	using ConstMappedPtr = std::unique_ptr<const S, UnMapper>;
 
-	const ConstMappedPtr& map() requires flags_allow_mapping<F> && (!flags_allow_writing<F>) {
+	const ConstMappedPtr& map() requires (!flags_allow_writing<F>) {
 		if(!data)
 			mapBuffer();
 		assert(data);
@@ -58,7 +58,7 @@ public:
 
 	using MappedPtr = std::unique_ptr<S, UnMapper>;
 	
-	const MappedPtr& map() requires flags_allow_mapping<F> && flags_allow_writing<F> {
+	const MappedPtr& map() requires flags_allow_writing<F> {
 		if(!data)
 			mapBuffer();
 		assert(data);
@@ -77,9 +77,6 @@ protected:
 	}
 
 	MappedPtr data = nullptr;
-
-	using StaticBufferStorage<K>::id;
-	using StaticBufferStorage<K>::sizeBytes;
 
 };
 

@@ -27,7 +27,7 @@ add_attribute_error:
 	return false;
 }
 
-bool ModelBuilder::checkBuffer(SharedBuffer<> const& buffer, GLuint bindingIndex, unsigned int stride)
+bool ModelBuilder::checkBuffer(SharedBuffer const& buffer, GLuint bindingIndex, unsigned int stride)
 {
 	if(!buffer) {
 		std::cerr << "Error: Can't bind a SharedBuffer == nullptr" << std::endl;
@@ -53,12 +53,12 @@ ModelBuilder::ModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type, std
 {
 }
 
-bool ModelBuilder::addBuffer(StaticBufferStorage<> &&buffer, Attribute const &attr, std::size_t offset, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(StaticBufferStorage &&buffer, Attribute const &attr, std::size_t offset, unsigned int attribDivisor)
 {
-	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attr, offset, attribDivisor);
+	return addBuffer(std::make_shared<StaticBufferStorage>(std::forward<StaticBufferStorage>(buffer)), attr, offset, attribDivisor);
 }
 
-bool ModelBuilder::addBuffer(SharedBuffer<> const &buffer, Attribute const &attr, std::size_t offset, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(SharedBuffer const &buffer, Attribute const &attr, std::size_t offset, unsigned int attribDivisor)
 {
 	GLuint bindIndex = boundBuffers.size();
 	if(!checkBuffer(buffer, bindIndex, attr.getByteSize()))
@@ -69,12 +69,12 @@ bool ModelBuilder::addBuffer(SharedBuffer<> const &buffer, Attribute const &attr
 	return true;
 }
 
-bool ModelBuilder::addBuffer(StaticBufferStorage<>&& buffer, std::vector<Attribute> const &attribs, std::size_t offset, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(StaticBufferStorage&& buffer, std::vector<Attribute> const &attribs, std::size_t offset, unsigned int attribDivisor)
 {
-	return addBuffer(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attribs, offset, attribDivisor);
+	return addBuffer(std::make_shared<StaticBufferStorage>(std::forward<StaticBufferStorage>(buffer)), attribs, offset, attribDivisor);
 }
 
-bool ModelBuilder::addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute> const& attribs, std::size_t offset, unsigned int attribDivisor)
+bool ModelBuilder::addBuffer(SharedBuffer const& buffer, std::vector<Attribute> const& attribs, std::size_t offset, unsigned int attribDivisor)
 {
 	GLuint bindIndex = boundBuffers.size();
 	GLuint relativeOffset{};
@@ -94,13 +94,13 @@ bool ModelBuilder::addBuffer(SharedBuffer<> const& buffer, std::vector<Attribute
 	return true;
 }
 
-using ElementBuffer = StaticBufferStorage<ELEMENT_ARRAY_BUFFER>;
+using ElementBuffer = StaticBufferStorage;
 void ModelBuilder::setElementBuffer(ElementBuffer&& buffer)
 {
 	setElementBuffer(std::make_shared<ElementBuffer>(std::forward<ElementBuffer>(buffer)));
 }
 
-void ModelBuilder::setElementBuffer(SharedBuffer<ELEMENT_ARRAY_BUFFER> buffer)
+void ModelBuilder::setElementBuffer(SharedBuffer buffer)
 {
 	elements = buffer;
 }
@@ -182,7 +182,7 @@ std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &
 
 std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, bool enableFrustumCulling)
 {
-	const auto instancedBuffer = std::make_shared<MappedBufferStorage<ARRAY_BUFFER, InstancedModel::TransformData[]>>(instanceCount * sizeof(InstancedModel::TransformData));
+	const auto instancedBuffer = std::make_shared<MappedBufferStorage<InstancedModel::TransformData[]>>(instanceCount * sizeof(InstancedModel::TransformData));
 
 	const std::vector<Attribute> attributes = {
 		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL},
@@ -204,21 +204,21 @@ std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram
 	if(!enableFrustumCulling)
 		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount);
 
-	auto culledBuffer = std::make_shared<StaticBufferStorage<>>(instanceCount * sizeof(InstancedModel::TransformData));
+	auto culledBuffer = std::make_shared<StaticBufferStorage>(instanceCount * sizeof(InstancedModel::TransformData));
 
 	addBuffer(instancedBuffer, attributes);
 	auto rawCullingModel = create();
 	if(!rawCullingModel)
 		return std::nullopt;
 
-	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM));
-	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), culledBuffer, instanceCount);
+	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM), culledBuffer);
+	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), instanceCount);
 }
 
 /* std::optional<RawModel> RawModelBuilder::create(
 	std::size_t nbVerticesToDraw,
 	std::vector<RawModel::BindingPoint> bindingPoints,
-	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements,
+	SharedBuffer elements,
 	PrimitiveType type,
 	std::size_t patchSize)
 {
@@ -234,7 +234,7 @@ std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram
 std::optional<RawModel> ModelBuilder::create(
 	std::size_t nbVerticesToDraw,
 	RawModel::BindingPoint bindingPoint,
-	SharedBuffer<ELEMENT_ARRAY_BUFFER> elements,
+	SharedBuffer elements,
 	PrimitiveType type,
 	std::size_t patchSize)
 {
@@ -245,7 +245,7 @@ std::optional<RawModel> ModelBuilder::create(
 	return builder.create();
 }
 
-std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> program, std::size_t nbVerticesToDraw, RawModel::BindingPoint bindingPoint, SharedBuffer<ELEMENT_ARRAY_BUFFER> elements, PrimitiveType type, std::size_t patchSize)
+std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> program, std::size_t nbVerticesToDraw, RawModel::BindingPoint bindingPoint, SharedBuffer elements, PrimitiveType type, std::size_t patchSize)
 {
 	ModelBuilder builder(nbVerticesToDraw, type, patchSize);
 	if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes, bindingPoint.attribDivisor))

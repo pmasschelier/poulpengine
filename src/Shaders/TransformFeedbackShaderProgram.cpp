@@ -23,9 +23,17 @@ TransformFeedbackObject &TransformFeedbackShaderProgram::getTransformFeedBackObj
 	return tf;
 }
 
+void TransformFeedbackShaderProgram::setTransformFeedBackObject(std::shared_ptr<TransformFeedbackObject>& tf) {
+	replacement_tf = tf;
+}
+
 void TransformFeedbackShaderProgram::bind(std::function<void()> const &action, bool save) const
 {
 	ShaderProgram::bind([this, &action, save]() {
+		if(replacement_tf) {
+			replacement_tf->record(recordedPrimitive, action, save);
+			return;
+		}
 		tf.record(recordedPrimitive, action, save);
 	}, save);
 }

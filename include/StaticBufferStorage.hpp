@@ -63,7 +63,7 @@ constexpr bool coherent_storage_flags =
 template<std::uint16_t FLAGS>
 constexpr bool flags_allow_mapping =
 	(FLAGS & (MAP_READ_BIT | MAP_WRITE_BIT)) && // MAP_READ_BIT or MAP_WRITE_BIT should be set
-	!(FLAGS & MAP_READ_BIT && (FLAGS & MAP_INVALIDATE_RANGE_BIT | MAP_INVALIDATE_BUFFER_BIT | MAP_UNSYNCHRONIZED_BIT)) && // if M
+	!(FLAGS & MAP_READ_BIT && (FLAGS & (MAP_INVALIDATE_RANGE_BIT | MAP_INVALIDATE_BUFFER_BIT | MAP_UNSYNCHRONIZED_BIT))) && // if M
 	(FLAGS & MAP_WRITE_BIT || !(FLAGS & MAP_FLUSH_EXPLICIT_BIT));
 
 template<std::uint16_t FLAGS>
@@ -71,7 +71,6 @@ constexpr bool flags_allow_writing = FLAGS & MAP_WRITE_BIT;
 
 class RawModel;
 
-template<BufferObjectType K = ARRAY_BUFFER>
 class StaticBufferStorage : public ObjectGL
 {
 	
@@ -134,11 +133,13 @@ public:
 		glDeleteBuffers(1, &id);
 	}
 
+	template<BufferObjectType K = ARRAY_BUFFER>
 	void bind(GLuint index) const requires is_bindable<K>
 	{
 		glBindBufferBase(K, index, id);
 	}
 
+	template<BufferObjectType K = ARRAY_BUFFER>
 	void bind(GLuint index, std::function<void()> const& action, bool save = false) const requires is_bindable<K>
 	{
 		GLint saved{};
@@ -165,8 +166,7 @@ protected:
 
 };
 
-template<BufferObjectType T = ARRAY_BUFFER, typename S = std::byte, std::uint16_t F = 0>
-using SharedBuffer = std::shared_ptr<const StaticBufferStorage<T>>;
+using SharedBuffer = std::shared_ptr<const StaticBufferStorage>;
 
 }
 

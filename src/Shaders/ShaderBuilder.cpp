@@ -306,7 +306,7 @@ void ShaderBuilder::clear()
 static bool checkARBShadingLanguageInclude() {
 	// https://registry.khronos.org/OpenGL/extensions/ARB/ARB_shading_language_include.txt
 	if(!GLEW_ARB_shading_language_include)
-		std::cerr << "Error: Your OpenGL implementation doesn't support the ARB_shading_language_include required by ShaderBuilder::loadModule.";
+		std::cerr << "Error: Your OpenGL implementation doesn't support the ARB_shading_language_include required by ShaderBuilder::loadModule." << std::endl;
 	return GLEW_ARB_shading_language_include;
 }
 
@@ -331,10 +331,12 @@ constexpr std::pair<std::string, std::string_view> getModule(CommonModuleSource 
 }
 
 bool ShaderBuilder::loadCommonModule(CommonModuleSource source) {
-	if(!checkARBShadingLanguageInclude())
-		return false;
-
 	auto shaderInfos = getModule(source);
+	if(!checkARBShadingLanguageInclude()) {
+		std::cerr << "Error: Unable to load common module: " << shaderInfos.first << std::endl;
+		return false;
+	}
+
 	if(common_modules[source]) {
 		std::cout << shaderInfos.first << " was already loaded, ignoring..." << std::endl;
 		return true;
@@ -342,13 +344,16 @@ bool ShaderBuilder::loadCommonModule(CommonModuleSource source) {
 	
 	std::cout << "Loading module " << shaderInfos.first << "..." << std::endl;
 	glNamedStringARB(GL_SHADER_INCLUDE_ARB, shaderInfos.first.size(), shaderInfos.first.data(), shaderInfos.second.size(), shaderInfos.second.data());
+	common_modules[source] = true;
 	return true;
 }
 
 bool ShaderBuilder::loadModule(std::string const &virtual_filename, std::filesystem::path const &path)
 {
-	if(!checkARBShadingLanguageInclude())
+	if(!checkARBShadingLanguageInclude()) {
+		std::cerr << "Error: Unable to load module: " << virtual_filename << std::endl;
 		return false;
+	}
 	if(virtual_filename.starts_with("/common")) {
 		std::cerr << "Error: No user module can be loaded to folder /common" << std::endl;
 		return false;

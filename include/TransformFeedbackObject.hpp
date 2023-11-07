@@ -28,9 +28,9 @@ public:
 
 	GLuint record(GLenum primitiveMode, std::function<void()> drawAction, bool save = false) const;
 
-	bool setBuffer(std::shared_ptr<StaticBufferStorage<>> const& buffer, unsigned char index = 0);
+	bool setBuffer(std::shared_ptr<StaticBufferStorage> const& buffer, unsigned char index = 0);
 
-	std::shared_ptr<StaticBufferStorage<>> getBuffer(unsigned char index) const;
+	std::shared_ptr<StaticBufferStorage> getBuffer(unsigned char index) const;
 
 	static unsigned int getMaxTransformFeedbackBuffers();
 
@@ -38,7 +38,7 @@ private:
 
 	QueryObject<TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN> query;
 
-	std::vector<std::shared_ptr<StaticBufferStorage<>>> buffers;
+	std::vector<std::shared_ptr<StaticBufferStorage>> buffers;
 
 	bool recordPrimitivesGenerated = false;
 

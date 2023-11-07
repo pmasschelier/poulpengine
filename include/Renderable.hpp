@@ -60,20 +60,29 @@ public:
 		std::uint32_t compute_shader_invocations;
 	};
 
+	unsigned int getInstanceCount() const;
+
+	virtual void render(const std::uint32_t queries, QueryData* data) const;
+
 protected:
+
+	Renderable(RawModel&& rawmodel, std::shared_ptr<AbstractShaderProgram> program);
 
 	Renderable(std::shared_ptr<const RawModel> rawmodel, std::shared_ptr<AbstractShaderProgram> program);
 
 	virtual ~Renderable() = default;
 
-	void render() const;
+	void setInstanceCount(unsigned int instanceCount);
 
-	void render(const std::uint32_t queries, QueryData* data) const;
+	virtual void render() const;
 
 protected:
 
 	std::shared_ptr<AbstractShaderProgram> program;
 	std::shared_ptr<const RawModel> rawmodel;
+
+private:
+
 	unsigned int instanceCount = 1;
 
 };

@@ -7,18 +7,24 @@
 namespace plp
 {
 
-class TransformFeedbackModel : public Model
+class TransformFeedbackModel : public Renderable
 {
 
 public:
 	
-	TransformFeedbackModel(RawModel&& rawmodel, std::shared_ptr<TransformFeedbackShaderProgram> program);
+	TransformFeedbackModel(RawModel&& rawmodel, std::shared_ptr<TransformFeedbackShaderProgram> program, std::shared_ptr<StaticBufferStorage> writeBuffer);
 
-	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const override;
+	const TransformFeedbackObject& getTransformFeedbackObject() const;
+
+	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
 
 private:
 
 	TransformFeedbackShaderProgram* program;
+
+	std::shared_ptr<StaticBufferStorage> writeBuffer;
+
+	TransformFeedbackObject tf;
 	
 };
 

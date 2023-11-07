@@ -42,16 +42,16 @@ public:
 
 	struct BindingPoint {
 
-		BindingPoint(SharedBuffer<> buffer, std::vector<Attribute> const& attributes, std::size_t offset = 0, unsigned int attribDivisor = 0) :
+		BindingPoint(SharedBuffer buffer, std::vector<Attribute> const& attributes, std::size_t offset = 0, unsigned int attribDivisor = 0) :
 			buffer(buffer),
 			attributes(attributes),
 			offset(offset),
 			attribDivisor(attribDivisor) {}
 
-		BindingPoint(StaticBufferStorage<>&& buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) : 
-			BindingPoint(std::make_shared<StaticBufferStorage<>>(std::forward<StaticBufferStorage<>>(buffer)), attributes, attribDivisor) {}
+		BindingPoint(StaticBufferStorage&& buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) : 
+			BindingPoint(std::make_shared<StaticBufferStorage>(std::forward<StaticBufferStorage>(buffer)), attributes, attribDivisor) {}
 
-		SharedBuffer<> buffer;
+		SharedBuffer buffer;
 		std::vector<Attribute> attributes;
 		std::size_t offset;
 		unsigned int attribDivisor;

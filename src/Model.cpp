@@ -35,15 +35,6 @@ void Model::setMaterial(Material const &material)
 	glNamedBufferSubData(m_materialUBO, 0, sizeof(Material), &material);
 }
 
-void Model::setInstanceCount(unsigned int instanceCount)
-{
-	this->instanceCount = instanceCount;
-}
-
-unsigned int Model::getInstanceCount() const {
-	return instanceCount;
-}
-
 void Model::checkTextureUnit(std::size_t unit) {
 	if(unit > MAX_TEXTURE_UNITS)
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");
@@ -58,9 +49,15 @@ void Model::addTexture(std::shared_ptr<Texture> const& texture, std::string cons
 	texturesId[unit] = texture->getNativeHandle();
 }
 
+void Model::render(const std::uint32_t queries, QueryData *data) const
+{
+	render(glm::mat4(1.f), glm::mat3(1.f), queries, data);
+}
+
 void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const {	
 	program->setUniform("model", modelMatrix);
 	program->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
+	
 	for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
 		if(textures[i])
 			program->setUniform(textures[i].value().first, (int)i);
@@ -70,7 +67,6 @@ void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatri
 		glDisable(GL_CULL_FACE);
 
 	glBindTextures(0, texturesId.size(), texturesId.data());
-	
 
 	if(m_materialUBO) {
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);

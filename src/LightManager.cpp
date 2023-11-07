@@ -10,7 +10,7 @@ LightManager::LightManager() :
 	ubo(sizeof(LightsUniformData)),
 	mappedUBO(ubo.map())
 {
-	ubo.bind(ShaderProgram::LIGHTS);
+	ubo.bind<UNIFORM_BUFFER>(ShaderProgram::LIGHTS);
 }
 
 

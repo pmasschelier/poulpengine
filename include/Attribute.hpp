@@ -75,7 +75,7 @@ struct Attribute
 	template<std::size_t Rows, Width Column>
 	constexpr std::array<Attribute, Rows> static matrixFloat(unsigned int index) {
 		std::array<Attribute, Rows> ret;
-		for(std::size_t i = 0; i < Rows; i++)
+		for(unsigned int i = 0; i < Rows; i++)
 			ret[i] = Attribute { FLOAT, Column, index + i };
 		return ret;
 	}

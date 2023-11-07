@@ -24,9 +24,6 @@ void update(GLFWwindow* window) {
 	keyboard.ack = true;
 }
 
-plp::ShaderBuilder builder;
-plp::SceneManager scene;
-
 std::shared_ptr<plp::Model> createFloor();
 std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire();
 std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow();
@@ -49,6 +46,9 @@ int main(void)
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(300.f);
+
+	plp::ShaderBuilder builder;
+	plp::SceneManager scene;
 
 	bool success = scene.loadSkyboxFromFiles({
 		"resources/skyboxes/jajsnow1/right.jpg",
@@ -146,6 +146,7 @@ int main(void)
 }
 
 std::shared_ptr<plp::Model> createFloor() {
+	plp::ShaderBuilder builder;
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE));
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
 	auto program = std::make_shared<plp::ShaderProgram>(std::move(builder.createProgram().value()));
@@ -263,8 +264,8 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow() {
 	snow->setParameter("generatedPositionMin", glm::vec3(0.f, 50.f, 0.f));
 	snow->setParameter("generatedPositionRange", glm::vec3(200.f, 30.0, 200.f));
 
-	snow->setParameter("generatedSizeMin", .15f);
-	snow->setParameter("generatedSizeRange", .25f);
+	snow->setParameter("generatedSizeMin", .05f);
+	snow->setParameter("generatedSizeRange", .15f);
 
 	snow->setParameter("generatedAlphaMin", .5f);
 	snow->setParameter("generatedAlphaRange", .3f);

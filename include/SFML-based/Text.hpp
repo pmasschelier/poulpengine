@@ -453,7 +453,7 @@ protected:
     mutable FloatRect     m_bounds;					//!< Bounding rectangle of the text (in local coordinates)
     mutable bool          m_geometryNeedUpdate{}; 	//!< Does the geometry need to be recomputed?
     mutable std::uint64_t m_fontTextureId{};		//!< The font texture id
-	mutable std::shared_ptr<StreamingBufferObject<>> m_buffer;
+	mutable std::shared_ptr<StreamingBufferObject> m_buffer;
 	mutable RawModel      m_rawmodel;
 };
 

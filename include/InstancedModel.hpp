@@ -8,7 +8,7 @@
 namespace plp
 {
 
-class InstancedModel
+class InstancedModel : public Model
 {
 
 public:
@@ -18,7 +18,7 @@ public:
 		glm::mat3 inversedTransposedModel;
 	};
 
-	using TranformationBufferType = MappedBufferStorage<ARRAY_BUFFER, TransformData[]>;
+	using TranformationBufferType = MappedBufferStorage<TransformData[]>;
 	
 	InstancedModel(
 		Model &&model,
@@ -29,23 +29,21 @@ public:
 	InstancedModel(
 		Model &&model,
 		std::shared_ptr<TranformationBufferType> const& instancedBuffer,
-		TransformFeedbackModel &&cullingVAO,
-		SharedBuffer<> const& culledBuffer,
+		TransformFeedbackModel &&cullingModel,
 		unsigned int instanceCount
 	);
 
 	void computeFrustumCulling();
-
-	Model& getModel();
 	
 	void instance(TransformData const& data, unsigned int index);
 
 private:
 
-	Model model;
+	std::shared_ptr<StaticBufferStorage> drawBuffer;
+
+	std::unique_ptr<TransformFeedbackModel> cullingModel;
 
 	std::shared_ptr<TranformationBufferType> instancedBuffer;
-	SharedBuffer<> culledInstancedBuffer;
 	const TranformationBufferType::MappedPtr& transformations;
 
 };

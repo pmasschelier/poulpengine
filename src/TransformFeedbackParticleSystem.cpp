@@ -57,7 +57,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 		std::cout << p.name << " align = " << baseAlignement << " offset = " << p.offset << " end = " << offset << std::endl;
 	}
 
-	params_ubo = std::make_unique<MappedBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>>(offset);
+	params_ubo = std::make_unique<MappedBufferStorage<std::byte[], BUFFER_WRITE_COHERENT>>(offset);
 	params_ubo->map();
 
 	ShaderBuilder builder;
@@ -156,7 +156,7 @@ void TransformFeedbackParticleSystem::updateParticles(const float elapsedTime)
 	// Discard rasterization - we don't want to render this, it's only about updating
 	Enabler enabler(GL_RASTERIZER_DISCARD);
 
-	params_ubo->bind(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS, [this]() {
+	params_ubo->bind<UNIFORM_BUFFER>(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS, [this]() {
 		updateShader->bind([this]() {
 			if(status == INITIALIZED)
 				updateVAO.first.draw();
@@ -196,8 +196,8 @@ void TransformFeedbackParticleSystem::generateOpenGLObjects()
 	GLsizeiptr bufferByteSize = particleByteSize * maxParticleCount;
 	const int32_t initialGeneratorType = PARTICLE_TYPE_GENERATOR;
 
-	buffers.first = std::make_shared<StaticBufferStorage<>>(bufferByteSize, std::span(&initialGeneratorType, 1));
-	buffers.second = std::make_shared<StaticBufferStorage<>>(bufferByteSize);
+	buffers.first = std::make_shared<StaticBufferStorage>(bufferByteSize, std::span(&initialGeneratorType, 1));
+	buffers.second = std::make_shared<StaticBufferStorage>(bufferByteSize);
 	
 	renderVAO.first = ModelBuilder::create(1, { buffers.first, renderAttribute }, nullptr, POINTS).value();
 	renderVAO.second = ModelBuilder::create(0, { buffers.second, renderAttribute }, nullptr, POINTS).value();

@@ -31,7 +31,7 @@ TransformFeedbackObject& TransformFeedbackObject::operator=(TransformFeedbackObj
 	recordPrimitivesGenerated = std::move(recordPrimitivesGenerated);
 } */
 
-bool TransformFeedbackObject::setBuffer(std::shared_ptr<StaticBufferStorage<>> const& buffer, unsigned char index)
+bool TransformFeedbackObject::setBuffer(std::shared_ptr<StaticBufferStorage> const& buffer, unsigned char index)
 {
 	if(index >= getMaxTransformFeedbackBuffers()) {
 		std::cerr << "Error: provided index: " << index << " is greater than GL_MAX_TRANSFORM_FEEDBACK_BUFFERS (" << buffers.size() << ")" << std::endl;
@@ -41,7 +41,7 @@ bool TransformFeedbackObject::setBuffer(std::shared_ptr<StaticBufferStorage<>> c
 	return true;
 }
 
-std::shared_ptr<StaticBufferStorage<>> TransformFeedbackObject::getBuffer(unsigned char index) const
+std::shared_ptr<StaticBufferStorage> TransformFeedbackObject::getBuffer(unsigned char index) const
 {
 	return index < buffers.size() ? buffers[index] : nullptr;
 }
@@ -60,7 +60,9 @@ GLuint TransformFeedbackObject::record(GLenum primitiveMode, std::function<void(
 	glBindTransformFeedback(GL_TRANSFORM_FEEDBACK, id);
 	for(unsigned i = 0; i < buffers.size(); i++) {
 		if(buffers[i])
-			glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, i, buffers[i]->getID());
+			buffers[i]->bind<TRANSFORM_FEEDBACK_BUFFER>(i);
+		else
+			glBindBufferBase(TRANSFORM_FEEDBACK_BUFFER, i, 0);
 	}
 
 	if(recordPrimitivesGenerated)

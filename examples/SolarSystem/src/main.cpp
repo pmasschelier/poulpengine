@@ -32,17 +32,6 @@ const static float kRadOrbitEarth = 10;
 const static float kRadOrbitMoon = 2;
 const static float kRadOrbitAsteroid = 200;
 
-plp::ShaderBuilder builder;
-
-#include <NameGenerator.hpp>
-
-static void print_gen(plp::NameGenerator const& gen) {
-	for(auto const& name: gen.getUsedNames())
-		std::cout << name << ", ";
-	std::cout << std::endl;
-	std::cout << "Max floor suffix: " << gen.getMaxSuffix("floor") << std::endl;
-}
-
 int main(void)
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
@@ -55,6 +44,7 @@ int main(void)
 	if(!plp::init())
         return EXIT_FAILURE;
 	
+	plp::ShaderBuilder builder;
 	plp::SceneManager scene;
 	
 	camera = std::make_unique<plp::Camera>();

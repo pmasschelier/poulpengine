@@ -8,19 +8,7 @@ in VS_OUT {
 };
 
 #include "/common/light_casters.glsl"
-
-layout (std140, binding = 0) uniform Camera
-{
-	mat4 projection; // 4 * 4 * 4 bytes = align 16
-	mat4 view; // 4 * 4 * 4 bytes = align 16
-	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
-	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
-	vec3 position; // 3 * 3 bytes = align 12
-	// padding 4
-	vec3 billboardHorizontalVector; // 3 * 3 bytes = align 12
-	// padding 4
-	vec3 billboardVerticalVector; // 3 * 3 bytes = align 12
-};
+#include "/common/camera.glsl"
 
 uniform sampler2D snow;
 uniform sampler2D pavement;
@@ -39,6 +27,6 @@ void main() {
     vec3 diffuse = pavementTexel*pathWeight + snowTexel*snowWeight;
 
 	vec3 viewDir = normalize(wPos - position);
-	vec3 color = additivePhongLighting(viewDir, diffuse, diffuse, vec3(0.0), 0.0);
+	vec3 color = additivePhongLighting(viewDir, wPos, wNormal, diffuse, diffuse, vec3(0.0), 0.0);
 	FragColor = vec4(color, 1.0);
 }

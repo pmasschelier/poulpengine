@@ -36,15 +36,13 @@ public:
 
 	void setMaterial(Material const& material);
 
-	void setInstanceCount(unsigned int instanceCount);
-
-	unsigned int getInstanceCount() const;
-
 	void addTexture(std::shared_ptr<Texture> const& texture, std::string const& samplerName = "tex", std::size_t unit = 0);
 
 	void setCullFace(bool activate = true);
 
 	bool getCullFace() const;
+
+	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
 
 	virtual void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const;
 

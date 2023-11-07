@@ -28,12 +28,14 @@ public:
 	TransformFeedbackShaderProgram& operator=(TransformFeedbackShaderProgram&&) = default;
 
 	TransformFeedbackObject& getTransformFeedBackObject();
+	void setTransformFeedBackObject(std::shared_ptr<TransformFeedbackObject>& tf);
 	
 	void bind(std::function<void()> const& action, bool save = false) const;
 
 private:
 
 	TransformFeedbackObject tf;
+	std::shared_ptr<TransformFeedbackObject> replacement_tf;
 
 	PrimitiveType recordedPrimitive;
 

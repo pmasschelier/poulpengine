@@ -4,36 +4,36 @@ namespace plp {
 
 namespace Cube {
 
-SharedBuffer<> cubeVBO;
-SharedBuffer<> verticesBO;
-SharedBuffer<> normalsBO;
-SharedBuffer<ELEMENT_ARRAY_BUFFER> elementsBO;
+SharedBuffer cubeVBO;
+SharedBuffer verticesBO;
+SharedBuffer normalsBO;
+SharedBuffer elementsBO;
 
-SharedBuffer<> getCubeVBO()
+SharedBuffer getCubeVBO()
 {
     if(!cubeVBO)
-        cubeVBO = std::make_shared<StaticBufferStorage<>>(std::span(CUBE));
+        cubeVBO = std::make_shared<StaticBufferStorage>(std::span(CUBE));
     return cubeVBO;
 }
 
-SharedBuffer<> getVerticesBO()
+SharedBuffer getVerticesBO()
 {
     if(!verticesBO)
-        verticesBO = std::make_shared<StaticBufferStorage<>>(std::span(VERTICES));
+        verticesBO = std::make_shared<StaticBufferStorage>(std::span(VERTICES));
     return verticesBO;
 }
 
-SharedBuffer<> getNormalsBO()
+SharedBuffer getNormalsBO()
 {
     if(!normalsBO)
-        normalsBO = std::make_shared<StaticBufferStorage<>>(std::span(NORMALS));
+        normalsBO = std::make_shared<StaticBufferStorage>(std::span(NORMALS));
     return normalsBO;
 }
 
-SharedBuffer<ELEMENT_ARRAY_BUFFER> getElementsBO()
+SharedBuffer getElementsBO()
 {
     if(!elementsBO)
-        elementsBO = std::make_shared<StaticBufferStorage<ELEMENT_ARRAY_BUFFER>>(std::span(INDICES));
+        elementsBO = std::make_shared<StaticBufferStorage>(std::span(INDICES));
     return elementsBO;
 }
 

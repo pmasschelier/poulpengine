@@ -50,7 +50,21 @@ static void writeQueryResult(std::pair<GLenum, GLuint> query, Renderable::QueryD
 	if(query.first == GL_COMPUTE_SHADER_INVOCATIONS) data->compute_shader_invocations = value;
 }
 
-Renderable::Renderable(std::shared_ptr<const RawModel> rawmodel, std::shared_ptr<AbstractShaderProgram> program) :
+void Renderable::setInstanceCount(unsigned int instanceCount)
+{
+	this->instanceCount = instanceCount;
+}
+
+unsigned int Renderable::getInstanceCount() const {
+	return instanceCount;
+}
+
+Renderable::Renderable(RawModel &&rawmodel, std::shared_ptr<AbstractShaderProgram> program) :
+	Renderable(std::make_shared<RawModel>(std::forward<RawModel>(rawmodel)), program)
+{
+}
+
+Renderable::Renderable(std::shared_ptr<const RawModel> rawmodel, std::shared_ptr<AbstractShaderProgram> program) : 
 	program(program),
 	rawmodel(rawmodel)
 {

@@ -2,16 +2,12 @@
 #define STREAMING_BUFFER_OBJECT_HPP
 
 #include "StaticBufferStorage.hpp"
-#include <ranges>
 
 namespace plp
 {
 
-template<BufferObjectType K = ARRAY_BUFFER>
-class StreamingBufferObject : public StaticBufferStorage<K>
+class StreamingBufferObject : public StaticBufferStorage
 {
-	using StaticBufferStorage<K>::id;
-	using StaticBufferStorage<K>::sizeBytes;
 
 public:
 	

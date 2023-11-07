@@ -142,7 +142,7 @@ protected:
     float generateEverySeconds{ 0.05f }; // How often is one batch of particles generated (in seconds)
     unsigned int numParticlesToGenerate{ 40 }; // Number of generated particles in one batch
 
-	using DoubleBuffer = std::pair<std::shared_ptr<StaticBufferStorage<>>, std::shared_ptr<StaticBufferStorage<>>>;
+	using DoubleBuffer = std::pair<std::shared_ptr<StaticBufferStorage>, std::shared_ptr<StaticBufferStorage>>;
 	DoubleBuffer buffers;
 	std::pair<RawModel, RawModel> updateVAO;
 	std::pair<RawModel, RawModel> renderVAO;
@@ -150,7 +150,7 @@ protected:
 	std::map<std::string, std::size_t> offset_map;
 	std::span<std::byte>::iterator params_ptr;
 
-	std::unique_ptr<MappedBufferStorage<UNIFORM_BUFFER, std::byte[], BUFFER_WRITE_COHERENT>> params_ubo = nullptr;
+	std::unique_ptr<MappedBufferStorage<std::byte[], BUFFER_WRITE_COHERENT>> params_ubo = nullptr;
 
 	std::size_t maxParticleCount{}; // Holds maximal number of particles stored in the VBOs
 	std::size_t nbParticles{1};		// Holds current number of particles stored
