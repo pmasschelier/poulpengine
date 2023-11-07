@@ -31,11 +31,22 @@ public:
 
 	bool addTexture(std::shared_ptr<Texture> const& texture);
 
-	std::optional<RawModel> create();
+	std::optional<RawModel> create() const;
 
-	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program);
+	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program) const;
+
+	std::optional<InstancedModel> create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, bool enableFrustumCulling = true);
 
 	static std::optional<RawModel> create(
+		std::size_t nbVerticesToDraw,
+		RawModel::BindingPoint bindingPoints,
+		SharedBuffer<ELEMENT_ARRAY_BUFFER> elements = nullptr,
+		PrimitiveType type = TRIANGLES,
+		std::size_t patchSize = 0
+	);
+
+	static std::optional<Model> create(
+		std::shared_ptr<ShaderProgram> program,
 		std::size_t nbVerticesToDraw,
 		RawModel::BindingPoint bindingPoints,
 		SharedBuffer<ELEMENT_ARRAY_BUFFER> elements = nullptr,

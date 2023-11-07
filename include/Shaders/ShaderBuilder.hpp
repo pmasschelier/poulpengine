@@ -17,10 +17,29 @@ enum CommonShaderSource {
 	VERTEX_TEXTURE_SOURCE,
 	VERTEX_TEXTURE_INSTANCED_SOURCE,
 	FRAGMENT_TEXTURE_SOURCE,
+	VERTEX_CULLING_SOURCE,
+	GEOMETRY_CULLING_SOURCE,
+	FRAGMENT_UNICOLOR_SOURCE,
+	GEOMETRY_NORMALS_SOURCE,
+	FRAGMENT_MATERIAL_SOURCE,
 	NUM_SHADER_SOURCES
 };
 
+enum CommonProgram {
+	BASIC_MODEL_PROGRAM,
+	INSTANCED_MODEL_PROGRAM,
+	NUM_PROGRAMS
+};
+
+enum CommonTransformFeedbackProgram {
+	CULLING_PROGRAM,
+	NUM_TRANSFORMFEEDBACK_PROGRAMS,
+};
+
 enum CommonModuleSource {
+	FRUSTUM_GLSL_SOURCE,
+	CAMERA_GLSL_SOURCE,
+	BOUNDINGBOX_GLSL_SOURCE,
 	RANDOM_GLSL_SOURCE,
 	LIGHT_CASTERS_GLSL_SOURCE,
 	FOG_GLSL_SOURCE,
@@ -31,6 +50,8 @@ class ShaderBuilder
 {
 
 public:
+
+	ShaderBuilder();
 
 	/* \brief Ajoute un shader au pipeline
      * Charge le fichier source et compile avant de l'ajouter à la liste des shaders
@@ -66,13 +87,17 @@ public:
 
 	[[nodiscard]] static std::optional<ShaderObject> createShaderFromMemory(ShaderObject::Type shaderType, std::string const& name, std::string_view const& source);
 
-	[[nodiscard]] static bool loadCommonModule(CommonModuleSource source);
-
 	[[nodiscard]] static bool loadModule(std::string const& virtual_filename, std::filesystem::path const& path);
 
-	static std::shared_ptr<ShaderObject> getShader(CommonShaderSource num);
+	static std::shared_ptr<ShaderObject> getCommonShader(CommonShaderSource num);
+
+	static std::shared_ptr<ShaderProgram> getCommonProgram(CommonProgram num);
+
+	static std::shared_ptr<TransformFeedbackShaderProgram> getCommonTransformFeedbackProgram(CommonTransformFeedbackProgram num);
 
 private:
+
+	[[nodiscard]] static bool loadCommonModule(CommonModuleSource source);
 
 	bool linkProgram(ShaderProgram& program, bool separable, bool retrievable);
 
@@ -81,6 +106,10 @@ private:
 	GLuint types{};
 
 	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
+
+	static std::array<std::shared_ptr<ShaderProgram>, NUM_PROGRAMS> common_programs;
+
+	static std::array<std::shared_ptr<TransformFeedbackShaderProgram>, NUM_TRANSFORMFEEDBACK_PROGRAMS> common_tf_programs;
 
 	static std::array<bool, NUM_MODULE_SOURCES> common_modules;
 

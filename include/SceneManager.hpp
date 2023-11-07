@@ -57,7 +57,7 @@ public:
 
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, bool suffix = false);
 
-	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<Renderable> renderable, bool suffix = false);
+	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<Model> renderable, bool suffix = false);
 
 	[[nodiscard]] std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
 	createSceneNode(std::string const& name, std::shared_ptr<RawModel> const& model, std::shared_ptr<ShaderProgram> const& shader, bool suffix = false);
@@ -100,7 +100,7 @@ protected:
 	std::unordered_map<std::string, SceneNodeInfos> nodes;
 	std::unordered_map<std::string, ModelInfos> models;
 
-	Collection<InstancedModel<SceneNode::TransformData>> instanced_models;
+	Collection<InstancedModel> instanced_models;
 
 	NameGenerator name_gen;
 

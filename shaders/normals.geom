@@ -1,6 +1,10 @@
-#version 460
+#version 460 core
+#extension GL_ARB_shading_language_include : require
+
 layout (triangles) in;
 layout (line_strip, max_vertices = 6) out;
+
+#include "/common/camera.glsl"
 
 in gl_PerVertex
 {
@@ -20,15 +24,6 @@ in VS_OUT {
 	vec3 wPos;
     vec3 wNormal;
 } gs_in[];
-
-layout (std140) uniform Camera
-{
-	mat4 projection; // 4 * 4 * 4 bytes = align 16
-	mat4 view; // 4 * 4 * 4 bytes = align 16
-	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
-	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
-	vec3 position; // 3 * 3 bytes = align 12
-};
 
 const float MAGNITUDE = 0.4;
 

@@ -78,8 +78,6 @@ int main(void)
 		return EXIT_FAILURE;
 	}
 
-	if(!plp::ShaderBuilder::loadCommonModule(plp::LIGHT_CASTERS_GLSL_SOURCE));
-
 	scene.addLight({
 		.type = plp::LightManager::POINT,
 	});
@@ -147,8 +145,8 @@ int main(void)
 	////////////////////	ASTEROID	////////////////////
 	plp::ModelLoader loader;
 	auto rock_builder = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
-	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_TEXTURE_INSTANCED_SOURCE));
-	builder.addShader(plp::ShaderBuilder::getShader(plp::FRAGMENT_TEXTURE_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_INSTANCED_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE));
 	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
 	auto asteroids = scene.createInstancedSceneNodes("rock", rock_builder, asteroid_shader, 20000).value();
 

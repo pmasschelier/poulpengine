@@ -62,9 +62,42 @@ void ProgramPipeline::removeProgram(std::shared_ptr<ShaderProgram> const& progra
 	glUseProgramStages(id, stages, 0);
 }
 
-GLuint ProgramPipeline::getId() const {
-	return id;
+bool ProgramPipeline::setUniform(const std::string &name, bool value) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, value);
 }
+
+bool ProgramPipeline::setUniform(const std::string &name, int value) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, value);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, unsigned int value) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, value);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, float value) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, value);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, glm::vec2 vec) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, vec);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, glm::vec3 vec) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, vec);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, glm::vec4 vec) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, vec);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, glm::mat3 mat) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, mat);
+}
+
+bool ProgramPipeline::setUniform(const std::string &name, glm::mat4 mat) {
+	return setUniformForStage(GL_ALL_SHADER_BITS, name, mat);
+}
+
 
 void ProgramPipeline::bind(std::function<void()> const &action, bool save) const
 {
@@ -75,18 +108,5 @@ void ProgramPipeline::bind(std::function<void()> const &action, bool save) const
 	action();
 	glBindProgramPipeline(saved);
 }
-
-/* GLuint ProgramPipeline::bind(bool save) const
-{
-	GLint current{};
-	if(save)
-		glGetIntegerv(GL_PROGRAM_PIPELINE_BINDING, &current);
-	glBindProgramPipeline(id);
-	return current;
-}
-
-void ProgramPipeline::unbind(GLuint resetValue) const {
-	glBindProgramPipeline(resetValue);
-} */
 
 } // namespace plp

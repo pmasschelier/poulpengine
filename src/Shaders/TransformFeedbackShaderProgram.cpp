@@ -18,19 +18,6 @@ TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(PrimitiveType rec
 	);
 }
 
-TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&& other) :
-	ShaderProgram::ShaderProgram(std::move(other)),
-	recordedPrimitive(std::move(other.recordedPrimitive)),
-	tf(std::move(other.tf))
-{}
-
-TransformFeedbackShaderProgram& TransformFeedbackShaderProgram::operator=(TransformFeedbackShaderProgram&& other)
-{
-	ShaderProgram::operator=(std::move(other));
-	recordedPrimitive = std::move(other.recordedPrimitive);
-	tf = std::move(other.tf);
-}
-
 TransformFeedbackObject &TransformFeedbackShaderProgram::getTransformFeedBackObject()
 {
 	return tf;

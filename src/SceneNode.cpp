@@ -12,10 +12,18 @@ SceneNode* SceneNode::getParent() const
 	return parent;
 }
 
-void SceneNode::addChild(std::shared_ptr<SceneNode> const& child)
-{
+bool SceneNode::addChild(std::shared_ptr<SceneNode> const& child)
+{	
+	SceneNode* current = this;
+	while((parent = current->getParent())) {
+		if(child.get() == parent) {
+			std::cerr << "Error: Cyclic scene node insertion detected." << std::endl;
+			return false;
+		}
+	}
 	child->parent = this;
-	children.insert(child);
+	auto [_, occured] = children.insert(child);
+	return occured;
 }
 
 std::size_t SceneNode::childrenCount() const
@@ -23,12 +31,12 @@ std::size_t SceneNode::childrenCount() const
 	return children.size();
 }
 
-void SceneNode::addModel(std::shared_ptr<Renderable> renderable, std::uint32_t queries, Renderable::QueryData* data)
+void SceneNode::addModel(std::shared_ptr<Model> renderable, std::uint32_t queries, Renderable::QueryData* data)
 {
 	objects.push_back({ renderable, queries, data });
 }
 
-void SceneNode::addModel(std::shared_ptr<InstancedModel<TransformData>> instancedModel, unsigned int instanceId)
+void SceneNode::addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId)
 {
 	instancedModels.push_back({ instancedModel, instanceId });
 }

@@ -53,6 +53,7 @@ glm::mat4 Camera::updateView()
 	auto [hbb, vbb] = computeBillboardingVectors();
 	mappedUBO->billboardHorizontalVector = hbb;
 	mappedUBO->billboardVerticalVector = vbb;
+	computeFrustum();
 	
     return projectionView;
 }
@@ -72,6 +73,24 @@ void Camera::updateDirectionRightUp()
     );
 
     m_up = glm::cross( m_right, m_direction );
+}
+
+void Camera::computeFrustum()
+{
+    const float halfVSide = m_farClipping * tanf(m_FOV * .5f);
+    const float halfHSide = halfVSide * m_ratio;
+    const glm::vec3 frontMultFar = m_farClipping * m_direction;
+
+	const auto computePlane = [](glm::vec3 point, glm::vec3 normal) {
+		return glm::vec4(glm::normalize(normal), glm::dot(normal, point));
+	};
+
+    mappedUBO->frustum.nearPlane = computePlane(position + m_nearClipping * m_direction, m_direction);
+    mappedUBO->frustum.farPlane = computePlane(position + frontMultFar, -m_direction);
+    mappedUBO->frustum.rightPlane = computePlane(position, glm::cross(frontMultFar - m_right * halfHSide, m_up));
+    mappedUBO->frustum.leftPlane = computePlane(position, glm::cross(m_up,frontMultFar + m_right * halfHSide));
+    mappedUBO->frustum.topPlane = computePlane(position, glm::cross(m_right, frontMultFar - m_up * halfVSide));
+    mappedUBO->frustum.bottomPlane = computePlane(position, glm::cross(frontMultFar + m_up * halfVSide, m_right));
 }
 
 std::pair<glm::vec3, glm::vec3> Camera::computeBillboardingVectors() const {

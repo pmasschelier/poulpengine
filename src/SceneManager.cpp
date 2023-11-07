@@ -75,7 +75,6 @@ bool SceneManager::addLight(LightManager::Light const &light)
 {
 	if(!light_manager) {
 		light_manager = std::make_unique<LightManager>();
-		ShaderBuilder::loadCommonModule(LIGHT_CASTERS_GLSL_SOURCE);
 	}
 	return light_manager->addLight(light);
 }
@@ -85,11 +84,11 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const& name, bool suffi
 	return tryEmplaceSceneNode(name, suffix);
 }
 
-Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Renderable> renderable, bool suffix)
+Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Model> model, bool suffix)
 {
 	auto ret = tryEmplaceSceneNode(name, suffix);
 	if(ret)
-		ret.value()->addModel(renderable);
+		ret.value()->addModel(model);
 	return ret;
 }
 
@@ -113,7 +112,7 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 
 std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, ModelBuilder builder, std::shared_ptr<ShaderProgram> program, unsigned int count)
 {
-	auto instancedBuffer = std::make_shared<MappedBufferStorage<ARRAY_BUFFER, SceneNode::TransformData[]>>(count * sizeof(SceneNode::TransformData));
+	auto instancedBuffer = std::make_shared<MappedBufferStorage<ARRAY_BUFFER, InstancedModel::TransformData[]>>(count * sizeof(InstancedModel::TransformData));
 	
 	builder.addBuffer(
 		instancedBuffer,
@@ -133,7 +132,7 @@ std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std
 	if(!model)
 		return std::nullopt;
 	
-	auto shared_model = std::make_shared<InstancedModel<SceneNode::TransformData>>(std::move(model.value()), instancedBuffer, count);
+	auto shared_model = std::make_shared<InstancedModel>(std::move(model.value()), instancedBuffer, count);
 	instanced_models.push_back(shared_model);
 	Collection<SceneNode> nodes;
 	for(unsigned i = 0; i < count; i++) {
@@ -181,12 +180,12 @@ void SceneManager::render() const
 	for(auto const& [name, infos]: nodes) {
 		if(!infos.shouldRender)
 			continue;
-		auto parent = infos.node->getParent();
+		// auto parent = infos.node->getParent();
 		// std::cout << "RENDER NODE : " << name << " (" << infos.node->childrenCount() << " child nodes, "<< infos.node->modelCount() << " models, parent = \"" << (parent ? parent->getName() : "[NONE]") << "\")" << std::endl;
 		infos.node->renderMeshes();
 	}
-	for(auto const& instanced: instanced_models)
-		instanced->getModel().render();
+	/* for(auto const& instanced: instanced_models)
+		instanced->getModel().render(); */
 	if(skybox)
 		skybox->render();
 	for(auto const& [name, infos]: nodes) {

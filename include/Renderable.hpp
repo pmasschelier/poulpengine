@@ -7,6 +7,8 @@
 #include <glm/mat3x3.hpp>
 
 #include "QueryObject.hpp"
+#include "Shaders/AbstractShaderProgram.hpp"
+#include "RawModel.hpp"
 
 namespace plp
 {
@@ -58,14 +60,21 @@ public:
 		std::uint32_t compute_shader_invocations;
 	};
 
+protected:
+
+	Renderable(std::shared_ptr<const RawModel> rawmodel, std::shared_ptr<AbstractShaderProgram> program);
+
 	virtual ~Renderable() = default;
 
-	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const
-	{
-		render(glm::mat4(1.f), glm::mat3(1.f), queries, data);
-	}
+	void render() const;
 
-	virtual void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const = 0;
+	void render(const std::uint32_t queries, QueryData* data) const;
+
+protected:
+
+	std::shared_ptr<AbstractShaderProgram> program;
+	std::shared_ptr<const RawModel> rawmodel;
+	unsigned int instanceCount = 1;
 
 };
 

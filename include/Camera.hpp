@@ -20,6 +20,17 @@ struct CameraUniformData {
 	glm::vec3 billboardHorizontalVector;
 	float pad2;
 	glm::vec3 billboardVerticalVector;
+	
+	struct {
+		glm::vec4 leftPlane;
+		glm::vec4 rightPlane;
+		
+		glm::vec4 topPlane;
+		glm::vec4 bottomPlane;
+		
+		glm::vec4 nearPlane;
+		glm::vec4 farPlane;
+	} frustum;
 };
 
 class Camera : public CameraUniformData
@@ -89,6 +100,8 @@ private:
     glm::mat4 updateProjection();
     glm::mat4 updateView();
     void updateDirectionRightUp();
+
+	void computeFrustum();
 
     glm::vec3 m_direction;
     glm::vec3 m_right;

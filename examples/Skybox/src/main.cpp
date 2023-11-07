@@ -92,8 +92,7 @@ void update(GLFWwindow* window, plp::Model& teapot) {
 	keyboard.ack = true;
 }
 
-plp::ShaderBuilder builder;
-plp::SceneManager scene;
+float teapotAngle = 0.f;
 
 int main(void)
 {
@@ -112,6 +111,8 @@ int main(void)
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
+	plp::SceneManager scene;
+
 	bool success = scene.loadSkyboxFromFiles({
 		"resources/skybox/skybox_px.jpg",
 		"resources/skybox/skybox_nx.jpg",
@@ -126,24 +127,24 @@ int main(void)
 		return EXIT_FAILURE;
 	}
 
-	float teapotAngle = 0.f;
-
 	auto rawteapot = std::make_shared<plp::RawModel>(plp::Teapot::create());
 
-	plp::ShaderBuilder::loadCommonModule(plp::LIGHT_CASTERS_GLSL_SOURCE);
+	plp::ShaderBuilder builder;
 
-	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	auto control_shader = builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs").value();
 	auto evaluation_shader = builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es").value();
-	auto teapot_fragment_shader = builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/teapot.frag").value();
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_MATERIAL_SOURCE));
 	auto shaderCommon = scene.addShaderProgram("teapot", builder.createProgram(true).value()).value();
 
-	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_PASSTHROUGH_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	builder.addShader(control_shader);
 	builder.addShader(evaluation_shader);
-	builder.addFile(plp::ShaderObject::GEOMETRY, "resources/shaders/normals.geom");
-	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/normals.frag");
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::GEOMETRY_NORMALS_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_UNICOLOR_SOURCE));
 	auto shaderNormals = scene.addShaderProgram("normals", builder.createProgram(true).value()).value();
+
+	shaderNormals->setUniform("color", glm::vec3(1.0, 1.0, 0.0));
 	
 	scene.addLight({
 		.type = plp::LightManager::DIRECTIONAL,

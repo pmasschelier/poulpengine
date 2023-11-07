@@ -1,3 +1,6 @@
+#ifndef LIGHTCASTERS_GLSL
+#define LIGHTCASTERS_GLSL
+
 struct Light {
 	uint type; 		// 4 bytes = align 4
 	float constant; // 4 bytes = align 4
@@ -25,7 +28,7 @@ layout (std140, binding = 2) uniform Material {
 const uint POINT_LIGHT = 0;
 const uint DIRECTIONAL_LIGHT = 1;
 
-vec3 calcLight(uint index, vec3 viewDir, vec3 ambient, vec3 diffuse, vec3 specular, float shininess)
+vec3 calcLight(uint index, vec3 fragPos, vec3 fragNormal, vec3 viewDir, vec3 ambient, vec3 diffuse, vec3 specular, float shininess)
 {
 	vec3 lightDir;
 	uint type = lights[index].type;
@@ -37,19 +40,19 @@ vec3 calcLight(uint index, vec3 viewDir, vec3 ambient, vec3 diffuse, vec3 specul
 	vec3 color = lights[index].color;
 
 	if(type == POINT_LIGHT)
-		lightDir = normalize(wPos - position);
+		lightDir = normalize(fragPos - position);
 	else if(type == DIRECTIONAL_LIGHT)
 		lightDir = normalize(direction);
 	
 	// diffuse shading
-	float diff = max(- dot(wNormal, lightDir), 0.0);
+	float diff = max(- dot(fragNormal, lightDir), 0.0);
 
 	// specular shading
-	vec3 reflectDir = reflect(lightDir, wNormal);
+	vec3 reflectDir = reflect(lightDir, fragNormal);
 	float spec = pow(max(- dot(viewDir, reflectDir), 0.0), shininess);
 
 	// attenuation
-	float distance    = length(position - wPos);
+	float distance    = length(fragPos - position);
 	float attenuation = 1.0 / (constant + linear * distance + quadratic * (distance * distance));
 
 	// combine results
@@ -59,20 +62,22 @@ vec3 calcLight(uint index, vec3 viewDir, vec3 ambient, vec3 diffuse, vec3 specul
 	return (ambient + diffuse + specular) * attenuation * color;
 }
 
-vec3 additivePhongLighting(vec3 viewDir, vec3 ambient, vec3 diffuse, vec3 specular, float shininess) {
+vec3 additivePhongLighting(vec3 viewDir, vec3 fragPos, vec3 fragNormal, vec3 ambient, vec3 diffuse, vec3 specular, float shininess) {
 	if(on == 0)
 		return ambient;
 	vec3 color = vec3(0.0);
 	for(uint i = 0; i < nb_lights; i++)
-		color += calcLight(i, viewDir, ambient, diffuse, specular, shininess);
+		color += calcLight(i, fragPos, fragNormal, viewDir, ambient, diffuse, specular, shininess);
 	return color;
 }
 
-vec3 additivePhongLighting(vec3 viewDir) {
+vec3 additivePhongLighting(vec3 viewDir, vec3 fragPos, vec3 fragNormal) {
 	if(on == 0)
 		return material.ambient;
 	vec3 color = vec3(0.0);
 	for(uint i = 0; i < nb_lights; i++)
-		color += calcLight(i, viewDir, material.ambient, material.diffuse, material.specular, material.shininess);
+		color += calcLight(i, fragPos, fragNormal, viewDir, material.ambient, material.diffuse, material.specular, material.shininess);
 	return color;
 }
+
+#endif

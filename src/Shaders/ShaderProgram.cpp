@@ -23,25 +23,6 @@ ShaderProgram::ShaderProgram()
 		throw std::runtime_error("ShaderProgram couldn't be created (OpenGL error)");
 }
 
-ShaderProgram::ShaderProgram(ShaderProgram &&other) :
-	ObjectGL(std::move(other)),
-	types(std::move(other.types)),
-	separable(std::move(other.separable)),
-	retrievable(std::move(other.retrievable)),
-	locations(std::move(other.locations))
-{
-}
-
-ShaderProgram &ShaderProgram::operator=(ShaderProgram &&other)
-{
-	ObjectGL::operator=(std::move(other));
-	types = std::move(other.types);
-	separable = std::move(other.separable);
-	retrievable = std::move(other.retrievable);
-	locations = std::move(other.locations);
-	return *this;
-}
-
 void ShaderProgram::outputInfoLog(std::ostream& out) const
 {
 	int InfoLogLength;
@@ -78,20 +59,7 @@ void ShaderProgram::bind(std::function<void()> const& action, bool save) const
 	glUseProgram(saved);
 }
 
-/* GLuint ShaderProgram::bind(bool save) const {
-	GLint current{};
-	if(save)
-		glGetIntegerv(GL_CURRENT_PROGRAM, &current);
-	glUseProgram(id);
-	return current;
-}
-
-void ShaderProgram::unbind(GLuint resetValue) const {
-	glUseProgram(resetValue);
-}  */
-
-inline GLint ShaderProgram::getUniformLocation(std::string const &name) const
-{
+inline GLint ShaderProgram::getUniformLocation(std::string const &name) const {
 	// int GetUniformLocation(uint program, const char *name);
 	// is equivalent to :
 	// glGetProgramResourceLocation(program, UNIFORM, name);
@@ -103,64 +71,55 @@ inline GLint ShaderProgram::getUniformLocation(std::string const &name) const
 	return location;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, bool value) const
-{
+bool ShaderProgram::setUniform(const std::string &name, bool value) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform1i(id, location, (int)value);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, unsigned int value) const
-{
+bool ShaderProgram::setUniform(const std::string &name, unsigned int value) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform1ui(id, location, value);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, int value) const
-{
+bool ShaderProgram::setUniform(const std::string &name, int value) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform1i(id, location, value);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, float value) const
-{
+bool ShaderProgram::setUniform(const std::string &name, float value) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform1f(id, location, value);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, glm::vec2 vec) const
-{
+bool ShaderProgram::setUniform(const std::string &name, glm::vec2 vec) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform2f(id, location, vec.x, vec.y);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, glm::vec3 vec) const
-{
+bool ShaderProgram::setUniform(const std::string &name, glm::vec3 vec) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform3f(id, location, vec.x, vec.y, vec.z);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, glm::vec4 vec) const
-{
+bool ShaderProgram::setUniform(const std::string &name, glm::vec4 vec) {
 	GLint location = getUniformLocation(name);
 	glProgramUniform4f(id, location, vec.x, vec.y, vec.z, vec.w);
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, glm::mat3 mat) const
-{
+bool ShaderProgram::setUniform(const std::string &name, glm::mat3 mat) {
 	GLint location = getUniformLocation(name);
 	glProgramUniformMatrix3fv(id, location, 1, GL_FALSE, glm::value_ptr(mat));
 	return location != -1;
 }
 
-bool ShaderProgram::setUniform(const std::string &name, glm::mat4 mat) const
-{
+bool ShaderProgram::setUniform(const std::string &name, glm::mat4 mat) {
 	GLint location = getUniformLocation(name);
 	glProgramUniformMatrix4fv(id, location, 1, GL_FALSE, glm::value_ptr(mat));
 	return location != -1;

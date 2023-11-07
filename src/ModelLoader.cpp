@@ -337,8 +337,8 @@ std::shared_ptr<ShaderProgram> ModelLoader::getBasicModelShader()
 	if (!basicModelShader)
 	{
 		ShaderBuilder builder;
-		builder.addShader(ShaderBuilder::getShader(VERTEX_TEXTURE_SOURCE));
-		builder.addShader(ShaderBuilder::getShader(FRAGMENT_TEXTURE_SOURCE));
+		builder.addShader(ShaderBuilder::getCommonShader(VERTEX_TEXTURE_SOURCE));
+		builder.addShader(ShaderBuilder::getCommonShader(FRAGMENT_TEXTURE_SOURCE));
 		basicModelShader = std::make_shared<ShaderProgram>(builder.createProgram().value());
 	}
 	return basicModelShader;

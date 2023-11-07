@@ -18,19 +18,14 @@ class SceneNode
 
 public:
 
-	struct TransformData {
-		glm::mat4 model;
-		glm::mat3 inversedTransposedModel;
-	};
-
-	struct RenderObject {
-		std::shared_ptr<Renderable> renderable;
+	struct ModelData {
+		std::shared_ptr<Model> renderable;
 		std::uint32_t queries;
 		Renderable::QueryData* data;
 	};
 
 	struct RenderInstance {
-		std::shared_ptr<InstancedModel<TransformData>> model;
+		std::shared_ptr<InstancedModel> model;
 		unsigned int instanceId;
 	};
 
@@ -45,12 +40,12 @@ public:
 
 	SceneNode* getParent() const;
 
-	void addChild(std::shared_ptr<SceneNode> const& child);
+	bool addChild(std::shared_ptr<SceneNode> const& child);
 	std::size_t childrenCount() const;
 
-	void addModel(std::shared_ptr<Renderable> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
+	void addModel(std::shared_ptr<Model> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
 
-	void addModel(std::shared_ptr<InstancedModel<TransformData>> instancedModel, unsigned int instanceId);
+	void addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId);
 
 	std::size_t modelCount() const;
 
@@ -89,7 +84,7 @@ protected:
 	void notifyUpdate();
 
 	std::set<std::shared_ptr<SceneNode>> children;
-	std::vector<RenderObject> objects;
+	std::vector<ModelData> objects;
 	Collection<TransformFeedbackParticleSystem> systems;
 	std::vector<RenderInstance> instancedModels;
 	SceneNode* parent = nullptr;

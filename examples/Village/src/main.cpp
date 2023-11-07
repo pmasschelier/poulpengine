@@ -146,7 +146,7 @@ int main(void)
 }
 
 std::shared_ptr<plp::Model> createFloor() {
-	builder.addShader(plp::ShaderBuilder::getShader(plp::VERTEX_TEXTURE_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE));
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
 	auto program = std::make_shared<plp::ShaderProgram>(std::move(builder.createProgram().value()));
 

@@ -1,5 +1,5 @@
-// tessellation control shader
-#version 460
+#version 460 core
+#extension GL_ARB_shading_language_include : require
 
 // specify number of control points per patch output
 // this value controls the size of the input and output arrays
@@ -19,14 +19,7 @@ out gl_PerVertex
 	float gl_ClipDistance[];
 } gl_out[];
 
-layout (std140) uniform Camera
-{
-	mat4 projection; // 4 * 4 * 4 bytes = align 16
-	mat4 view; // 4 * 4 * 4 bytes = align 16
-	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
-	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
-	vec3 position; // 3 * 3 bytes = align 12
-};
+#include "/common/camera.glsl"
 
 void main()
 {

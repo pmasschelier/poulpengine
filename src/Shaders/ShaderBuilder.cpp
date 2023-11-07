@@ -27,6 +27,16 @@ constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSourc
 			return std::make_tuple(ShaderObject::VERTEX, "Simple Instanced Texture Vertex Shader", Sources::TEXTURE_INSTANCED_VERT);
 		case FRAGMENT_TEXTURE_SOURCE:
 			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
+		case VERTEX_CULLING_SOURCE:
+			return std::make_tuple(ShaderObject::FRAGMENT, "Frustum Culling Vertex Shader", Sources::CULLING_VERT);
+		case GEOMETRY_CULLING_SOURCE:
+			return std::make_tuple(ShaderObject::GEOMETRY, "Frustum Culling Geometry Shader", Sources::CULLING_GEOM);
+		case FRAGMENT_UNICOLOR_SOURCE:
+			return std::make_tuple(ShaderObject::FRAGMENT, "Unicolor Fragment Shader", Sources::UNICOLOR_FRAG);
+		case GEOMETRY_NORMALS_SOURCE:
+			return std::make_tuple(ShaderObject::GEOMETRY, "Normals Geometry Shader", Sources::NORMALS_GEOM);
+		case FRAGMENT_MATERIAL_SOURCE:
+			return std::make_tuple(ShaderObject::FRAGMENT, "Simple Material Shader", Sources::MATERIALS_FRAG);
 		case NUM_SHADER_SOURCES:
 		default:
 			std::unreachable();
@@ -55,8 +65,18 @@ static void bindCommonUniformBlocks(ShaderProgram& program) {
 
 std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderBuilder::common_shaders;
 std::array<bool, NUM_MODULE_SOURCES> ShaderBuilder::common_modules;
+std::array<std::shared_ptr<ShaderProgram>, NUM_PROGRAMS> ShaderBuilder::common_programs;
+std::array<std::shared_ptr<TransformFeedbackShaderProgram>, NUM_TRANSFORMFEEDBACK_PROGRAMS> ShaderBuilder::common_tf_programs;
 
-std::shared_ptr<ShaderObject> ShaderBuilder::getShader(CommonShaderSource num) {
+ShaderBuilder::ShaderBuilder()
+{
+	for(int name{}; name < NUM_MODULE_SOURCES; name++) {
+		if(!common_modules[name])
+			loadCommonModule((CommonModuleSource) name);
+	}
+}
+
+std::shared_ptr<ShaderObject> ShaderBuilder::getCommonShader(CommonShaderSource num) {
 	if(!common_shaders.at(num)) {
 		const auto& [type, name, source] = getSource(num);
 		auto shader = createShaderFromMemory(type, name, source);
@@ -67,6 +87,49 @@ std::shared_ptr<ShaderObject> ShaderBuilder::getShader(CommonShaderSource num) {
 		common_shaders[num] = std::make_shared<ShaderObject>(std::move(shader.value()));
 	}
 	return common_shaders[num];
+}
+
+std::shared_ptr<ShaderProgram> ShaderBuilder::getCommonProgram(CommonProgram num)
+{
+	if(!common_programs[num]) {
+		ShaderBuilder builder;
+		switch(num) {
+		case BASIC_MODEL_PROGRAM:
+			builder.addShader(getCommonShader(VERTEX_TEXTURE_SOURCE));
+			builder.addShader(getCommonShader(FRAGMENT_TEXTURE_SOURCE));
+			break;
+		case INSTANCED_MODEL_PROGRAM:
+			builder.addShader(getCommonShader(VERTEX_TEXTURE_INSTANCED_SOURCE));
+			builder.addShader(getCommonShader(FRAGMENT_TEXTURE_SOURCE));
+			break;
+		default:
+			std::unreachable();
+		}
+		common_programs[num] = std::make_shared<ShaderProgram>(std::move(builder.createProgram().value()));
+	}
+	return common_programs[num];
+}
+
+std::shared_ptr<TransformFeedbackShaderProgram> ShaderBuilder::getCommonTransformFeedbackProgram(CommonTransformFeedbackProgram num)
+{
+	if(!common_tf_programs[num]) {
+		ShaderBuilder builder;
+		switch(num) {
+		case CULLING_PROGRAM:
+			builder.addShader(getCommonShader(VERTEX_CULLING_SOURCE));
+			builder.addShader(getCommonShader(GEOMETRY_CULLING_SOURCE));
+			break;
+		default:
+			std::unreachable();
+		}
+		common_tf_programs[num] = std::make_shared<TransformFeedbackShaderProgram>(
+			std::move(builder.createTransformFeedbackProgram(POINTS, {
+				"model", "inversedTransformedModel"
+			}).value())
+		);
+	}
+
+	return common_tf_programs[num];
 }
 
 Opt<ShaderProgram>
@@ -250,6 +313,12 @@ static bool checkARBShadingLanguageInclude() {
 constexpr std::pair<std::string, std::string_view> getModule(CommonModuleSource source) {
 	switch (source)
 	{
+	case FRUSTUM_GLSL_SOURCE:
+		return std::make_pair("/common/frustum.glsl", Sources::FRUSTUM_GLSL);
+	case CAMERA_GLSL_SOURCE:
+		return std::make_pair("/common/camera.glsl", Sources::CAMERA_GLSL);
+	case BOUNDINGBOX_GLSL_SOURCE:
+		return std::make_pair("/common/boundingbox.glsl", Sources::BOUNDINGBOX_GLSL);
 	case RANDOM_GLSL_SOURCE:
 		return std::make_pair("/common/random.glsl", Sources::RANDOM_GLSL);
 	case LIGHT_CASTERS_GLSL_SOURCE:

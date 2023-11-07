@@ -2,6 +2,7 @@
 
 #include <Cube.hpp>
 #include <Model.hpp>
+#include <SceneManager.hpp>
 #include <Shaders/ShaderBuilder.hpp>
 #include <Skybox.hpp>
 #include <SFML-based/Font.hpp>
@@ -11,8 +12,6 @@ void update(GLFWwindow* window) {
 	commonKeyboardUpdate(window);
 	keyboard.ack = true;
 }
-
-plp::ShaderBuilder builder;
 
 int main(void)
 {
@@ -30,15 +29,15 @@ int main(void)
 	camera->setPosition({ 0.f, 2.f, -5.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 
+	plp::SceneManager scene;
+	plp::ShaderBuilder builder;
 	plp::ShaderProgram::implementationLimits(std::cout);
 
-	plp::ShaderBuilder::loadCommonModule(plp::LIGHT_CASTERS_GLSL_SOURCE);
-
-	auto vert = plp::ShaderBuilder::getShader(plp::VERTEX_TEXTURE_SOURCE);
+	auto vert = plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE);
 	vert->outputProperties(std::cout);
 	builder.addShader(vert);
 
-	auto frag = plp::ShaderBuilder::getShader(plp::FRAGMENT_TEXTURE_SOURCE);
+	auto frag = plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE);
 	frag->outputProperties(std::cout);
 	builder.addShader(frag);
 
@@ -53,10 +52,11 @@ int main(void)
 	}
 	// craftingTex->setSmooth(true);
 
-	auto cube = std::make_shared<plp::RawModel>(plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create().value());
-
-	plp::Model cubeModel(cube, program);	
-	cubeModel.addTexture(craftingTex);
+	plp::RawModel cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create().value();
+	auto cubeModel = std::make_shared<plp::Model>(std::move(cube), program);
+	cubeModel->addTexture(craftingTex);
+	
+	scene.createSceneNode("crafting table", cubeModel);
 
 	double currentTime = glfwGetTime();
 	double lastTime = currentTime;
@@ -71,7 +71,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		cubeModel.render();
+		scene.render();
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();

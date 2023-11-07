@@ -53,8 +53,8 @@ public:
 
 		SharedBuffer<> buffer;
 		std::vector<Attribute> attributes;
-		std::size_t offset = 0;
-		unsigned int attribDivisor = 0;
+		std::size_t offset;
+		unsigned int attribDivisor;
 	};
 
 	RawModel() = default;

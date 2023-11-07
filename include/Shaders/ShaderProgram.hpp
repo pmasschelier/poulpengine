@@ -7,11 +7,10 @@
 #include <vector>
 
 #include "Binder.hpp"
-#include "ObjectGL.hpp"
 #include "Utils.hpp"
+#include "Shaders/AbstractShaderProgram.hpp"
 #include "Shaders/ShaderObject.hpp"
 
-#include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
 
@@ -21,7 +20,7 @@ class ProgramPipeline;
 class ProgramInterface;
 class ShaderBuilder;
 
-class ShaderProgram : public Bindable, public ObjectGL {
+class ShaderProgram : public AbstractShaderProgram {
 
 	friend ProgramPipeline;
 	friend ShaderBuilder;
@@ -39,15 +38,13 @@ protected:
 
 	ShaderProgram();
 
-	// static std::shared_ptr<ShaderProgram> createShared();
-
 public:
 
 	ShaderProgram(ShaderProgram& other) = delete;
 	ShaderProgram& operator=(ShaderProgram const& other) = delete;
 
-	ShaderProgram(ShaderProgram&& other);
-	ShaderProgram& operator=(ShaderProgram&& other);
+	ShaderProgram(ShaderProgram&& other) = default;
+	ShaderProgram& operator=(ShaderProgram&& other) = default;
 
 	void outputInterface(std::ostream& out) const;
 
@@ -57,15 +54,15 @@ public:
 
 	bool isRetrievable() const;
 
-    bool setUniform(const std::string &name, bool value) const;  
-    bool setUniform(const std::string &name, int value) const;
-	bool setUniform(const std::string &name, unsigned int value) const;
-    bool setUniform(const std::string &name, float value) const;
-	bool setUniform(const std::string &name, glm::vec2 vec) const;
-    bool setUniform(const std::string &name, glm::vec3 vec) const;
-	bool setUniform(const std::string &name, glm::vec4 vec) const;
-    bool setUniform(const std::string &name, glm::mat3 mat) const;
-    bool setUniform(const std::string &name, glm::mat4 mat) const;
+    bool setUniform(const std::string &name, bool value) override;  
+    bool setUniform(const std::string &name, int value) override;
+	bool setUniform(const std::string &name, unsigned int value) override;
+    bool setUniform(const std::string &name, float value) override;
+	bool setUniform(const std::string &name, glm::vec2 vec) override;
+    bool setUniform(const std::string &name, glm::vec3 vec) override;
+	bool setUniform(const std::string &name, glm::vec4 vec) override;
+    bool setUniform(const std::string &name, glm::mat3 mat) override;
+    bool setUniform(const std::string &name, glm::mat4 mat) override;
 
 	bool bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const;
 
@@ -75,11 +72,9 @@ public:
 
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
-	void bind(std::function<void()> const& action, bool save = false) const;
+	virtual void bind(std::function<void()> const& action, bool save = false) const override;
 
 protected:
-
-	// void unbind(GLuint resetValue = 0) const;
 
 	GLint getUniformLocation(std::string const &name) const;
 

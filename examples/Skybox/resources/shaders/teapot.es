@@ -1,16 +1,9 @@
-// tessellation evaluation shader
-#version 460
+#version 460 core
+#extension GL_ARB_shading_language_include : require
 
 layout (quads, fractional_odd_spacing, ccw) in;
 
-layout (std140) uniform Camera
-{
-	mat4 projection; // 4 * 4 * 4 bytes = align 16
-	mat4 view; // 4 * 4 * 4 bytes = align 16
-	mat4 projectionView; // 4 * 4 * 4 bytes = align 16
-	mat4 inversedTransposedView; // 4 * 4 * 4 bytes = align 12
-	vec3 position; // 3 * 3 bytes = align 12
-};
+#include "/common/camera.glsl"
 
 in gl_PerVertex
 {
@@ -31,6 +24,7 @@ out VS_OUT {
 };
 
 uniform mat4 model;
+uniform mat3 inversedTransposedModel;
 
 vec4 bezierSurface(const float Bu[4], const float Bv[4]) {
 	return Bu[0] * (
@@ -54,8 +48,6 @@ vec4 bezierSurface(const float Bu[4], const float Bv[4]) {
 	+	Bv[2] * gl_in[14].gl_Position
 	+	Bv[3] * gl_in[15].gl_Position);
 }
-
-uniform mat3 inversedTransposedModel;
 
 void main()
 {

@@ -1,5 +1,6 @@
 #include "RawModelBuilder.hpp"
 #include "Textures/Texture.hpp"
+#include "Shaders/ShaderBuilder.hpp"
 
 namespace plp
 {
@@ -120,7 +121,7 @@ bool ModelBuilder::addTexture(std::shared_ptr<Texture> const &texture)
 	return true;
 }
 
-std::optional<RawModel> ModelBuilder::create()
+std::optional<RawModel> ModelBuilder::create() const
 {
 	RawModel mesh(nbVerticesToDraw, type, patchSize);
 
@@ -166,7 +167,7 @@ std::optional<RawModel> ModelBuilder::create()
 	return mesh;
 }
 
-std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &program)
+std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &program) const
 {
 	std::optional<RawModel> rawmodel = create();
 	if(!rawmodel)
@@ -176,6 +177,42 @@ std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &
 		model.addTexture(textures[i], "tex", i);
 	}
 	return model;
+}
+
+
+std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, bool enableFrustumCulling)
+{
+	const auto instancedBuffer = std::make_shared<MappedBufferStorage<ARRAY_BUFFER, InstancedModel::TransformData[]>>(instanceCount * sizeof(InstancedModel::TransformData));
+
+	const std::vector<Attribute> attributes = {
+		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL},
+		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 1},
+		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 2},
+		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 3},
+		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL},
+		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 1},
+		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 2},
+	};
+
+	if(!addBuffer(instancedBuffer,attributes,	0, 1))
+		return std::nullopt;
+	std::optional<Model> model = create(program);
+	clear();
+	if(!model)
+		return std::nullopt;
+
+	if(!enableFrustumCulling)
+		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount);
+
+	auto culledBuffer = std::make_shared<StaticBufferStorage<>>(instanceCount * sizeof(InstancedModel::TransformData));
+
+	addBuffer(instancedBuffer, attributes);
+	auto rawCullingModel = create();
+	if(!rawCullingModel)
+		return std::nullopt;
+
+	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM));
+	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), culledBuffer, instanceCount);
 }
 
 /* std::optional<RawModel> RawModelBuilder::create(
@@ -206,6 +243,15 @@ std::optional<RawModel> ModelBuilder::create(
 		return std::nullopt;
 	builder.setElementBuffer(elements);
 	return builder.create();
+}
+
+std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> program, std::size_t nbVerticesToDraw, RawModel::BindingPoint bindingPoint, SharedBuffer<ELEMENT_ARRAY_BUFFER> elements, PrimitiveType type, std::size_t patchSize)
+{
+	ModelBuilder builder(nbVerticesToDraw, type, patchSize);
+	if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes, bindingPoint.attribDivisor))
+		return std::nullopt;
+	builder.setElementBuffer(elements);
+	return builder.create(program);
 }
 
 void ModelBuilder::clear()

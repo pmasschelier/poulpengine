@@ -22,11 +22,9 @@ namespace plp
  * Base class containing common methods / components of
  * a transform feedback based particle system.
  */
-class TransformFeedbackParticleSystem : public Renderable
+class TransformFeedbackParticleSystem
 {
 public:
-
-	using Renderable::render;
 
 	enum ParticleType
 	{
@@ -81,7 +79,7 @@ public:
 	 * Renders all particles from the current read buffer that were
 	 * recorded during transform feedback.
 	 */
-	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
+	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries = 0, Renderable::QueryData* data = nullptr) const;
 
 	/**
 	 * Updates all particles in the current read buffer using render

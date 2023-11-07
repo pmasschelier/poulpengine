@@ -24,8 +24,8 @@ public:
 	TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&) =  delete;
 	TransformFeedbackShaderProgram& operator=(TransformFeedbackShaderProgram&) = delete;
 
-	TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&&);
-	TransformFeedbackShaderProgram& operator=(TransformFeedbackShaderProgram&&);
+	TransformFeedbackShaderProgram(TransformFeedbackShaderProgram&&) = default;
+	TransformFeedbackShaderProgram& operator=(TransformFeedbackShaderProgram&&) = default;
 
 	TransformFeedbackObject& getTransformFeedBackObject();
 	
