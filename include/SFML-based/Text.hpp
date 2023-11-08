@@ -44,7 +44,7 @@
 #include "SFML-based/Rect.hpp"
 #include "Color.hpp"
 #include "RawModel.hpp"
-#include "RawModelBuilder.hpp"
+#include "ModelBuilder.hpp"
 #include "Shaders/ShaderProgram.hpp"
 
 #include <string>

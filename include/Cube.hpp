@@ -6,7 +6,7 @@
 
 #include "PoulpEngine.hpp"
 #include "RawModel.hpp"
-#include "RawModelBuilder.hpp"
+#include "ModelBuilder.hpp"
 
 namespace plp {
 

@@ -12,7 +12,7 @@
 #include "Camera.hpp"
 #include "Attribute.hpp"
 #include "RawModel.hpp"
-#include "RawModelBuilder.hpp"
+#include "ModelBuilder.hpp"
 #include "Renderable.hpp"
 
 namespace plp

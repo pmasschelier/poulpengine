@@ -3,7 +3,7 @@
 
 #include <array>
 
-#include "RawModelBuilder.hpp"
+#include "ModelBuilder.hpp"
 
 namespace plp
 {

@@ -2,7 +2,7 @@
 #define SPHERE_HPP
 
 #include <RawModel.hpp>
-#include "RawModelBuilder.hpp"
+#include "ModelBuilder.hpp"
 
 #include <vector>
 
