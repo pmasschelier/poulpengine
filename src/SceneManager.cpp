@@ -114,13 +114,15 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 	return ret;
 }
 
-std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model)
+std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model, std::shared_ptr<SceneNode> parent)
 {
 	instanced_models.push_back(model);
 	Collection<SceneNode> nodes;
 	for(unsigned i = 0; i < model->getInstanceCount(); i++) {
 		std::shared_ptr<SceneNode> node = tryEmplaceSceneNode(name, true).value();
 		node->addModel(model, i);
+		if(parent)
+			parent->addChild(node);
 		nodes.push_back(node);
 	}
 	return nodes;

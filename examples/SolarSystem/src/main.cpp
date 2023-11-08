@@ -20,7 +20,13 @@ using namespace std::numbers;
 extern bool wireframeMode;
 extern bool captureInput;
 
+bool moveAsteroids = false;
+
 void update(GLFWwindow* window) {
+	if(keyboard.key[GLFW_KEY_A]) {
+		keyboard.key[GLFW_KEY_A] = false;
+		moveAsteroids = !moveAsteroids;
+	}
 	commonKeyboardUpdate(window);
 	keyboard.ack = true;
 }
@@ -133,12 +139,16 @@ int main(void)
 	earthCenter->addChild(moon);
 
 	////////////////////	ASTEROID	////////////////////
+	auto asteroid_center = scene.createSceneNode("asteroid center").value();
+
 	plp::ModelLoader loader;
-	auto rock_builder = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_INSTANCED_SOURCE));
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE));
 	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
-	auto asteroids = scene.createInstancedSceneNodes("rock", rock_builder, asteroid_shader, 20000).value();
+
+	auto asteroid = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
+	auto instanced_asteroid = std::make_shared<plp::InstancedModel>(asteroid.create(asteroid_shader, 20000, false).value());
+	auto asteroids = scene.createInstancedSceneNodes("rock", instanced_asteroid, asteroid_center).value();
 
 	std::default_random_engine gen;
     std::uniform_real_distribution<double> uniform_d(-1.0, 1.0);
@@ -200,6 +210,7 @@ int main(void)
 
 			ImGui::Checkbox("Capture events (Press P)", &captureInput);
 			ImGui::Checkbox("Wireframe mode (Press W)", &wireframeMode);
+			ImGui::Checkbox("Move asteroids (Press A)", &moveAsteroids);
 
 			ImGui::SeparatorText("Statistics");
 			ImGui::Text("ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
@@ -216,6 +227,17 @@ int main(void)
 		
 		moon->setPosition(glm::vec3(kRadOrbitMoon * std::cos(angle * 2.f), 0.0, kRadOrbitMoon * std::sin(angle * 2.f)));
 		moon->rotate(glm::angleAxis(- (float)angle_disp, glm::vec3(0.0, 1.0, 0.0)));
+
+		if(moveAsteroids) {
+			const float freq = glm::radians(1.f);
+			const float asteroidsAngleDisplacement = freq * elapsedTime;
+			asteroid_center->rotate(glm::angleAxis(0.1f * asteroidsAngleDisplacement, glm::vec3(0.f, 1.f, 0.f)));
+			const float phase = 2.f * pi / static_cast<float>(asteroids.size());
+			const float amplitude = 0.02f * kRadOrbitAsteroid;
+			for(unsigned int i = 0; i < asteroids.size(); i++) {
+				asteroids[i]->move(glm::vec3(0.f, amplitude * asteroidsAngleDisplacement * glm::sin(freq * currentTime + static_cast<float>(i) * phase), 0.f));
+			}
+		}
 
 		moon_shader->setUniform("moonPos", moon->getPosition());
 

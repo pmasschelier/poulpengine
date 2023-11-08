@@ -36,7 +36,8 @@ void InstancedModel::instance(TransformData const& data, unsigned int index)
 
 void InstancedModel::computeFrustumCulling()
 {
-	cullingModel->render();
+	if(cullingModel)
+		cullingModel->render();
 }
 
 }

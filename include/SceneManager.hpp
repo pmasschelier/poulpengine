@@ -65,7 +65,7 @@ public:
 	[[nodiscard]] Opt<SceneNode> createSceneNode(std::string const& name, std::shared_ptr<TransformFeedbackParticleSystem> const& system);
 
 	[[nodiscard]] std::optional<Collection<SceneNode>>
-	createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model);
+	createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model, std::shared_ptr<SceneNode> parent = nullptr);
 
 	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node, SceneNode* parent);
 
