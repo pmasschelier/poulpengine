@@ -35,7 +35,7 @@ public:
 
 	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program) const;
 
-	std::optional<InstancedModel> create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, bool enableFrustumCulling = true);
+	std::optional<InstancedModel> create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount = 0, bool enableFrustumCulling = true);
 
 	static std::optional<RawModel> create(
 		std::size_t nbVerticesToDraw,

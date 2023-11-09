@@ -5,6 +5,7 @@
 #include <glm/gtx/quaternion.hpp>
 
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 
@@ -13,7 +14,7 @@
 
 namespace plp {
 
-class SceneNode
+class SceneNode : public std::enable_shared_from_this<SceneNode>
 {
 
 public:
@@ -29,7 +30,13 @@ public:
 		unsigned int instanceId;
 	};
 
+private:
+
 	SceneNode(std::string const& name) : name(name) {}
+
+public:
+
+	static std::shared_ptr<SceneNode> create(std::string const& name);
 
 	virtual ~SceneNode() = default;
 
@@ -38,9 +45,9 @@ public:
 
 	std::string getName() const;
 
-	SceneNode* getParent() const;
+	std::weak_ptr<SceneNode> getParent() const;
 
-	bool addChild(std::shared_ptr<SceneNode> const& child);
+	bool addChild(std::weak_ptr<SceneNode> const& child);
 	std::size_t childrenCount() const;
 
 	void addModel(std::shared_ptr<Model> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
@@ -65,6 +72,10 @@ public:
 	void scale(glm::vec3 const& scaleFactor);
 	glm::vec3 getScale() const;
 
+	bool localTransformUpdated() const;
+
+	bool globalTransformUpdated() const;
+
 	glm::mat4 getLocalTransformMatrix();
 	glm::mat4 getGlobalTransformMatrix();
 
@@ -77,19 +88,19 @@ public:
 	void renderMeshes();
 	void renderParticleSystems();
 
-	std::set<std::shared_ptr<SceneNode>> const& getChildren() const;
+	std::vector<std::weak_ptr<SceneNode>> getChildren() const;
 
 protected:
 
-	void notifyUpdate();
+	void notifyLocalUpdate();
+	void notifyGlobalUpdate();
 
-	std::set<std::shared_ptr<SceneNode>> children;
+	std::weak_ptr<SceneNode> parent;
+	std::vector<std::weak_ptr<SceneNode>> children;
+
 	std::vector<ModelData> objects;
 	Collection<TransformFeedbackParticleSystem> systems;
 	std::vector<RenderInstance> instancedModels;
-	SceneNode* parent = nullptr;
-
-	bool transformMatrixNeedUpdate = true;
 
 	glm::vec3 position = glm::vec3(0.f);
 	glm::quat rotation = glm::quat(1.f, 0.f, 0.f, 0.f);
@@ -99,8 +110,14 @@ private:
 
 	std::string name;
 
+	bool localTransformNeedsUpdate = true;
+	bool globalTransformNeedsUpdate = true;
+
 	glm::mat4 localTransform;
 	glm::mat4 globalTransform;
+
+	bool inversedTransposedLocalTransformNeedsUpdate = true;
+	bool inversedTransposedGlobalTransformNeedsUpdate = true;
 
 	glm::mat3 inversedTransposedLocalTransform;
 	glm::mat3 inversedTransposedGlobalTransform;

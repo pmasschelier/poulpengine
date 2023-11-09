@@ -2,10 +2,17 @@
 #include "Textures/Texture2D.hpp"
 #include "ModelLoader.hpp"
 
+#include <chrono>
+
+using namespace std::chrono_literals;
+
 namespace plp
 {
-SceneManager::SceneManager()
+SceneManager::SceneManager() :
+	localTransforms(nodeCapacity * sizeof(TransformData)),
+	rootNode(SceneNode::create("root"))
 {
+	
 }
 
 Opt<Texture> SceneManager::getTexture(std::string const &name) const
@@ -48,7 +55,7 @@ bool SceneManager::loadSkyboxFromFiles(std::array<std::filesystem::path, 6> cons
 	return skybox->loadFromFiles(filenames);
 }
 
-Opt<Model> SceneManager::addModel(std::string name, Model &&model, unsigned int instances, bool suffix)
+Opt<Model> SceneManager::addModel(std::string name, Model &&model, bool suffix)
 {
 	if(suffix)
 		name = meshNameDomain.addNameWithSuffix(name);
@@ -85,11 +92,13 @@ bool SceneManager::addLight(LightManager::Light const &light)
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const& name, bool suffix)
 {
+	std::cout << "CREATE NODE : " << name << std::endl;
 	return tryEmplaceSceneNode(name, suffix);
 }
 
 Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Model> model, bool suffix)
 {
+	std::cout << "CREATE NODE : " << name << std::endl;
 	auto ret = tryEmplaceSceneNode(name, suffix);
 	if(ret)
 		ret.value()->addModel(model);
@@ -99,6 +108,7 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>>
 SceneManager::createSceneNode(std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader, bool suffix)
 {
+	std::cout << "CREATE NODE : " << name << std::endl;
 	auto model = std::make_shared<Model>(raw, shader);
 	auto node = createSceneNode(name, model, suffix);
 	return node.transform([&model](std::shared_ptr<SceneNode> node) { 
@@ -116,13 +126,12 @@ Opt<SceneNode> SceneManager::createSceneNode(std::string const &name, std::share
 
 std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model, std::shared_ptr<SceneNode> parent)
 {
+	std::cout << "CREATE NODE : " << name << std::endl;
 	instanced_models.push_back(model);
 	Collection<SceneNode> nodes;
 	for(unsigned i = 0; i < model->getInstanceCount(); i++) {
-		std::shared_ptr<SceneNode> node = tryEmplaceSceneNode(name, true).value();
+		std::shared_ptr<SceneNode> node = tryEmplaceSceneNode(name, true, parent).value();
 		node->addModel(model, i);
-		if(parent)
-			parent->addChild(node);
 		nodes.push_back(node);
 	}
 	return nodes;
@@ -130,10 +139,10 @@ std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(std
 
 std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const& node)
 {
-	return duplicateSceneNode(node, node->getParent());
+	return duplicateSceneNode(node, node->getParent().lock());
 }
 
-std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node, SceneNode *parent)
+std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node, std::shared_ptr<SceneNode> parent)
 {
 	auto copy = createSceneNode(node->getName(), true).value();
 	copy->copyLocalTransform(*node);
@@ -143,7 +152,7 @@ std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<Scen
 		parent->addChild(copy);
 	
 	for(auto const& child: node->getChildren())
-		auto copy_child = duplicateSceneNode(child, copy.get());
+		auto copy_child = duplicateSceneNode(child.lock(), copy);
 	addNodeTransform();
 	return copy;
 }
@@ -159,10 +168,10 @@ Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
 	return copy;
 }
 
-void SceneManager::render() const
+void SceneManager::render()
 {
 	// std::cout << "BEGIN RENDER" << std::endl;
-	for(auto const& [name, infos]: nodes) {
+	for(auto& [name, infos]: nodes) {
 		if(!infos.shouldRender)
 			continue;
 		// auto parent = infos.node->getParent();
@@ -170,6 +179,7 @@ void SceneManager::render() const
 		infos.node->renderMeshes();
 	}
 	for(auto const& instanced: instanced_models) {
+		instanced->update();
 		instanced->render();
 	}
 	if(skybox)
@@ -181,7 +191,16 @@ void SceneManager::render() const
 	}
 }
 
-Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix)
+void SceneManager::updateNodesTransforms()
+{
+	auto& localTransformsRange = localTransforms.map();
+	for(auto& [name, infos]: nodes) {
+		if(infos.shouldRender && infos.node->localTransformUpdated())
+			localTransformsRange[infos.transformIndex].model = infos.node->getLocalTransformMatrix();
+	}
+}
+
+Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix, std::shared_ptr<SceneNode> parent)
 {
 	if(suffix)
 		name = nodeNameDomain.addNameWithSuffix(name);
@@ -189,11 +208,17 @@ Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix)
 		std::cerr << "The name " << name << " is already used by another node" << std::endl;
 		return std::nullopt;
 	}
-	std::cout << "CREATE NODE : " << name << std::endl;
-	auto [it, occured] = nodes.try_emplace(name, std::make_shared<SceneNode>(name));
+	// std::cout << "CREATE NODE : " << name << std::endl;
+
+	auto [it, occured] = nodes.try_emplace(name, SceneNode::create(name));
+	std::shared_ptr<SceneNode>& node = it->second.node;
 	assert(occured);
+	if(parent)
+		parent->addChild(node);
+	else
+		rootNode->addChild(node);
 	addNodeTransform();
-	return it->second.node;
+	return node;
 }
 
 void SceneManager::addNodeTransform()

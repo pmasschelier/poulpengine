@@ -64,7 +64,7 @@ GLuint RawModel::getID() const
 	return id;
 }
 
-void RawModel::draw(std::size_t instanceCount) const
+void RawModel::draw(std::size_t instanceCount, unsigned int baseInstance) const
 {
 	assert(id);
 	// std::cout << "Draw VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;
@@ -78,9 +78,9 @@ void RawModel::draw(std::size_t instanceCount) const
 	if(PATCHES == type)
 		glPatchParameteri(GL_PATCH_VERTICES, patchSize);
 	if(hasElementBuffer)
-		glDrawElementsInstanced(type, nbVerticesToDraw, GL_UNSIGNED_INT, nullptr, instanceCount);
+		glDrawElementsInstancedBaseInstance(type, nbVerticesToDraw, GL_UNSIGNED_INT, nullptr, instanceCount, baseInstance);
 	else
-		glDrawArraysInstanced(type, 0, nbVerticesToDraw, instanceCount);
+		glDrawArraysInstancedBaseInstance(type, 0, nbVerticesToDraw, instanceCount, baseInstance);
 
 	glBindVertexArray(0);
 }

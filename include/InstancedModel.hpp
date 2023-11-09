@@ -23,21 +23,29 @@ public:
 	InstancedModel(
 		Model &&model,
 		std::shared_ptr<TranformationBufferType> const& instancedBuffer,
-		unsigned int instanceCount
+		unsigned int instanceCount,
+		unsigned int swapBufferCount = 0
 	);
 
 	InstancedModel(
 		Model &&model,
 		std::shared_ptr<TranformationBufferType> const& instancedBuffer,
 		TransformFeedbackModel &&cullingModel,
-		unsigned int instanceCount
+		unsigned int instanceCount,
+		unsigned int swapBufferCount = 0
 	);
 
-	void computeFrustumCulling();
-	
 	void instance(TransformData const& data, unsigned int index);
 
+	void update();
+
+	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
+
 private:
+
+	unsigned int getWriteBufferIndex() const;
+	
+	unsigned int getReadBufferIndex() const;
 
 	std::shared_ptr<StaticBufferStorage> drawBuffer;
 
@@ -45,6 +53,10 @@ private:
 
 	std::shared_ptr<TranformationBufferType> instancedBuffer;
 	const TranformationBufferType::MappedPtr& transformations;
+
+	unsigned int swapBufferCount;
+
+	long long swapCount = 0;
 
 };
 

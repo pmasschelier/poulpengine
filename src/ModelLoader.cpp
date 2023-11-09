@@ -304,7 +304,7 @@ Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesyst
 			std::cerr << "Error: Failed to build model: " << builder.getName() << std::endl;
 			return std::nullopt;
 		}
-		auto shared_model = scene.addModel(builder.getName(), std::move(model.value()), 1, true);
+		auto shared_model = scene.addModel(builder.getName(), std::move(model.value()), true);
 		if(!shared_model) {
 			std::cerr << "Error: Failed to add node: " << builder.getName() << std::endl;
 			return std::nullopt;

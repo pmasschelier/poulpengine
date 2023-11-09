@@ -50,6 +50,11 @@ static void writeQueryResult(std::pair<GLenum, GLuint> query, Renderable::QueryD
 	if(query.first == GL_COMPUTE_SHADER_INVOCATIONS) data->compute_shader_invocations = value;
 }
 
+void Renderable::setBaseInstance(unsigned int baseInstance)
+{
+	this->baseInstance = baseInstance;
+}
+
 void Renderable::setInstanceCount(unsigned int instanceCount)
 {
 	this->instanceCount = instanceCount;
@@ -73,7 +78,7 @@ Renderable::Renderable(std::shared_ptr<const RawModel> rawmodel, std::shared_ptr
 void Renderable::render() const
 {
 	program->bind([this]() {
-		rawmodel->draw(instanceCount);
+		rawmodel->draw(instanceCount, baseInstance);
 	});
 }
 

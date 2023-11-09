@@ -72,9 +72,11 @@ protected:
 
 	virtual ~Renderable() = default;
 
+	void setBaseInstance(unsigned int baseInstance);
+
 	void setInstanceCount(unsigned int instanceCount);
 
-	virtual void render() const;
+	void render() const;
 
 protected:
 
@@ -84,6 +86,7 @@ protected:
 private:
 
 	unsigned int instanceCount = 1;
+	unsigned int baseInstance = 0;
 
 };
 

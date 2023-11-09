@@ -3,6 +3,8 @@
 
 #include <map>
 #include <memory>
+#include <mutex>
+#include <thread>
 
 #include "Camera.hpp"
 #include "Skybox.hpp"
@@ -27,10 +29,17 @@ public:
 	{
 		std::shared_ptr<SceneNode> node;
 		bool shouldRender = true;
+		std::uint16_t transformIndex;
 	};
 
 	struct ModelInfos {
 		std::shared_ptr<Model> model;
+	};
+
+	struct TransformData {
+		std::uint32_t parentIndex;
+		std::uint32_t boundingBoxIndex;
+		glm::mat4 model;
 	};
 
 	SceneManager();
@@ -47,7 +56,7 @@ public:
 	[[nodiscard]] Opt<Texture2D> loadTextureFromFile(std::string const& name, std::filesystem::path const& filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const& filenames);
 
-	Opt<Model> addModel(std::string name, Model&& model, unsigned int instances = 1, bool suffix = false);
+	Opt<Model> addModel(std::string name, Model&& model, bool suffix = false);
 
 	bool addLight(LightManager::Light const& light);
 
@@ -67,25 +76,30 @@ public:
 	[[nodiscard]] std::optional<Collection<SceneNode>>
 	createInstancedSceneNodes(std::string const &name, std::shared_ptr<InstancedModel> model, std::shared_ptr<SceneNode> parent = nullptr);
 
-	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node, SceneNode* parent);
+	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node, std::shared_ptr<SceneNode> parent);
 
 	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const& node);
 
 	[[nodiscard]] Opt<SceneNode> duplicateSceneNode(std::string const& name);
 
 	bool enableRender(std::string const &name, bool enable = true);
-
-	void render() const;
+	
+	void render();
  
 private:
 
-	Opt<SceneNode> tryEmplaceSceneNode(std::string name, bool suffix = false);
+	void updateNodesTransforms();
 
-	void createTransformationBuffer(unsigned int nodeCount);
+	Opt<SceneNode> tryEmplaceSceneNode(std::string name, bool suffix = false, std::shared_ptr<SceneNode> parent = nullptr);
 
 	void addNodeTransform();
 
 protected:
+
+	static constexpr unsigned int INITIAL_NODE_CAPACITY = 128;
+	unsigned int nodeCapacity = INITIAL_NODE_CAPACITY;
+
+	MappedBufferStorage<TransformData[]> localTransforms;
 
 	std::unique_ptr<Camera> camera;
 	std::unique_ptr<Skybox> skybox;
@@ -98,6 +112,7 @@ protected:
 	/* SharedMap<ShaderObject> objects; */
 	SharedMap<ShaderProgram> programs;
 	std::unordered_map<std::string, SceneNodeInfos> nodes;
+	std::shared_ptr<SceneNode> rootNode;
 	std::unordered_map<std::string, ModelInfos> models;
 
 	Collection<InstancedModel> instanced_models;

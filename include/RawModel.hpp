@@ -75,7 +75,7 @@ public:
 
 	GLuint getID() const;
 
-	void draw(std::size_t instanceCount = 1) const;
+	void draw(std::size_t instanceCount = 1, unsigned int baseInstance = 0) const;
 
 	void draw(TransformFeedbackObject const& tf) const;
 

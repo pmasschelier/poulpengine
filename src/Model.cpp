@@ -51,13 +51,6 @@ void Model::addTexture(std::shared_ptr<Texture> const& texture, std::string cons
 
 void Model::render(const std::uint32_t queries, QueryData *data) const
 {
-	render(glm::mat4(1.f), glm::mat3(1.f), queries, data);
-}
-
-void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const {	
-	program->setUniform("model", modelMatrix);
-	program->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
-	
 	for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
 		if(textures[i])
 			program->setUniform(textures[i].value().first, (int)i);
@@ -80,6 +73,13 @@ void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatri
 
 	[[unlikely]] if(!cullFace)
 		glEnable(GL_CULL_FACE);
+}
+
+void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const {	
+	program->setUniform("model", modelMatrix);
+	program->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
+	
+	render(queries, data);
 }
 
 void Model::setCullFace(bool activate)

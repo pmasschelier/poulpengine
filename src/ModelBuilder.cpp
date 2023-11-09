@@ -180,9 +180,11 @@ std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &
 }
 
 
-std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, bool enableFrustumCulling)
+std::optional<InstancedModel>
+ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount, bool enableFrustumCulling)
 {
-	const auto instancedBuffer = std::make_shared<MappedBufferStorage<InstancedModel::TransformData[]>>(instanceCount * sizeof(InstancedModel::TransformData));
+	const std::size_t instancedBufferSize = instanceCount * (swapBufferCount + 1) * sizeof(InstancedModel::TransformData);
+	const auto instancedBuffer = std::make_shared<MappedBufferStorage<InstancedModel::TransformData[]>>(instancedBufferSize);
 
 	const std::vector<Attribute> attributes = {
 		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL},
@@ -202,9 +204,9 @@ std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram
 		return std::nullopt;
 
 	if(!enableFrustumCulling)
-		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount);
+		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount, swapBufferCount);
 
-	auto culledBuffer = std::make_shared<StaticBufferStorage>(instanceCount * sizeof(InstancedModel::TransformData));
+	const auto culledBuffer = std::make_shared<StaticBufferStorage>(instancedBufferSize);
 
 	addBuffer(instancedBuffer, attributes);
 	auto rawCullingModel = create();
@@ -212,7 +214,7 @@ std::optional<InstancedModel> ModelBuilder::create(std::shared_ptr<ShaderProgram
 		return std::nullopt;
 
 	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM), culledBuffer);
-	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), instanceCount);
+	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), instanceCount, swapBufferCount);
 }
 
 /* std::optional<RawModel> RawModelBuilder::create(
