@@ -147,7 +147,7 @@ int main(void)
 	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
 
 	auto asteroid = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
-	auto instanced_asteroid = std::make_shared<plp::InstancedModel>(asteroid.create(asteroid_shader, 20000, 0, false).value());
+	auto instanced_asteroid = std::make_shared<plp::InstancedModel>(asteroid.create(asteroid_shader, 20000, 1, false).value());
 	auto asteroids = scene.createInstancedSceneNodes("rock", instanced_asteroid, asteroid_center).value();
 
 	std::default_random_engine gen;

@@ -131,6 +131,16 @@ bool SceneNode::globalTransformUpdated() const
 	return globalTransformNeedsUpdate;
 }
 
+bool SceneNode::shouldUpdateCachedData() const
+{
+	return updateCachedData;
+}
+
+void SceneNode::markCachedDataUpdated()
+{
+	updateCachedData = false;
+}
+
 glm::mat4 SceneNode::getLocalTransformMatrix() {
 	if(!localTransformNeedsUpdate)
 		return localTransform;
@@ -196,8 +206,9 @@ void SceneNode::renderMeshes()
 	glm::mat3 inversedTranformedModel = getInversedTransposedGlobalTransformMatrix();
 	for(auto& obj: objects)
 		obj.renderable->render(model, inversedTranformedModel, obj.queries, obj.data);
-	for(auto& instance: instancedModels)
+	for(auto& instance: instancedModels) {
 		instance.model->instance({ model, inversedTranformedModel }, instance.instanceId);
+	}
 }
 
 void SceneNode::renderParticleSystems()
@@ -222,6 +233,8 @@ void SceneNode::notifyGlobalUpdate()
 {
 	globalTransformNeedsUpdate = true;
 	inversedTransposedGlobalTransformNeedsUpdate = true;
+
+	updateCachedData = true;
 
 	for(auto const& child: children) {
 		if(std::shared_ptr<SceneNode> sharedChild = child.lock(); sharedChild)

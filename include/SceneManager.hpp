@@ -39,6 +39,7 @@ public:
 	struct TransformData {
 		std::uint32_t parentIndex;
 		std::uint32_t boundingBoxIndex;
+		std::uint32_t shouldUpdate;
 		glm::mat4 model;
 	};
 

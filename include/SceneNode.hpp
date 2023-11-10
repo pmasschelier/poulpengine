@@ -73,8 +73,9 @@ public:
 	glm::vec3 getScale() const;
 
 	bool localTransformUpdated() const;
-
 	bool globalTransformUpdated() const;
+	bool shouldUpdateCachedData() const;
+	void markCachedDataUpdated();
 
 	glm::mat4 getLocalTransformMatrix();
 	glm::mat4 getGlobalTransformMatrix();
@@ -109,6 +110,8 @@ protected:
 private:
 
 	std::string name;
+
+	bool updateCachedData = true;
 
 	bool localTransformNeedsUpdate = true;
 	bool globalTransformNeedsUpdate = true;

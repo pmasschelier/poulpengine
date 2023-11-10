@@ -195,8 +195,15 @@ void SceneManager::updateNodesTransforms()
 {
 	auto& localTransformsRange = localTransforms.map();
 	for(auto& [name, infos]: nodes) {
-		if(infos.shouldRender && infos.node->localTransformUpdated())
-			localTransformsRange[infos.transformIndex].model = infos.node->getLocalTransformMatrix();
+		if(infos.shouldRender && infos.node->shouldUpdateCachedData()) {
+			if(infos.node->localTransformUpdated())
+				localTransformsRange[infos.transformIndex].model = infos.node->getLocalTransformMatrix();
+			localTransformsRange[infos.transformIndex].shouldUpdate = 1;
+			infos.node->markCachedDataUpdated();
+		}
+		else {
+			localTransformsRange[infos.transformIndex].shouldUpdate = 0;
+		}
 	}
 }
 

@@ -13,7 +13,10 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_COLOR_MAKEFILE ON)
-# set(CMAKE_VERBOSE_MAKEFILE ON)
+set(CMAKE_VERBOSE_MAKEFILE ON)
+
+set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build (Debug or Release)" FORCE)
+set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Release Debug RelWithDebInfo MinSizeRel)
 
 # Only do these if this is the main project, and not if it is included through add_subdirectory
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
@@ -44,6 +47,19 @@ endif()
 # Find required packages
 find_package(GLEW REQUIRED)
 find_package(Assimp REQUIRED)
+
+
+set(FT_DISABLE_BROTLI OFF CACHE INTERNAL "" FORCE)
+set(FT_DISABLE_BZIP2 OFF)
+set(FT_DISABLE_HARFBUZZ OFF)
+set(FT_DISABLE_PNG OFF)
+set(FT_DISABLE_ZLIB OFF)
+set(FT_ENABLE_ERROR_STRINGS OFF)
+set(FT_REQUIRE_BROTLI OFF)
+set(FT_REQUIRE_BZIP2 OFF)
+set(FT_REQUIRE_HARFBUZZ OFF)
+set(FT_REQUIRE_PNG OFF)
+set(FT_REQUIRE_ZLIB OFF)
 
 add_subdirectory(externals/freetype2)
 
