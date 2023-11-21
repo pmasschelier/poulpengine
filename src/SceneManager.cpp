@@ -9,7 +9,7 @@ using namespace std::chrono_literals;
 namespace plp
 {
 SceneManager::SceneManager() :
-	localTransforms(nodeCapacity * sizeof(TransformData)),
+	// localTransforms(nodeCapacity * sizeof(TransformData)),
 	rootNode(SceneNode::create("root"))
 {
 	
@@ -193,7 +193,7 @@ void SceneManager::render()
 
 void SceneManager::updateNodesTransforms()
 {
-	auto& localTransformsRange = localTransforms.map();
+	/* auto& localTransformsRange = localTransforms.map();
 	for(auto& [name, infos]: nodes) {
 		if(infos.shouldRender && infos.node->shouldUpdateCachedData()) {
 			if(infos.node->localTransformUpdated())
@@ -204,7 +204,7 @@ void SceneManager::updateNodesTransforms()
 		else {
 			localTransformsRange[infos.transformIndex].shouldUpdate = 0;
 		}
-	}
+	} */
 }
 
 Opt<SceneNode> SceneManager::tryEmplaceSceneNode(std::string name, bool suffix, std::shared_ptr<SceneNode> parent)

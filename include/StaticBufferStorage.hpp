@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
+#include <iostream>
 
 namespace plp {
 
@@ -54,6 +55,12 @@ constexpr std::uint16_t STORAGE_FLAGS_MASK = MAP_READ_BIT | MAP_WRITE_BIT | MAP_
 constexpr std::uint16_t MAPPING_FLAGS_MASK = MAP_READ_BIT | MAP_WRITE_BIT | MAP_PERSISTENT_BIT | MAP_COHERENT_BIT | MAP_INVALIDATE_RANGE_BIT | MAP_INVALIDATE_BUFFER_BIT | MAP_FLUSH_EXPLICIT_BIT | MAP_UNSYNCHRONIZED_BIT;
 constexpr std::uint16_t BUFFER_WRITE_COHERENT = MAP_WRITE_BIT | MAP_PERSISTENT_BIT | MAP_COHERENT_BIT;
 constexpr std::uint16_t BUFFER_READ_COHERENT = MAP_READ_BIT | MAP_PERSISTENT_BIT | MAP_COHERENT_BIT;
+
+template<std::uint16_t FLAGS>
+constexpr bool dynamic_flags = (FLAGS & DYNAMIC_STORAGE_BIT);
+
+template<std::uint16_t FLAGS>
+constexpr bool persistent_flags = (FLAGS & MAP_PERSISTENT_BIT);
 
 template<std::uint16_t FLAGS>
 constexpr bool coherent_storage_flags =

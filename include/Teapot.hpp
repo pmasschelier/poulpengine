@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <array>
 #include <iostream>
-#include <ranges>
 #include <vector>
 
 #include <glm/vec3.hpp>

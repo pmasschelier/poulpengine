@@ -1,7 +1,7 @@
 #ifndef CUBEMAPTEXTURE_HPP
 #define CUBEMAPTEXTURE_HPP
 
-#include "Texture2DStorage.hpp"
+#include "Textures/Texture2DStorage.hpp"
 
 #include <array>
 

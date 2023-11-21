@@ -1,14 +1,18 @@
-#include "PoulpEngine.hpp"
-#include "Textures/Texture2D.hpp"
 #include "Utils.hpp"
+
+#include <glm/glm.hpp>
 
 #include <format>
 #include <fstream>
 #include <iostream>
+#if defined (__GNUG__) && !defined (__clang__)
 #include <stacktrace>
+#endif
+#include "Textures/Texture2D.hpp"
 
 namespace plp
 {
+
 
 static void message_callback(
 	GLenum source,
@@ -57,7 +61,9 @@ static void message_callback(
 		}
 	}();
 
+#if defined (__GNUG__) && !defined (__clang__)
 	std::cout << std::stacktrace::current() << std::endl;
+#endif
 	std::cout << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": " << message << std::endl;
 }
 
@@ -91,10 +97,10 @@ bool init() {
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_MULTISAMPLE);
 
-	/* glEnable(GL_DEBUG_OUTPUT);
-	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-	glDebugMessageCallback(message_callback, nullptr); */
-
+	// glEnable(GL_DEBUG_OUTPUT);
+	// glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+	// glDebugMessageCallback(message_callback, nullptr);
+	
 	return true;
 }
 
@@ -124,4 +130,5 @@ bool screenshot(glm::uvec2 wsize, Image& screen) {
 }
 
 } // namespace plp
+
 

@@ -36,7 +36,7 @@ class RawModel
 
 	friend ModelBuilder;
 
-	RawModel(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
+	RawModel(std::uint32_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::uint32_t patchSize = 0);
 
 public:
 
@@ -53,7 +53,7 @@ public:
 
 		SharedBuffer buffer;
 		std::vector<Attribute> attributes;
-		std::size_t offset;
+		std::uint32_t offset;
 		unsigned int attribDivisor;
 	};
 
@@ -67,15 +67,15 @@ public:
 
 	~RawModel();
 
-	void setNbVerticesToDraw(std::size_t);
+	void setNbVerticesToDraw(std::uint32_t);
 
-	std::size_t getNbVerticesToDraw() const;
+	std::uint32_t getNbVerticesToDraw() const;
 
 	PrimitiveType getType() const;
 
 	GLuint getID() const;
 
-	void draw(std::size_t instanceCount = 1, unsigned int baseInstance = 0) const;
+	void draw(std::uint32_t instanceCount = 1, unsigned int baseInstance = 0) const;
 
 	void draw(TransformFeedbackObject const& tf) const;
 
@@ -96,9 +96,9 @@ private:
 	
 	GLuint id{};
 
-	std::size_t nbVerticesToDraw;
+	std::uint32_t nbVerticesToDraw;
 	PrimitiveType type;
-	std::size_t patchSize;
+	std::uint32_t patchSize;
 
 	bool hasElementBuffer = false;
 };

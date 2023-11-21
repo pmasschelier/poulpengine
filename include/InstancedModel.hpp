@@ -1,6 +1,7 @@
 #ifndef INSTANCEDMODEL_HPP
 #define INSTANCEDMODEL_HPP
 
+#include "DrawIndirectCommand.hpp"
 #include "Model.hpp"
 #include "TransformFeedbackModel.hpp"
 #include "MappedBufferStorage.hpp"
@@ -47,7 +48,9 @@ private:
 	
 	unsigned int getReadBufferIndex() const;
 
-	std::shared_ptr<StaticBufferStorage> drawBuffer;
+	// DrawElementsIndirectCommand drawCommand;
+
+	// StaticBufferStorage drawBuffer;
 
 	std::unique_ptr<TransformFeedbackModel> cullingModel;
 

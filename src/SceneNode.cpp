@@ -1,5 +1,7 @@
 #include "SceneNode.hpp"
 
+#include <algorithm>
+
 namespace plp {
 
 std::shared_ptr<SceneNode> SceneNode::create(std::string const &name)
@@ -31,10 +33,20 @@ bool SceneNode::addChild(std::weak_ptr<SceneNode> const& child)
 			return false;
 		}
 	}
-	
+	if(auto old_parent = shared_child->parent.lock(); old_parent)
+		old_parent->removeChild(shared_child);
+	shared_child->notifyGlobalUpdate();
 	shared_child->parent = weak_from_this();
 	children.push_back(child);
 	return true;
+}
+
+bool SceneNode::removeChild(std::shared_ptr<SceneNode> const& child)
+{
+	return 0 != std::erase_if(children, [&child](std::weak_ptr<SceneNode>& other) {
+		auto sh_other = other.lock();
+		return sh_other && sh_other == child;
+	});
 }
 
 std::size_t SceneNode::childrenCount() const

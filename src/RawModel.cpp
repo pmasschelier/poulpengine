@@ -1,11 +1,10 @@
 #include "RawModel.hpp"
 
 #include <utility>
-#include <ranges>
 
 namespace plp {
 
-RawModel::RawModel(std::size_t nbVerticesToDraw, PrimitiveType type, std::size_t patchSize) : 
+RawModel::RawModel(std::uint32_t nbVerticesToDraw, PrimitiveType type, std::uint32_t patchSize) : 
 	nbVerticesToDraw(nbVerticesToDraw), type(type), patchSize(patchSize)
 {
 	if(type == PATCHES && patchSize == 0)
@@ -44,12 +43,12 @@ RawModel::~RawModel()
 	glDeleteVertexArrays(1, &id);
 }
 
-void RawModel::setNbVerticesToDraw(std::size_t nb)
+void RawModel::setNbVerticesToDraw(std::uint32_t nb)
 {
 	nbVerticesToDraw = nb;
 }
 
-std::size_t RawModel::getNbVerticesToDraw() const
+std::uint32_t RawModel::getNbVerticesToDraw() const
 {
 	return nbVerticesToDraw;
 }
@@ -64,7 +63,7 @@ GLuint RawModel::getID() const
 	return id;
 }
 
-void RawModel::draw(std::size_t instanceCount, unsigned int baseInstance) const
+void RawModel::draw(std::uint32_t instanceCount, unsigned int baseInstance) const
 {
 	assert(id);
 	// std::cout << "Draw VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;

@@ -12,8 +12,6 @@
 #include <SFML-based/Text.hpp>
 #include <NameGenerator.hpp>
 
-#include <ranges>
-
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"

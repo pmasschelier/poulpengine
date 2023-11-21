@@ -23,3 +23,4 @@ using Collection = std::vector<std::shared_ptr<T>>;
 std::optional<std::string> readFile(std::filesystem::path const &path);
 
 } // namespace plp
+

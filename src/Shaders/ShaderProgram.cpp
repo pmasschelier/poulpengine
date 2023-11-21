@@ -6,7 +6,6 @@
 #include <array>
 #include <iostream>
 #include <map>
-#include <ranges>
 #include <utility>
 
 #include <thread>
@@ -379,3 +378,4 @@ void ShaderProgram::implementationLimits(std::ostream& out) {
 #undef PRINT_GL_INTEGER_PARAM
 
 }
+

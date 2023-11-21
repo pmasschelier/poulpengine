@@ -196,18 +196,24 @@ ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int
 		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 2},
 	};
 
-	if(!addBuffer(instancedBuffer,attributes,	0, 1))
-		return std::nullopt;
-	std::optional<Model> model = create(program);
-	clear();
-	if(!model)
-		return std::nullopt;
-
-	if(!enableFrustumCulling)
+	if(!enableFrustumCulling) {
+		if(!addBuffer(instancedBuffer,attributes, 0, 1))
+			return std::nullopt;
+		std::optional<Model> model = create(program);
+		if(!model)
+			return std::nullopt;
 		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount, swapBufferCount);
+	}
 
 	const auto culledBuffer = std::make_shared<StaticBufferStorage>(instancedBufferSize);
 
+	if(!addBuffer(culledBuffer,attributes, 0, 1))
+		return std::nullopt;
+	std::optional<Model> model = create(program);
+	if(!model)
+		return std::nullopt;
+	clear();
+	
 	addBuffer(instancedBuffer, attributes);
 	auto rawCullingModel = create();
 	if(!rawCullingModel)

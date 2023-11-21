@@ -1,7 +1,7 @@
 #ifndef TEXTURE2DSTORAGE_HPP
 #define TEXTURE2DSTORAGE_HPP
 
-#include "Texture.hpp"
+#include "Textures/Texture.hpp"
 #include <iostream>
 
 namespace plp

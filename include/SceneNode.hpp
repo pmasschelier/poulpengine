@@ -48,6 +48,9 @@ public:
 	std::weak_ptr<SceneNode> getParent() const;
 
 	bool addChild(std::weak_ptr<SceneNode> const& child);
+	
+	bool removeChild(std::shared_ptr<SceneNode> const& child);
+	
 	std::size_t childrenCount() const;
 
 	void addModel(std::shared_ptr<Model> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);

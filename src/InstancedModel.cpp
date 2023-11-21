@@ -9,6 +9,8 @@ InstancedModel::InstancedModel(
 	unsigned int swapBufferCount
 ) :
 		Model(std::forward<Model>(model)),
+		// drawCommand(DrawElementsIndirectCommand { rawmodel->getNbVerticesToDraw(), instanceCount }),
+		// drawBuffer(std::span(&drawCommand, sizeof(DrawElementsIndirectCommand))),
 		instancedBuffer(instancedBuffer),
 		transformations(instancedBuffer->map()),
 		swapBufferCount(swapBufferCount)

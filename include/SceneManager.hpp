@@ -36,13 +36,6 @@ public:
 		std::shared_ptr<Model> model;
 	};
 
-	struct TransformData {
-		std::uint32_t parentIndex;
-		std::uint32_t boundingBoxIndex;
-		std::uint32_t shouldUpdate;
-		glm::mat4 model;
-	};
-
 	SceneManager();
 
 	SceneManager(SceneManager&) = delete;
@@ -96,11 +89,6 @@ private:
 	void addNodeTransform();
 
 protected:
-
-	static constexpr unsigned int INITIAL_NODE_CAPACITY = 128;
-	unsigned int nodeCapacity = INITIAL_NODE_CAPACITY;
-
-	MappedBufferStorage<TransformData[]> localTransforms;
 
 	std::unique_ptr<Camera> camera;
 	std::unique_ptr<Skybox> skybox;

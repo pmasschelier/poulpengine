@@ -9,11 +9,12 @@ project(
 
 # Set C++ standard to C++23
 set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_C_STANDARD 23)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_COLOR_MAKEFILE ON)
-set(CMAKE_VERBOSE_MAKEFILE ON)
+option(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
+option(CMAKE_VERBOSE_MAKEFILE ON)
 
 set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build (Debug or Release)" FORCE)
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Release Debug RelWithDebInfo MinSizeRel)
@@ -21,9 +22,6 @@ set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Release Debug RelWithDebInf
 # Only do these if this is the main project, and not if it is included through add_subdirectory
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
 	# Optionally set things like CMAKE_CXX_STANDARD, CMAKE_POSITION_INDEPENDENT_CODE here
-
-	# Let's ensure -std=c++xx instead of -std=g++xx
-	set(CMAKE_CXX_EXTENSIONS OFF)
 
 	# Let's nicely support folders in IDEs
 	set_property(GLOBAL PROPERTY USE_FOLDERS ON)
@@ -71,7 +69,7 @@ include_directories(include externals/freetype2/include)
 file(GLOB_RECURSE LIBRARY_SOURCES src/*.cpp)
 file(GLOB SHADER_DEPS shaders/*)
 
-add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla)
+add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla -march=native)
 set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FLAGS -Wno-extra)
 
 # Create a library from the source tut025-particle-system-tffiles

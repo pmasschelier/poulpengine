@@ -3,7 +3,6 @@
 #include <cassert>
 #include <format>
 #include <functional>
-#include <ranges>
 
 #include <iostream>
 
@@ -29,8 +28,10 @@ bool has_suffix(std::string const& name) {
 
 std::vector<std::string> NameGenerator::getUsedNames() const
 {
-	auto keys = std::views::keys(names);
-	return std::vector(keys.begin(), keys.end());
+  std::vector<std::string> keys;
+  for(auto& [key, _]: names)
+    keys.push_back(key);
+  return keys;
 }
 
 std::uint32_t NameGenerator::getMaxSuffix(std::string const &name) const
@@ -94,5 +95,5 @@ std::string NameGenerator::addNameWithSuffix_helper(std::string const &name, std
 	}
 	return addNameWithSuffix_helper(std::format("{}#{}", name, ++it->second->max_suffix), it->second);
 }
-	
+
 } // namespace plp
