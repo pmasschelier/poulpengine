@@ -2,7 +2,8 @@
 
 #include <algorithm>
 
-namespace plp {
+namespace plp
+{
 
 std::shared_ptr<SceneNode> SceneNode::create(std::string const &name)
 {
@@ -19,21 +20,23 @@ std::weak_ptr<SceneNode> SceneNode::getParent() const
 	return parent;
 }
 
-bool SceneNode::addChild(std::weak_ptr<SceneNode> const& child)
+bool SceneNode::addChild(std::weak_ptr<SceneNode> const &child)
 {
 	std::shared_ptr<SceneNode> shared_child = child.lock();
-	if(!shared_child)
+	if (!shared_child)
 		return false;
 	std::shared_ptr<SceneNode> current = shared_from_this();
-	
-	while(!current->getParent().expired()) {
+
+	while (!current->getParent().expired())
+	{
 		current = getParent().lock();
-		if(current == shared_child) {
+		if (current == shared_child)
+		{
 			std::cerr << "Error: Cyclic scene node insertion detected." << std::endl;
 			return false;
 		}
 	}
-	if(auto old_parent = shared_child->parent.lock(); old_parent)
+	if (auto old_parent = shared_child->parent.lock(); old_parent)
 		old_parent->removeChild(shared_child);
 	shared_child->notifyGlobalUpdate();
 	shared_child->parent = weak_from_this();
@@ -41,9 +44,9 @@ bool SceneNode::addChild(std::weak_ptr<SceneNode> const& child)
 	return true;
 }
 
-bool SceneNode::removeChild(std::shared_ptr<SceneNode> const& child)
+bool SceneNode::removeChild(std::shared_ptr<SceneNode> const &child)
 {
-	return 0 != std::erase_if(children, [&child](std::weak_ptr<SceneNode>& other) {
+	return 0 != std::erase_if(children, [&child](std::weak_ptr<SceneNode> &other) {
 		auto sh_other = other.lock();
 		return sh_other && sh_other == child;
 	});
@@ -54,14 +57,14 @@ std::size_t SceneNode::childrenCount() const
 	return children.size();
 }
 
-void SceneNode::addModel(std::shared_ptr<Model> renderable, std::uint32_t queries, Renderable::QueryData* data)
+void SceneNode::addModel(std::shared_ptr<Model> renderable, std::uint32_t queries, Renderable::QueryData *data)
 {
-	objects.push_back({ renderable, queries, data });
+	objects.push_back({renderable, queries, data});
 }
 
 void SceneNode::addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId)
 {
-	instancedModels.push_back({ instancedModel, instanceId });
+	instancedModels.push_back({instancedModel, instanceId});
 }
 
 std::size_t SceneNode::modelCount() const
@@ -82,13 +85,13 @@ void SceneNode::setTransformations(glm::vec3 const &position, glm::quat const &r
 	notifyLocalUpdate();
 }
 
-void SceneNode::setPosition(glm::vec3 const& position)
+void SceneNode::setPosition(glm::vec3 const &position)
 {
 	this->position = position;
 	notifyLocalUpdate();
 }
 
-void SceneNode::move(glm::vec3 const& displacement)
+void SceneNode::move(glm::vec3 const &displacement)
 {
 	this->position += displacement;
 	notifyLocalUpdate();
@@ -99,13 +102,13 @@ glm::vec3 SceneNode::getPosition() const
 	return position;
 }
 
-void SceneNode::setRotation(glm::quat const& rotation)
+void SceneNode::setRotation(glm::quat const &rotation)
 {
 	this->rotation = rotation;
 	notifyLocalUpdate();
 }
 
-void SceneNode::rotate(glm::quat const& rotation)
+void SceneNode::rotate(glm::quat const &rotation)
 {
 	this->rotation = rotation * this->rotation;
 	notifyLocalUpdate();
@@ -116,13 +119,13 @@ glm::quat SceneNode::getRotation() const
 	return rotation;
 }
 
-void SceneNode::setScale(glm::vec3 const& scaleFactor)
+void SceneNode::setScale(glm::vec3 const &scaleFactor)
 {
 	this->scaleFactor = scaleFactor;
 	notifyLocalUpdate();
 }
 
-void SceneNode::scale(glm::vec3 const& scaleFactor)
+void SceneNode::scale(glm::vec3 const &scaleFactor)
 {
 	this->scaleFactor *= scaleFactor;
 	notifyLocalUpdate();
@@ -153,16 +156,15 @@ void SceneNode::markCachedDataUpdated()
 	updateCachedData = false;
 }
 
-glm::mat4 SceneNode::getLocalTransformMatrix() {
-	if(!localTransformNeedsUpdate)
+glm::mat4 SceneNode::getLocalTransformMatrix()
+{
+	if (!localTransformNeedsUpdate)
 		return localTransform;
-	
+
 	const glm::mat4 mat_rotation = glm::mat4_cast(rotation);
 	glm::mat4 scale_and_translate(
-		glm::vec4(scaleFactor.x, 0.f, 0.f, 0.f),
-		glm::vec4(0.f, scaleFactor.y, 0.f, 0.f),
-		glm::vec4(0.f, 0.f, scaleFactor.z, 0.f),
-		glm::vec4(position, 1.f)
+		glm::vec4(scaleFactor.x, 0.f, 0.f, 0.f), glm::vec4(0.f, scaleFactor.y, 0.f, 0.f),
+		glm::vec4(0.f, 0.f, scaleFactor.z, 0.f), glm::vec4(position, 1.f)
 	);
 
 	localTransform = scale_and_translate * mat_rotation;
@@ -172,9 +174,9 @@ glm::mat4 SceneNode::getLocalTransformMatrix() {
 
 glm::mat4 SceneNode::getGlobalTransformMatrix()
 {
-	if(!globalTransformNeedsUpdate)
+	if (!globalTransformNeedsUpdate)
 		return globalTransform;
-	if(std::shared_ptr<SceneNode> shared_parent = parent.lock(); shared_parent)
+	if (std::shared_ptr<SceneNode> shared_parent = parent.lock(); shared_parent)
 		globalTransform = shared_parent->getGlobalTransformMatrix() * getLocalTransformMatrix();
 	else
 		globalTransform = getLocalTransformMatrix();
@@ -184,7 +186,7 @@ glm::mat4 SceneNode::getGlobalTransformMatrix()
 
 glm::mat3 SceneNode::getInversedTransposedLocalTransformMatrix()
 {
-	if(inversedTransposedLocalTransformNeedsUpdate)
+	if (inversedTransposedLocalTransformNeedsUpdate)
 		inversedTransposedLocalTransform = glm::transpose(glm::inverse(glm::mat3(getLocalTransformMatrix())));
 	inversedTransposedLocalTransformNeedsUpdate = false;
 	return inversedTransposedLocalTransform;
@@ -192,7 +194,7 @@ glm::mat3 SceneNode::getInversedTransposedLocalTransformMatrix()
 
 glm::mat3 SceneNode::getInversedTransposedGlobalTransformMatrix()
 {
-	if(inversedTransposedGlobalTransformNeedsUpdate)
+	if (inversedTransposedGlobalTransformNeedsUpdate)
 		inversedTransposedGlobalTransform = glm::transpose(glm::inverse(glm::mat3(getGlobalTransformMatrix())));
 	inversedTransposedGlobalTransformNeedsUpdate = false;
 	return inversedTransposedGlobalTransform;
@@ -216,16 +218,17 @@ void SceneNode::renderMeshes()
 {
 	glm::mat4 model = getGlobalTransformMatrix();
 	glm::mat3 inversedTranformedModel = getInversedTransposedGlobalTransformMatrix();
-	for(auto& obj: objects)
+	for (auto &obj : objects)
 		obj.renderable->render(model, inversedTranformedModel, obj.queries, obj.data);
-	for(auto& instance: instancedModels) {
-		instance.model->instance({ model, inversedTranformedModel }, instance.instanceId);
+	for (auto &instance : instancedModels)
+	{
+		instance.model->instance({model, inversedTranformedModel}, instance.instanceId);
 	}
 }
 
 void SceneNode::renderParticleSystems()
 {
-	for(auto& system: systems)
+	for (auto &system : systems)
 		system->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix());
 }
 
@@ -248,11 +251,11 @@ void SceneNode::notifyGlobalUpdate()
 
 	updateCachedData = true;
 
-	for(auto const& child: children) {
-		if(std::shared_ptr<SceneNode> sharedChild = child.lock(); sharedChild)
+	for (auto const &child : children)
+	{
+		if (std::shared_ptr<SceneNode> sharedChild = child.lock(); sharedChild)
 			sharedChild->notifyGlobalUpdate();
 	}
 }
 
-
-}
+} // namespace plp
