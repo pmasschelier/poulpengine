@@ -1,4 +1,6 @@
 #include "InstancedModel.hpp"
+#include "TransformData.hpp"
+#include "ModelBuilder.hpp"
 
 namespace plp {
 
@@ -13,9 +15,13 @@ InstancedModel::InstancedModel(
 		// drawBuffer(std::span(&drawCommand, sizeof(DrawElementsIndirectCommand))),
 		instancedBuffer(instancedBuffer),
 		transformations(instancedBuffer->map()),
-		swapBufferCount(swapBufferCount)
+		swapBufferCount(swapBufferCount),
+		tfBuffer(std::make_shared<StaticBufferStorage>(instanceCount * sizeof(GlobalTransformData)))
 {
 	setInstanceCount(instanceCount);
+
+	
+	// cullingModel = std::make_unique<TransformFeedbackModel>(ModelBuilder::create(cullingShader, instanceCount, { , attributes}, nullptr, POINTS));
 }
 
 InstancedModel::InstancedModel(
@@ -33,23 +39,11 @@ InstancedModel::InstancedModel(
 	setInstanceCount(instanceCount);
 }
 
-void InstancedModel::instance(TransformData const& data, unsigned int index)
-{
-	if(index >= getInstanceCount())
-		throw std::runtime_error("Error: Access of an instanced buffers out of bounds (index = " + std::to_string(index) + ", size = " + std::to_string(getInstanceCount()) + ").");
-	transformations[index + getInstanceCount() * getWriteBufferIndex()] = data;
-}
-
-/* void InstancedModel::computeFrustumCulling()
-{
-	if(cullingModel)
-		cullingModel->render();
-} */
 
 void InstancedModel::update()
 {
 	swapCount++;
-	std::cout << "Update: write buffer = " << getWriteBufferIndex() << ", read buffer = " << getReadBufferIndex() << std::endl; 
+	// std::cout << "Update: write buffer = " << getWriteBufferIndex() << ", read buffer = " << getReadBufferIndex() << std::endl; 
 	if(swapCount > swapBufferCount) {
 		setBaseInstance(getInstanceCount() * getReadBufferIndex());
 	}
@@ -57,8 +51,6 @@ void InstancedModel::update()
 
 void InstancedModel::render(const std::uint32_t queries, QueryData* data) const
 {
-	if(swapCount <= swapBufferCount)
-		return;
 	Model::render(queries, data);
 }
 

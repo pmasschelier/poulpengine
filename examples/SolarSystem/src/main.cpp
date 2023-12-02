@@ -2,6 +2,7 @@
 
 #include <fstream>
 
+#include <FrustumShape.hpp>
 #include <SceneManager.hpp>
 #include <Shaders/ShaderBuilder.hpp>
 #include <Skybox.hpp>
@@ -21,11 +22,21 @@ extern bool wireframeMode;
 extern bool captureInput;
 
 bool moveAsteroids = false;
+bool frustumCullingEnabled = false;
+bool externalView = false;
 
 void update(GLFWwindow* window) {
 	if(keyboard.key[GLFW_KEY_A]) {
 		keyboard.key[GLFW_KEY_A] = false;
 		moveAsteroids = !moveAsteroids;
+	}
+	if(keyboard.key[GLFW_KEY_F]) {
+		keyboard.key[GLFW_KEY_F] = false;
+		frustumCullingEnabled = !frustumCullingEnabled;
+	}
+	if(keyboard.key[GLFW_KEY_E]) {
+		keyboard.key[GLFW_KEY_E] = false;
+		externalView = !externalView;
 	}
 	commonKeyboardUpdate(window);
 	keyboard.ack = true;
@@ -43,6 +54,7 @@ int main(void)
 	constexpr glm::ivec2 WSIZE(800, 800);
 	GLFWwindow* window = glfw_init("Teapot and skybox", WSIZE);
 	glfwMaximizeWindow(window);
+	glfwGetWindowSize(window, &windowSize.x, &windowSize.y);
 
 	if(!window)
 		return EXIT_FAILURE;
@@ -55,10 +67,15 @@ int main(void)
 	
 	camera = std::make_unique<plp::Camera>();
 	camera->setSpeed(6.f);
-	camera->setRatio(WSIZE.x / WSIZE.y);
+	camera->setRatio(windowSize.x / windowSize.y);
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(600.f);
+
+	plp::Camera fixedCamera;
+	fixedCamera.setPosition({0.f, 50.f, -250.f});
+	fixedCamera.setTarget({ 0.f, 0.f, 0.f });
+	fixedCamera.setFarClipping(600.f);
 
 	bool success = scene.loadSkyboxFromFiles({
 		"resources/skybox/right.png",
@@ -134,12 +151,12 @@ int main(void)
 
 	////////////////////	EARTH CENTER	////////////////////
 	
-	auto earthCenter = scene.createSceneNode("earthCenter").value();
+	auto earthCenter = scene.createSceneNode("earthCenter");
 	earthCenter->addChild(earth);
 	earthCenter->addChild(moon);
 
 	////////////////////	ASTEROID	////////////////////
-	auto asteroid_center = scene.createSceneNode("asteroid center").value();
+	auto asteroid_center = scene.createSceneNode("asteroid center");
 
 	plp::ModelLoader loader;
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_INSTANCED_SOURCE));
@@ -147,22 +164,31 @@ int main(void)
 	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
 
 	auto asteroid = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
-	auto instanced_asteroid = std::make_shared<plp::InstancedModel>(asteroid.create(asteroid_shader, 20000, 1, false).value());
+	auto instanced_asteroid = std::make_shared<plp::Model>(asteroid.create(asteroid_shader, 20000).value());
 	auto asteroids = scene.createInstancedSceneNodes("rock", instanced_asteroid, asteroid_center).value();
+
+	////////////////////	FRUSTUM 	////////////////////
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_POSITIONS_SOURCE));
+	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_UNICOLOR_SOURCE));
+	auto frustumShader = scene.addShaderProgram("frustumShader", builder.createProgram().value()).value();
+	frustumShader->setUniform("color", glm::vec3(1.f, 0.f, 0.f));
+	plp::ModelBuilder frustumModel = plp::FrustumShape::create(camera->getFov(), camera->getRatio(), camera->getNearClipping(), camera->getFarClipping());
+	auto frustumSceneNode = scene.createSceneNode("frustum", std::make_shared<plp::RawModel>(frustumModel.create().value()), frustumShader).value().first;
 
 	std::default_random_engine gen;
     std::uniform_real_distribution<double> uniform_d(-1.0, 1.0);
 	std::normal_distribution normal_d(0.0, 1.0);
 	
+	int i = 1;
 	for(auto const& asteroid: asteroids) {
 		float angleY = uniform_d(gen) * pi;
 		float ecartX = normal_d(gen) * 0.2;
 		float ecartY = normal_d(gen) * .02;
 		float ecartZ = normal_d(gen) * 0.2;
-		float scale = normal_d(gen) * 0.2;
+		float scale = 0.2f + normal_d(gen) * 0.2;
 		auto eulerAngles = glm::vec3(uniform_d(gen) * pi, uniform_d(gen) * pi, uniform_d(gen) * pi);
 		asteroid->setPosition(kRadOrbitAsteroid * glm::vec3(std::cos(angleY) + ecartX, ecartY, std::sin(angleY) + ecartZ));
-		asteroid->setScale(glm::vec3(std::max(0.2f + scale, 0.f)));
+		asteroid->setScale(glm::vec3(std::max(scale, 0.f)));
 		asteroid->setRotation(glm::quat(eulerAngles));
 	}
 
@@ -211,6 +237,8 @@ int main(void)
 			ImGui::Checkbox("Capture events (Press P)", &captureInput);
 			ImGui::Checkbox("Wireframe mode (Press W)", &wireframeMode);
 			ImGui::Checkbox("Move asteroids (Press A)", &moveAsteroids);
+			ImGui::Checkbox("Enable frustum culling (Press F)", &frustumCullingEnabled);
+			ImGui::Checkbox("Enable external view (Press E)", &externalView);
 
 			ImGui::SeparatorText("Statistics");
 			ImGui::Text("ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
@@ -243,7 +271,24 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		scene.render();
+		camera->activate();
+		scene.enableRender(frustumSceneNode->getName(), false);
+		
+		float windowSizeX = externalView ? windowSize.x * 0.5f : windowSize.x;
+		camera->setRatio(windowSizeX / windowSize.y);
+		plp::setViewPort(glm::uvec4(0, 0, windowSizeX, windowSize.y));
+		scene.render(frustumCullingEnabled);
+
+		if(externalView) {
+			frustumSceneNode->setPosition(camera->getPosition());
+			frustumSceneNode->setRotation(camera->getRotation());
+			scene.enableRender(frustumSceneNode->getName());
+			fixedCamera.copyFrustum(*camera);
+			fixedCamera.activate();
+			fixedCamera.setRatio(windowSizeX / windowSize.y);
+			plp::setViewPort(glm::uvec4(windowSizeX, 0, windowSizeX, windowSize.y));
+			scene.render(frustumCullingEnabled);
+		}
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

@@ -49,6 +49,32 @@ void Model::addTexture(std::shared_ptr<Texture> const& texture, std::string cons
 	texturesId[unit] = texture->getNativeHandle();
 }
 
+void Model::render(StaticBufferStorage &command) const
+{
+	for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
+		if(textures[i])
+			program->setUniform(textures[i].value().first, (int)i);
+	}
+
+	[[unlikely]] if(!cullFace)
+		glDisable(GL_CULL_FACE);
+
+	glBindTextures(0, texturesId.size(), texturesId.data());
+
+	if(m_materialUBO) {
+		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
+	}
+
+	Renderable::render(command);
+
+	if(m_materialUBO) {
+		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, 0);
+	}
+
+	[[unlikely]] if(!cullFace)
+		glEnable(GL_CULL_FACE);
+}
+
 void Model::render(const std::uint32_t queries, QueryData *data) const
 {
 	for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {

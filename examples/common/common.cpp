@@ -8,6 +8,7 @@ std::unique_ptr<plp::Camera> camera;
 double elapsedTime;
 
 Keyboard keyboard;
+glm::ivec2 windowSize;
 
 void glfw_error_callback(int error, const char *description);
 void glfw_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
@@ -93,6 +94,7 @@ void glfw_key_callback([[maybe_unused]] GLFWwindow* window, int key, [[maybe_unu
 
 void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int width, int height)
 {
+	windowSize = glm::uvec2(width, height);
     plp::setViewPort({0, 0, width, height});
 	camera->setRatio((float) width/height);
 }

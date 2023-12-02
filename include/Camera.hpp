@@ -20,16 +20,17 @@ struct CameraUniformData {
 	glm::vec3 billboardHorizontalVector;
 	float pad2;
 	glm::vec3 billboardVerticalVector;
+	float pad3;
 	
-	struct {
-		glm::vec4 leftPlane;
-		glm::vec4 rightPlane;
-		
+	struct Frustum {
 		glm::vec4 topPlane;
 		glm::vec4 bottomPlane;
+
+		glm::vec4 rightPlane;
+		glm::vec4 leftPlane;
 		
-		glm::vec4 nearPlane;
 		glm::vec4 farPlane;
+		glm::vec4 nearPlane;
 	} frustum;
 };
 
@@ -63,6 +64,9 @@ public:
     glm::mat4 setPosition(glm::vec3 const& position);
     glm::vec3 getPosition() const;
 
+	glm::vec3 getDirection() const;
+	glm::quat getRotation() const;
+
     glm::mat4 move(glm::vec3 const& displacement);
 	glm::mat4 move(Movement movement, float elaspedTimeSec);
 
@@ -95,13 +99,17 @@ public:
 
 	std::pair<glm::vec3, glm::vec3> computeBillboardingVectors() const;
 
+	void copyFrustum(Camera const& other);
+
+	void activate() const;
+
 private:
+
+	CameraUniformData::Frustum computeFrustum() const;
 
     glm::mat4 updateProjection();
     glm::mat4 updateView();
     void updateDirectionRightUp();
-
-	void computeFrustum();
 
     glm::vec3 m_direction;
     glm::vec3 m_right;

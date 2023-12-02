@@ -25,7 +25,6 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	view = glm::lookAt(position, position + m_direction, m_up);
 	projectionView = projection * view;
 
-	ubo.bind<UNIFORM_BUFFER>(ShaderProgram::CAMERA);
 	// mappedUBO = reinterpret_cast<CameraUniformData*>(ubo.map());
 	mappedUBO->position = position;
 	mappedUBO->projection = projection;
@@ -35,6 +34,8 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	auto [hbb, vbb] = computeBillboardingVectors();
 	mappedUBO->billboardHorizontalVector = hbb;
 	mappedUBO->billboardVerticalVector = vbb;
+
+	activate();
 }
 
 glm::mat4 Camera::updateProjection()
@@ -53,7 +54,7 @@ glm::mat4 Camera::updateView()
 	auto [hbb, vbb] = computeBillboardingVectors();
 	mappedUBO->billboardHorizontalVector = hbb;
 	mappedUBO->billboardVerticalVector = vbb;
-	computeFrustum();
+	mappedUBO->frustum = computeFrustum();
 	
     return projectionView;
 }
@@ -75,28 +76,38 @@ void Camera::updateDirectionRightUp()
     m_up = glm::cross( m_right, m_direction );
 }
 
-void Camera::computeFrustum()
+CameraUniformData::Frustum Camera::computeFrustum() const
 {
-    const float halfVSide = m_farClipping * tanf(m_FOV * .5f);
+    const float halfVSide = m_farClipping * glm::tan(glm::radians(m_FOV) * .5f);
     const float halfHSide = halfVSide * m_ratio;
     const glm::vec3 frontMultFar = m_farClipping * m_direction;
 
 	const auto computePlane = [](glm::vec3 point, glm::vec3 normal) {
-		return glm::vec4(glm::normalize(normal), glm::dot(normal, point));
+		normal = glm::normalize(normal);
+		return glm::vec4(normal, - glm::dot(normal, point));
 	};
 
-    mappedUBO->frustum.nearPlane = computePlane(position + m_nearClipping * m_direction, m_direction);
-    mappedUBO->frustum.farPlane = computePlane(position + frontMultFar, -m_direction);
-    mappedUBO->frustum.rightPlane = computePlane(position, glm::cross(frontMultFar - m_right * halfHSide, m_up));
-    mappedUBO->frustum.leftPlane = computePlane(position, glm::cross(m_up,frontMultFar + m_right * halfHSide));
-    mappedUBO->frustum.topPlane = computePlane(position, glm::cross(m_right, frontMultFar - m_up * halfVSide));
-    mappedUBO->frustum.bottomPlane = computePlane(position, glm::cross(frontMultFar + m_up * halfVSide, m_right));
+	CameraUniformData::Frustum frustum;
+
+    frustum.nearPlane = computePlane(position + m_nearClipping * m_direction, m_direction);
+    frustum.farPlane = computePlane(position + frontMultFar, -m_direction);
+    frustum.leftPlane = computePlane(position, glm::cross(frontMultFar - m_right * halfHSide, m_up));
+    frustum.rightPlane = computePlane(position, glm::cross(m_up,frontMultFar + m_right * halfHSide));
+    frustum.bottomPlane = computePlane(position, glm::cross(m_right, frontMultFar - m_up * halfVSide));
+    frustum.topPlane = computePlane(position, glm::cross(frontMultFar + m_up * halfVSide, m_right));
+
+	return frustum;
 }
 
 std::pair<glm::vec3, glm::vec3> Camera::computeBillboardingVectors() const {
 	const auto hvec = glm::normalize(glm::cross(m_direction, m_up));
 	const auto vvec = glm::normalize(glm::cross(m_direction, -hvec));
 	return {hvec, vvec};
+}
+
+void Camera::copyFrustum(Camera const &other)
+{
+	mappedUBO->frustum = other.computeFrustum();
 }
 
 glm::mat4 Camera::setPosition(glm::vec3 const& pos) {
@@ -106,6 +117,16 @@ glm::mat4 Camera::setPosition(glm::vec3 const& pos) {
 
 glm::vec3 Camera::getPosition() const {
     return position;
+}
+
+glm::vec3 Camera::getDirection() const {
+	return m_direction;
+}
+
+glm::quat Camera::getRotation() const {
+	glm::quat q1(glm::angleAxis(m_verticalAngle, glm::vec3(-1.f, 0.f, 0.f)));
+	glm::quat q2(glm::angleAxis(m_horizontalAngle, glm::vec3(0.f, 1.f, 0.f)));
+	return q2 * q1;
 }
 
 glm::mat4 Camera::move(glm::vec3 const& displacement) {
@@ -211,6 +232,10 @@ glm::mat4 Camera::getProjectionMatrix() const {
 
 glm::mat4 Camera::getProjectionViewMatrix() const {
     return projectionView;
+}
+
+void Camera::activate() const {
+	ubo.bind<UNIFORM_BUFFER>(ShaderProgram::CAMERA);
 }
 
 }

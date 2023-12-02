@@ -36,8 +36,6 @@ public:
 		unsigned int swapBufferCount = 0
 	);
 
-	void instance(TransformData const& data, unsigned int index);
-
 	void update();
 
 	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
@@ -56,6 +54,8 @@ private:
 
 	std::shared_ptr<TranformationBufferType> instancedBuffer;
 	const TranformationBufferType::MappedPtr& transformations;
+
+	std::shared_ptr<StaticBufferStorage> tfBuffer;
 
 	unsigned int swapBufferCount;
 

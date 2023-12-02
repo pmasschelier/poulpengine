@@ -64,6 +64,11 @@ unsigned int Renderable::getInstanceCount() const {
 	return instanceCount;
 }
 
+const RawModel& Renderable::getRawModel() const
+{
+	return *rawmodel;
+}
+
 Renderable::Renderable(RawModel &&rawmodel, std::shared_ptr<AbstractShaderProgram> program) :
 	Renderable(std::make_shared<RawModel>(std::forward<RawModel>(rawmodel)), program)
 {
@@ -79,6 +84,13 @@ void Renderable::render() const
 {
 	program->bind([this]() {
 		rawmodel->draw(instanceCount, baseInstance);
+	});
+}
+
+void Renderable::render(StaticBufferStorage& command) const
+{
+	program->bind([this, &command]() {
+		rawmodel->draw(command);
 	});
 }
 
@@ -105,6 +117,30 @@ void Renderable::render(const std::uint32_t queries, QueryData* data) const {
 		glEndQuery(obj.first);
 		writeQueryResult(obj, data);
 	}
+}
+
+
+StaticBufferStorage Renderable::createIndirectRenderingCommand() const
+{
+	if(rawmodel->hasElementBuffer()) {
+		DrawElementsIndirectCommand command {
+			rawmodel->getNbVerticesToDraw(),
+			instanceCount,
+			rawmodel->getFirstVertex(),
+			0,
+			baseInstance
+		};
+		StaticBufferStorage buffer(std::as_bytes(std::span(&command, 1)));
+		return buffer;
+	}
+	DrawArraysIndirectCommand command {
+		rawmodel->getNbVerticesToDraw(),
+		instanceCount,
+		rawmodel->getFirstVertex(),
+		baseInstance
+	};
+	StaticBufferStorage buffer(std::as_bytes(std::span(&command, 1)));
+	return buffer;	
 }
 
 } // namespace plp

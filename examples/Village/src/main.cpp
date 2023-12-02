@@ -77,14 +77,14 @@ int main(void)
 		.direction = glm::vec4(-1.f, -.7f, -0.5f, 0.f),
 	});
 
-	auto floor = scene.createSceneNode("plane", createFloor()).value();
+	auto floor = scene.createSceneNode("plane", createFloor());
 	floor->setScale({ 200.0, 1.0, 200.0 });
 
 	auto fire = createFire();
-	scene.createSceneNode("fire", fire).value()->setPosition(FIRE_POS);
+	scene.createSceneNode("fire", fire)->setPosition(FIRE_POS);
 
 	auto snow = createSnow();
-	scene.createSceneNode("snow", snow).value();
+	scene.createSceneNode("snow", snow);
 
 	auto scheune = scene.loadSceneFromFile("resources/models/scheune_3ds/scheune.3ds").value();
 	scheune->setScale(glm::vec3(0.03f, 0.03f, 0.03f));

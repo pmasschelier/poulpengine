@@ -156,13 +156,12 @@ void TransformFeedbackParticleSystem::updateParticles(const float elapsedTime)
 	// Discard rasterization - we don't want to render this, it's only about updating
 	Enabler enabler(GL_RASTERIZER_DISCARD);
 
-	params_ubo->bind<UNIFORM_BUFFER>(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS, [this]() {
-		updateShader->bind([this]() {
-			if(status == INITIALIZED)
-				updateVAO.first.draw();
-			else
-				updateVAO.first.draw(updateShader->getTransformFeedBackObject());
-		}); 
+	params_ubo->bind<UNIFORM_BUFFER>(ShaderProgram::PARTICLE_SYSTEM_PARAMETERS);
+	updateShader->bind([this]() {
+		if(status == INITIALIZED)
+			updateVAO.first.draw();
+		else
+			updateVAO.first.draw(updateShader->getTransformFeedBackObject());
 	});
 
 	// Swap read / write buffers for the next frame

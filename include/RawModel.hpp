@@ -12,6 +12,8 @@
 #include <map>
 #include <set>
 
+#include <glm/vec3.hpp>
+
 namespace plp {
 
 enum PrimitiveType {
@@ -31,7 +33,7 @@ enum PrimitiveType {
 
 class ModelBuilder;
 
-class RawModel
+class RawModel : public ObjectGL
 {
 
 	friend ModelBuilder;
@@ -62,8 +64,8 @@ public:
 	RawModel(RawModel&) = delete;
 	RawModel& operator=(RawModel&) = delete;
 
-	RawModel(RawModel&&) noexcept;
-	RawModel& operator=(RawModel&&) noexcept;
+	RawModel(RawModel&&) = default;
+	RawModel& operator=(RawModel&&) = default;
 
 	~RawModel();
 
@@ -71,9 +73,19 @@ public:
 
 	std::uint32_t getNbVerticesToDraw() const;
 
+	void setFirstVertex(std::uint32_t);
+
+	std::uint32_t getFirstVertex() const;
+
 	PrimitiveType getType() const;
 
-	GLuint getID() const;
+	glm::vec3 getCenterAABB() const;
+
+	glm::vec3 getExtentAABB() const;
+
+	bool hasElementBuffer() const;
+
+	void draw(StaticBufferStorage& command) const;
 
 	void draw(std::uint32_t instanceCount = 1, unsigned int baseInstance = 0) const;
 
@@ -93,14 +105,16 @@ public:
 	static GLuint getMaxVertexAttribRelativeOffset();
 
 private:
-	
-	GLuint id{};
 
 	std::uint32_t nbVerticesToDraw;
+	std::uint32_t first = 0;
 	PrimitiveType type;
 	std::uint32_t patchSize;
 
-	bool hasElementBuffer = false;
+	glm::vec3 center;
+	glm::vec3 extent;
+
+	bool elementBuffer = false;
 };
 
 using SharedRawModel = std::shared_ptr<RawModel>;

@@ -16,7 +16,7 @@ set(CMAKE_COLOR_MAKEFILE ON)
 option(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
 option(CMAKE_VERBOSE_MAKEFILE ON)
 
-set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build (Debug or Release)" FORCE)
+set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build (Debug or Release)")
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Release Debug RelWithDebInfo MinSizeRel)
 
 # Only do these if this is the main project, and not if it is included through add_subdirectory

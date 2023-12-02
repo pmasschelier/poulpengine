@@ -20,6 +20,7 @@ struct Keyboard {
 };
 
 extern Keyboard keyboard;
+extern glm::ivec2 windowSize;
 
 extern std::unique_ptr<plp::Camera> camera;
 extern double elapsedTime;

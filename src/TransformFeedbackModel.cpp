@@ -20,6 +20,18 @@ const TransformFeedbackObject&TransformFeedbackModel::getTransformFeedbackObject
 	return tf;
 }
 
+void TransformFeedbackModel::setWriteBuffer(std::shared_ptr<StaticBufferStorage> writeBuffer)
+{
+	this->writeBuffer = writeBuffer;
+}
+
+TransformFeedbackObject TransformFeedbackModel::swapTransformFeedbackObject()
+{
+	TransformFeedbackObject nextTf;
+	std::swap(tf, nextTf);
+	return nextTf;
+}
+
 void TransformFeedbackModel::render(const std::uint32_t queries, QueryData *data) const
 {
 	Enabler enabler(GL_RASTERIZER_DISCARD);

@@ -1,37 +1,44 @@
 #ifndef SHADER_HPP
 #define SHADER_HPP
 
+#include "Binder.hpp"
+#include "Shaders/AbstractShaderProgram.hpp"
+#include "Shaders/ShaderObject.hpp"
+#include "Utils.hpp"
+
 #include <array>
 #include <functional>
+#include <glm/gtc/type_ptr.hpp>
 #include <unordered_map>
 #include <vector>
 
-#include "Binder.hpp"
-#include "Utils.hpp"
-#include "Shaders/AbstractShaderProgram.hpp"
-#include "Shaders/ShaderObject.hpp"
-
-#include <glm/gtc/type_ptr.hpp>
-
-
-namespace plp {
+namespace plp
+{
 
 class ProgramPipeline;
 class ProgramInterface;
 class ShaderBuilder;
 
-class ShaderProgram : public AbstractShaderProgram {
+class ShaderProgram : public AbstractShaderProgram
+{
 
 	friend ProgramPipeline;
 	friend ShaderBuilder;
 
 public:
 
-	enum UniformBlockBindingPoint {
+	enum UniformBlockBindingPoint
+	{
 		CAMERA,
 		LIGHTS,
 		MATERIAL,
 		PARTICLE_SYSTEM_PARAMETERS
+	};
+
+	enum ShaderStorageBindingPoint
+	{
+		GLOBAL_TRANSFORMS,
+		LOCAL_TRANSFORMS
 	};
 
 protected:
@@ -40,46 +47,46 @@ protected:
 
 public:
 
-	ShaderProgram(ShaderProgram& other) = delete;
-	ShaderProgram& operator=(ShaderProgram const& other) = delete;
+	ShaderProgram(ShaderProgram &other) = delete;
+	ShaderProgram &operator=(ShaderProgram const &other) = delete;
 
-	ShaderProgram(ShaderProgram&& other) = default;
-	ShaderProgram& operator=(ShaderProgram&& other) = default;
+	ShaderProgram(ShaderProgram &&other) = default;
+	ShaderProgram &operator=(ShaderProgram &&other) = default;
 
-	void outputInterface(std::ostream& out) const;
+	void outputInterface(std::ostream &out) const;
 
-    bool linkedSuccessfully() const;
+	bool linkedSuccessfully() const;
 
 	bool isSeparable() const;
 
 	bool isRetrievable() const;
 
-    bool setUniform(const std::string &name, bool value) override;  
-    bool setUniform(const std::string &name, int value) override;
+	bool setUniform(const std::string &name, bool value) override;
+	bool setUniform(const std::string &name, int value) override;
 	bool setUniform(const std::string &name, unsigned int value) override;
-    bool setUniform(const std::string &name, float value) override;
+	bool setUniform(const std::string &name, float value) override;
 	bool setUniform(const std::string &name, glm::vec2 vec) override;
-    bool setUniform(const std::string &name, glm::vec3 vec) override;
+	bool setUniform(const std::string &name, glm::vec3 vec) override;
 	bool setUniform(const std::string &name, glm::vec4 vec) override;
-    bool setUniform(const std::string &name, glm::mat3 mat) override;
-    bool setUniform(const std::string &name, glm::mat4 mat) override;
+	bool setUniform(const std::string &name, glm::mat3 mat) override;
+	bool setUniform(const std::string &name, glm::mat4 mat) override;
 
-	bool bindUniformBlockToBindingPoint(const std::string& uniformBlockName, const GLuint bindingPoint) const;
+	bool bindUniformBlockToBindingPoint(const std::string &uniformBlockName, const GLuint bindingPoint) const;
 
-	void outputProperties(std::ostream& out) const;
-	void outputInfoLog(std::ostream& out) const;
-	static void implementationLimits(std::ostream& out);
+	void outputProperties(std::ostream &out) const;
+	void outputInfoLog(std::ostream &out) const;
+	static void implementationLimits(std::ostream &out);
 
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
-	virtual void bind(std::function<void()> const& action, bool save = false) const override;
+	virtual void bind(std::function<void()> const &action, bool save = false) const override;
 
 protected:
 
 	GLint getUniformLocation(std::string const &name) const;
 
 	static constexpr std::string_view printType(GLenum type);
-	
+
 private:
 
 	GLuint types{};
@@ -90,7 +97,6 @@ private:
 	mutable std::unordered_map<std::string, GLint> locations;
 };
 
-}
+} // namespace plp
 
 #endif
-

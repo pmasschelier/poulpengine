@@ -14,6 +14,8 @@
 
 namespace plp {
 
+class TransformBuffer;
+
 class SceneNode : public std::enable_shared_from_this<SceneNode>
 {
 
@@ -32,11 +34,12 @@ public:
 
 private:
 
-	SceneNode(std::string const& name) : name(name) {}
+	SceneNode(std::string const& name, std::uint32_t transformId, TransformBuffer& buffer)
+		: name(name), transformId(transformId), buffer(buffer) {}
 
 public:
 
-	static std::shared_ptr<SceneNode> create(std::string const& name);
+	static std::shared_ptr<SceneNode> create(std::string const& name, std::uint32_t transformId, TransformBuffer& buffer);
 
 	virtual ~SceneNode() = default;
 
@@ -44,6 +47,8 @@ public:
 	SceneNode& operator=(SceneNode const&) = delete;
 
 	std::string getName() const;
+
+	std::uint32_t getTransformId() const;
 
 	std::weak_ptr<SceneNode> getParent() const;
 
@@ -55,7 +60,7 @@ public:
 
 	void addModel(std::shared_ptr<Model> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
 
-	void addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId);
+	//void addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId);
 
 	std::size_t modelCount() const;
 
@@ -77,8 +82,6 @@ public:
 
 	bool localTransformUpdated() const;
 	bool globalTransformUpdated() const;
-	bool shouldUpdateCachedData() const;
-	void markCachedDataUpdated();
 
 	glm::mat4 getLocalTransformMatrix();
 	glm::mat4 getGlobalTransformMatrix();
@@ -113,6 +116,7 @@ protected:
 private:
 
 	std::string name;
+	std::uint32_t transformId;
 
 	bool updateCachedData = true;
 
@@ -127,6 +131,8 @@ private:
 
 	glm::mat3 inversedTransposedLocalTransform;
 	glm::mat3 inversedTransposedGlobalTransform;
+
+	TransformBuffer& buffer;
 
 };
 

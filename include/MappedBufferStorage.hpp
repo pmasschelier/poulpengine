@@ -15,9 +15,7 @@ public:
 
 	MappedBufferStorage(std::size_t sizeBytes)
 	{
-		glCreateBuffers(1, &id);
-		glNamedBufferStorage(id, sizeBytes, nullptr, F & STORAGE_FLAGS_MASK);
-		this->sizeBytes = sizeBytes;
+		create(sizeBytes, nullptr, F);
 	}
 
 	~MappedBufferStorage() = default;

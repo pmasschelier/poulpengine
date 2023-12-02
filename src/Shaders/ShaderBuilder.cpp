@@ -14,6 +14,8 @@ constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSourc
 	{
 	case VERTEX_PASSTHROUGH_SOURCE:
 		return std::make_tuple(ShaderObject::VERTEX, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
+	case VERTEX_POSITIONS_SOURCE:
+		return std::make_tuple(ShaderObject::VERTEX, "Positions Vertex Shader", Sources::POSITION_VERT);
 	case VERTEX_2D_SPRITE_SOURCE:
 		return std::make_tuple(ShaderObject::VERTEX, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
 	case FRAGMENT_COLOR_TEXTURE_SOURCE:
@@ -31,7 +33,7 @@ constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSourc
 	case FRAGMENT_TEXTURE_SOURCE:
 		return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
 	case VERTEX_CULLING_SOURCE:
-		return std::make_tuple(ShaderObject::FRAGMENT, "Frustum Culling Vertex Shader", Sources::CULLING_VERT);
+		return std::make_tuple(ShaderObject::VERTEX, "Frustum Culling Vertex Shader", Sources::CULLING_VERT);
 	case GEOMETRY_CULLING_SOURCE:
 		return std::make_tuple(ShaderObject::GEOMETRY, "Frustum Culling Geometry Shader", Sources::CULLING_GEOM);
 	case FRAGMENT_UNICOLOR_SOURCE:
@@ -355,6 +357,8 @@ constexpr std::pair<std::string, std::string_view> getModule(CommonModuleSource 
 		return std::make_pair("/common/light_casters.glsl", Sources::LIGHT_CASTERS_GLSL);
 	case FOG_GLSL_SOURCE:
 		return std::make_pair("/common/fog.glsl", Sources::FOG_GLSL);
+	case GLOBAL_TRANSFORMS_GLSL_SOURCE:
+		return std::make_pair("/common/global_transforms.glsl", Sources::GLOBAL_TRANSFORMS_GLSL);
 	default:
 		std::unreachable();
 	}

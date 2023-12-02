@@ -105,6 +105,12 @@ void ModelBuilder::setElementBuffer(SharedBuffer buffer)
 	elements = buffer;
 }
 
+void ModelBuilder::setBoundingBox(glm::vec3 center, glm::vec3 extent)
+{
+	this->center = center;
+	this->extent = extent;
+}
+
 void ModelBuilder::setName(std::string const &name)
 {
 	this->name = name;
@@ -127,7 +133,7 @@ std::optional<RawModel> ModelBuilder::create() const
 
 	if(elements) {
 		glVertexArrayElementBuffer(mesh.id, elements->getID());
-		mesh.hasElementBuffer = true;
+		mesh.elementBuffer = true;
 	}
 	else {
 		for(unsigned int bindingIndex = 0; bindingIndex < boundBuffers.size(); bindingIndex++) {
@@ -164,10 +170,12 @@ std::optional<RawModel> ModelBuilder::create() const
 		glVertexArrayVertexBuffer(mesh.id, bindingIndex, b.buffer->getID(), OFFSET, relativeOffset);
 		glVertexArrayBindingDivisor(mesh.id, bindingIndex, b.attribDivisor);
 	}
+	mesh.center = center;
+	mesh.extent = extent;
 	return mesh;
 }
 
-std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &program) const
+std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &program, std::uint32_t instanceCount) const
 {
 	std::optional<RawModel> rawmodel = create();
 	if(!rawmodel)
@@ -176,9 +184,9 @@ std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &
 	for(unsigned i = 0; i < textures.size(); i++) {
 		model.addTexture(textures[i], "tex", i);
 	}
+	model.setInstanceCount(instanceCount);
 	return model;
 }
-
 
 std::optional<InstancedModel>
 ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount, bool enableFrustumCulling)

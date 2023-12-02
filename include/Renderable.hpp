@@ -2,13 +2,16 @@
 #define RENDERABLE_HPP
 
 #include <cstdint>
+#include <variant>
 
 #include <glm/mat4x4.hpp>
 #include <glm/mat3x3.hpp>
 
+#include "DrawIndirectCommand.hpp"
 #include "QueryObject.hpp"
 #include "Shaders/AbstractShaderProgram.hpp"
 #include "RawModel.hpp"
+#include "MappedBufferStorage.hpp"
 
 namespace plp
 {
@@ -62,7 +65,11 @@ public:
 
 	unsigned int getInstanceCount() const;
 
+	const RawModel& getRawModel() const;
+
 	virtual void render(const std::uint32_t queries, QueryData* data) const;
+
+	StaticBufferStorage createIndirectRenderingCommand() const;
 
 protected:
 
@@ -77,6 +84,8 @@ protected:
 	void setInstanceCount(unsigned int instanceCount);
 
 	void render() const;
+
+	void render(StaticBufferStorage& command) const;
 
 protected:
 

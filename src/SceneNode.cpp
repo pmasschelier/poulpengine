@@ -1,18 +1,24 @@
 #include "SceneNode.hpp"
+#include "TransformBuffer.hpp"
 
 #include <algorithm>
 
 namespace plp
 {
 
-std::shared_ptr<SceneNode> SceneNode::create(std::string const &name)
+std::shared_ptr<SceneNode> SceneNode::create(std::string const &name, std::uint32_t transformId, TransformBuffer& buffer)
 {
-	return std::shared_ptr<SceneNode>(new SceneNode(name));
+	return std::shared_ptr<SceneNode>(new SceneNode(name, transformId, buffer));
 }
 
 std::string SceneNode::getName() const
 {
 	return name;
+}
+
+std::uint32_t SceneNode::getTransformId() const
+{
+	return transformId;
 }
 
 std::weak_ptr<SceneNode> SceneNode::getParent() const
@@ -62,10 +68,10 @@ void SceneNode::addModel(std::shared_ptr<Model> renderable, std::uint32_t querie
 	objects.push_back({renderable, queries, data});
 }
 
-void SceneNode::addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId)
+/* void SceneNode::addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId)
 {
 	instancedModels.push_back({instancedModel, instanceId});
-}
+} */
 
 std::size_t SceneNode::modelCount() const
 {
@@ -146,16 +152,6 @@ bool SceneNode::globalTransformUpdated() const
 	return globalTransformNeedsUpdate;
 }
 
-bool SceneNode::shouldUpdateCachedData() const
-{
-	return updateCachedData;
-}
-
-void SceneNode::markCachedDataUpdated()
-{
-	updateCachedData = false;
-}
-
 glm::mat4 SceneNode::getLocalTransformMatrix()
 {
 	if (!localTransformNeedsUpdate)
@@ -163,8 +159,8 @@ glm::mat4 SceneNode::getLocalTransformMatrix()
 
 	const glm::mat4 mat_rotation = glm::mat4_cast(rotation);
 	glm::mat4 scale_and_translate(
-		glm::vec4(scaleFactor.x, 0.f, 0.f, 0.f), glm::vec4(0.f, scaleFactor.y, 0.f, 0.f),
-		glm::vec4(0.f, 0.f, scaleFactor.z, 0.f), glm::vec4(position, 1.f)
+		glm::vec4(scaleFactor.x, 0.f, 0.f, 0.f), glm::vec4(0.f, scaleFactor.y, 0.f, 0.f), glm::vec4(0.f, 0.f, scaleFactor.z, 0.f),
+		glm::vec4(position, 1.f)
 	);
 
 	localTransform = scale_and_translate * mat_rotation;
@@ -220,10 +216,6 @@ void SceneNode::renderMeshes()
 	glm::mat3 inversedTranformedModel = getInversedTransposedGlobalTransformMatrix();
 	for (auto &obj : objects)
 		obj.renderable->render(model, inversedTranformedModel, obj.queries, obj.data);
-	for (auto &instance : instancedModels)
-	{
-		instance.model->instance({model, inversedTranformedModel}, instance.instanceId);
-	}
 }
 
 void SceneNode::renderParticleSystems()
@@ -249,13 +241,11 @@ void SceneNode::notifyGlobalUpdate()
 	globalTransformNeedsUpdate = true;
 	inversedTransposedGlobalTransformNeedsUpdate = true;
 
-	updateCachedData = true;
+	buffer.notifyUpdate(transformId);
 
 	for (auto const &child : children)
-	{
 		if (std::shared_ptr<SceneNode> sharedChild = child.lock(); sharedChild)
 			sharedChild->notifyGlobalUpdate();
-	}
 }
 
 } // namespace plp

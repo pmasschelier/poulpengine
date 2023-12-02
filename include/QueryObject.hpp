@@ -3,7 +3,7 @@
 
 #include <functional>
 
-#include "ObjectGL.hpp"
+#include "StaticBufferStorage.hpp"
 
 namespace plp
 {
@@ -36,6 +36,14 @@ public:
 
 	QueryObject(QueryObject&&) = default;
 	QueryObject& operator=(QueryObject&&) = default;
+
+	void query(StaticBufferStorage& buffer, GLintptr offset, std::function<void()> action) const
+	{
+		glBeginQuery(T, id);
+		action();
+		glEndQuery(T);
+		glGetQueryBufferObjectiv(id, buffer.getID(), GL_QUERY_RESULT, offset);
+	}
 
 	GLint querySync(std::function<void()> action) const
 	{

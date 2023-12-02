@@ -25,6 +25,8 @@ public:
 
 	void setElementBuffer(SharedBuffer buffer);
 
+	void setBoundingBox(glm::vec3 center, glm::vec3 extent);
+
 	void setName(std::string const& name);
 
 	std::string getName() const;
@@ -33,7 +35,7 @@ public:
 
 	std::optional<RawModel> create() const;
 
-	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program) const;
+	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program, std::uint32_t instanceCount = 1) const;
 
 	std::optional<InstancedModel> create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount = 0, bool enableFrustumCulling = true);
 
@@ -72,6 +74,9 @@ private:
 	Collection<Texture> textures;
 
 	std::string name;
+	
+	glm::vec3 center;
+	glm::vec3 extent;
 
 };
 

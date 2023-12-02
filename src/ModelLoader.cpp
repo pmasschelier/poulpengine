@@ -56,7 +56,8 @@ const aiScene* ModelLoaderImpl::loadSceneFromFile(std::filesystem::path const &p
 	const aiScene *assimpScene = importer.ReadFile(path,
 		aiProcess_Triangulate |
 		aiProcess_GenSmoothNormals |
-		aiProcess_JoinIdenticalVertices);
+		aiProcess_JoinIdenticalVertices |
+		aiProcess_GenBoundingBoxes);
 
 	// If the import failed, report it
 	if (nullptr == assimpScene)
@@ -113,6 +114,12 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesyst
 
 	if (mesh->HasPositions())
 	{
+		glm::vec3 min(mesh->mAABB.mMin.x, mesh->mAABB.mMin.y, mesh->mAABB.mMin.z);
+		glm::vec3 max(mesh->mAABB.mMax.x, mesh->mAABB.mMax.y, mesh->mAABB.mMax.z);
+		glm::vec3 center(0.5f * (min + max)), extent(0.5f * (max - min));
+		builder.setBoundingBox(center, extent);
+		std::cout << "Center: " << center.x << ", " << center.y << ", " << center.z << std::endl;
+		std::cout << "Extent: " << extent.x << ", " << extent.y << ", " << extent.z << std::endl;
 		builder.addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), { Attribute::FLOAT, Attribute::VEC3, 0 });
 	}
 	if (mesh->HasNormals())
@@ -165,96 +172,6 @@ std::optional<std::vector<ModelBuilder>> ModelLoaderImpl::loadModelsFromScene(st
 	return models;
 }
 
-/* std::optional<Collection<Model>> ModelLoader::loadModelsFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene)
-{
-	
-
-	Collection<Texture> textures(assimpScene->mNumMaterials);
-	Collection<Model> meshes(assimpScene->mNumMeshes);
-
-	if (assimpScene->HasMaterials())
-	{
-		std::cout << assimpScene->mNumMaterials << " materials to load." << std::endl;
-		for (unsigned i = 0; i < assimpScene->mNumMaterials; i++)
-		{
-			const aiMaterial *mat = assimpScene->mMaterials[i];
-			textures[i].reset();
-			std::cout << "Loading material n°" << i << "..." << std::endl;
-			if (mat->GetTextureCount(aiTextureType_DIFFUSE) > 0)
-			{
-				aiString Path;
-
-				if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &Path, NULL, NULL, NULL, NULL, NULL) == AI_SUCCESS)
-				{
-					auto fullPath = path.parent_path().append(Path.data);
-					auto tex = scene.getTexture(fullPath);
-					if(tex) {
-						textures[i] = tex.value();
-					}
-					else {
-						std::cout << "Loading texture " << fullPath << "..." << std::endl;
-						textures[i] = scene.loadTextureFromFile(fullPath, fullPath).value();
-					}
-				}
-			}
-		}
-	}
-
-	if (assimpScene->HasMeshes())
-	{
-		std::cout << assimpScene->mNumMeshes << " meshes to load." << std::endl;
-		for (unsigned i = 0; i < assimpScene->mNumMeshes; i++)
-		{
-			std::cout << "Load mesh n°" << i << std::endl;
-
-			const aiMesh *mesh = assimpScene->mMeshes[i];
-			if(mesh->mMaterialIndex >= textures.size()) {
-				std::cerr << "Material index of mesh n°" << i << " is greater than the number of materials loaded." << std::endl;
-				return std::nullopt;
-			}
-
-			auto rawmodel = std::make_shared<RawModel>(mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices);
-
-			if (mesh->HasPositions())
-			{
-				rawmodel->addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), 0, { Attribute::FLOAT, Attribute::VEC3, 0 });
-			}
-			if (mesh->HasNormals())
-			{
-				rawmodel->addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), 1, NORMALS_3D);
-			}
-			// TODO: Manage multitextured models
-			if (mesh->HasTextureCoords(0))
-			{
-				if(mesh->mNumUVComponents[0] != 2) {
-					std::cerr << "Only 2D UVs are supported for models" << std::endl;
-					return std::nullopt;
-				}
-				std::vector<glm::vec2> uvs;
-				for(unsigned k = 0; k < mesh->mNumVertices; k++)
-					uvs.push_back(glm::vec2(mesh->mTextureCoords[0][k].x, mesh->mTextureCoords[0][k].y));
-				rawmodel->addBuffer(std::span(uvs), 2, TEXCOORDS);
-			}
-			if (mesh->HasFaces())
-			{
-				std::vector<unsigned int> elements;
-				for (unsigned j = 0; j < mesh->mNumFaces; j++)
-				{
-					elements.push_back(mesh->mFaces[j].mIndices[0]);
-					elements.push_back(mesh->mFaces[j].mIndices[1]);
-					elements.push_back(mesh->mFaces[j].mIndices[2]);
-				}
-				rawmodel->setElementBuffer(std::span(elements));
-			}
-
-			meshes[i] = std::make_shared<Model>(rawmodel, basicModelShader);
-			if(textures[mesh->mMaterialIndex])
-				meshes[i]->addTexture(textures[mesh->mMaterialIndex]);
-		}
-	}
-	return meshes;
-} */
-
 void copyNodesWithMeshes(
 	SceneManager& scene,
 	Collection<Model> const& models,
@@ -277,8 +194,7 @@ void copyNodesWithMeshes(
 
 	// continue for all child nodes
 	for (unsigned i = 0; i < node->mNumChildren; i++) {
-		auto childNode = scene.createSceneNode(node->mChildren[i]->mName.C_Str(), true).value();
-		parentNode->addChild(childNode);
+		auto childNode = scene.createSceneNode(node->mChildren[i]->mName.C_Str(), parentNode);
 		copyNodesWithMeshes(scene, models, node->mChildren[i], childNode);
 	}
 }
@@ -313,7 +229,7 @@ Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesyst
 	}
 
 	aiNode* assimpRootNode = assimpScene->mRootNode;
-	auto rootNode = scene.createSceneNode(assimpRootNode->mName.C_Str(), true).value();
+	auto rootNode = scene.createSceneNode(assimpRootNode->mName.C_Str());
 	copyNodesWithMeshes(scene, models, assimpRootNode, rootNode);
 
 	return rootNode;

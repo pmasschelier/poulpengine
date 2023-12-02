@@ -10,32 +10,6 @@ RawModel::RawModel(std::uint32_t nbVerticesToDraw, PrimitiveType type, std::uint
 	if(type == PATCHES && patchSize == 0)
 		throw std::runtime_error("Error: when creating a RawModel with type == PATCHES patchSize should be larger than 0.");
 	glCreateVertexArrays(1, &id);
-}                                                                                                                                                                                                                                                  
-
-RawModel::RawModel(RawModel &&right) noexcept : 
-	id(std::exchange(right.id, 0)),
-	nbVerticesToDraw(std::exchange(right.nbVerticesToDraw, 0)),
-	type(std::exchange(right.type, TRIANGLES)),
-	patchSize(std::exchange(right.patchSize, 0)),
-	hasElementBuffer(std::exchange(right.hasElementBuffer, false))
-{
-
-}
-
-////////////////////////////////////////////////////////////
-RawModel& RawModel::operator=(RawModel&& right) noexcept
-{
-	// Catch self-moving.
-	if (&right == this)
-		return *this;
-
-	// Move old to new.
-	id 					= std::exchange(right.id, 0);
-	nbVerticesToDraw	= std::exchange(right.nbVerticesToDraw, 0);
-	type 				= std::exchange(right.type, TRIANGLES);
-	patchSize 			= std::exchange(right.patchSize, 0);
-	hasElementBuffer 	= std::exchange(right.hasElementBuffer, false);
-	return *this;
 }
 
 RawModel::~RawModel()
@@ -53,14 +27,51 @@ std::uint32_t RawModel::getNbVerticesToDraw() const
 	return nbVerticesToDraw;
 }
 
+void RawModel::setFirstVertex(std::uint32_t nb)
+{
+	first = nb;
+}
+
+std::uint32_t RawModel::getFirstVertex() const
+{
+	return first;
+}
+
 PrimitiveType RawModel::getType() const
 {
 	return type;
 }
 
-GLuint RawModel::getID() const
+glm::vec3 RawModel::getCenterAABB() const
 {
-	return id;
+	return center;
+}
+
+glm::vec3 RawModel::getExtentAABB() const
+{
+	return extent;
+}
+
+bool RawModel::hasElementBuffer() const
+{
+	return elementBuffer;
+}
+
+void RawModel::draw(StaticBufferStorage& command) const
+{
+	assert(id);
+	// std::cout << "Draw VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;
+	glBindVertexArray(id);
+	command.bind<DRAW_INDIRECT_BUFFER>();
+
+	if(PATCHES == type)
+		glPatchParameteri(GL_PATCH_VERTICES, patchSize);
+	if(elementBuffer)
+		glDrawElementsIndirect(type, GL_UNSIGNED_INT, nullptr);
+	else
+		glDrawArraysIndirect(type, nullptr);
+
+	glBindVertexArray(0);
 }
 
 void RawModel::draw(std::uint32_t instanceCount, unsigned int baseInstance) const
@@ -76,10 +87,10 @@ void RawModel::draw(std::uint32_t instanceCount, unsigned int baseInstance) cons
 
 	if(PATCHES == type)
 		glPatchParameteri(GL_PATCH_VERTICES, patchSize);
-	if(hasElementBuffer)
+	if(elementBuffer)
 		glDrawElementsInstancedBaseInstance(type, nbVerticesToDraw, GL_UNSIGNED_INT, nullptr, instanceCount, baseInstance);
 	else
-		glDrawArraysInstancedBaseInstance(type, 0, nbVerticesToDraw, instanceCount, baseInstance);
+		glDrawArraysInstancedBaseInstance(type, first, nbVerticesToDraw, instanceCount, baseInstance);
 
 	glBindVertexArray(0);
 }

@@ -10,9 +10,15 @@
 
 namespace plp {
 
+class ModelBuilder;
+
 class Model : public Renderable {
 
+	friend ModelBuilder;
+
 public:
+
+	using Renderable::render;
 
 	static constexpr std::size_t MAX_TEXTURE_UNITS = 16;
 
@@ -41,6 +47,8 @@ public:
 	void setCullFace(bool activate = true);
 
 	bool getCullFace() const;
+
+	virtual void render(StaticBufferStorage& command) const;
 
 	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
 
