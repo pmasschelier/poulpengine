@@ -1,12 +1,29 @@
 #ifndef TEXTURE_HPP
 #define TEXTURE_HPP
 
-#include "PoulpEngine.hpp"
+#include "ObjectGL.hpp"
 
 namespace plp
 {
 
-class Texture {
+
+class Texture : public ObjectGL {
+
+public:
+
+	enum Target {
+		TEXTURE_1D = GL_TEXTURE_1D,
+		TEXTURE_2D = GL_TEXTURE_2D,
+		TEXTURE_3D = GL_TEXTURE_3D,
+		TEXTURE_RECTANGLE = GL_TEXTURE_RECTANGLE,
+		TEXTURE_BUFFER = GL_TEXTURE_BUFFER,
+		TEXTURE_CUBE_MAP = GL_TEXTURE_CUBE_MAP,
+		TEXTURE_1D_ARRAY = GL_TEXTURE_1D_ARRAY,
+		TEXTURE_2D_ARRAY = GL_TEXTURE_2D_ARRAY,
+		TEXTURE_CUBE_MAP_ARRAY = GL_TEXTURE_CUBE_MAP_ARRAY,
+		TEXTURE_2D_MULTISAMPLE = GL_TEXTURE_2D_MULTISAMPLE,
+		TEXTURE_2D_MULTISAMPLE_ARRAY = GL_TEXTURE_2D_MULTISAMPLE_ARRAY,
+	};
 
 protected:
 
@@ -30,13 +47,13 @@ public:
     /// \brief Move constructor
     ///
     ////////////////////////////////////////////////////////////
-    Texture(Texture&&) noexcept;
+    Texture(Texture&&) = default;
 
     ////////////////////////////////////////////////////////////
     /// \brief Move assignment operator
     ///
     ////////////////////////////////////////////////////////////
-    Texture& operator=(Texture&&) noexcept;
+    Texture& operator=(Texture&&) = default;
 
     ////////////////////////////////////////////////////////////
     /// \brief Enable or disable the smooth filter
@@ -167,18 +184,6 @@ public:
     virtual void swap(Texture& right) noexcept;
 
     ////////////////////////////////////////////////////////////
-    /// \brief Get the underlying OpenGL handle of the texture.
-    ///
-    /// You shouldn't need to use this function, unless you have
-    /// very specific stuff to implement that SFML doesn't support,
-    /// or implement a temporary workaround until a bug is fixed.
-    ///
-    /// \return OpenGL handle of the texture or 0 if not yet created
-    ///
-    ////////////////////////////////////////////////////////////
-    unsigned int getNativeHandle() const;
-
-    ////////////////////////////////////////////////////////////
     /// \brief Get the maximum texture size allowed
     ///
     /// This maximum size is defined by the graphics driver.
@@ -192,10 +197,6 @@ public:
 
 protected:
 
-    ////////////////////////////////////////////////////////////
-    // Member data
-    ////////////////////////////////////////////////////////////
-    GLuint        m_texture{};       //!< Internal texture identifier
     bool          m_isSmooth{};      //!< Status of the smooth filter
     bool          m_sRgb{};          //!< Should the texture source be converted from sRGB?
     bool          m_isRepeated{};    //!< Is the texture in repeat mode?
@@ -204,6 +205,9 @@ protected:
     bool          m_hasMipmap{};     //!< Has the mipmap been generated?
 
 };
+
+template<Texture::Target T>
+constexpr bool is_2d_target = T == Texture::TEXTURE_2D || T == Texture::TEXTURE_1D_ARRAY || T == Texture::TEXTURE_CUBE_MAP || T == Texture::TEXTURE_RECTANGLE;
 
 /* 
 template<GLenum T>

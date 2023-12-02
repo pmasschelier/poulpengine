@@ -36,7 +36,7 @@ bool CubemapTexture::loadFromFiles(std::array<std::filesystem::path, 6> const& f
 
     for (unsigned int i = 0 ; i < 6 ; i++) {
 		glTextureSubImage3D(
-			m_texture, 0, 0, 0,
+			id, 0, 0, 0,
 			i,
 			lastSize.x, lastSize.y, 1,
 			GL_RGBA, GL_UNSIGNED_BYTE,
@@ -44,12 +44,12 @@ bool CubemapTexture::loadFromFiles(std::array<std::filesystem::path, 6> const& f
 		);
 	}
 	
-	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
 	m_hasMipmap = false;
     
-    glTextureParameteri(m_texture, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(m_texture, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(m_texture, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
     return true;
 }
@@ -75,7 +75,7 @@ bool CubemapTexture::loadFromTileMap(unsigned widthTex, unsigned heightTex, std:
 			return false;
 
 		glTextureSubImage3D(
-			m_texture, 0, 0, 0, 
+			id, 0, 0, 0, 
 			i,
 			tile.getSize().x, tile.getSize().y, 1,
 			GL_RGBA, GL_UNSIGNED_BYTE,
@@ -83,12 +83,12 @@ bool CubemapTexture::loadFromTileMap(unsigned widthTex, unsigned heightTex, std:
 		);
     }
 
-	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
 	m_hasMipmap = false;
 
-    glTextureParameteri(m_texture, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(m_texture, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(m_texture, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
     return true;
 }

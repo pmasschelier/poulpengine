@@ -12,7 +12,7 @@
 namespace plp
 {
 
-class Texture2D : public Texture2DStorage<GL_TEXTURE_2D> {
+class Texture2D : public Texture2DStorage<Texture::TEXTURE_2D> {
 
 public:
 

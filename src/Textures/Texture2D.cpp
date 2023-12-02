@@ -68,7 +68,7 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
 		ret = create(Vector2u(rect.getSize()));
         if (ret)
         {
-			glTextureSubImage2D(m_texture, 0, rect.left, rect.top, rect.width, rect.height, GL_RGBA, GL_UNSIGNED_INT, image.getPixelsPtr());
+			glTextureSubImage2D(id, 0, rect.left, rect.top, rect.width, rect.height, GL_RGBA, GL_UNSIGNED_INT, image.getPixelsPtr());
         }
     }
 
@@ -88,13 +88,13 @@ Image Texture2D::copyToImage() const
 
 	if(!m_pixelsFlipped) {
         // Texture is not flipped, we can use a direct copy
-    	glGetTextureImage(m_texture, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.size(), pixels.data());
+    	glGetTextureImage(id, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.size(), pixels.data());
 	}
     else
     {
         // All the pixels will first be copied to a temporary array
         std::vector<std::uint8_t> flippedPixels(m_size.x * m_size.y * 4);
-    	glGetTextureImage(m_texture, 0, GL_RGBA, GL_UNSIGNED_BYTE, flippedPixels.size(), flippedPixels.data());
+    	glGetTextureImage(id, 0, GL_RGBA, GL_UNSIGNED_BYTE, flippedPixels.size(), flippedPixels.data());
 
         // Then we copy the useful pixels from the temporary array to the final one
         const std::uint8_t* src = flippedPixels.data();
@@ -136,10 +136,10 @@ void Texture2D::update(const std::uint8_t* pixels, const Vector2u& size, const V
     assert(dest.x + size.x <= m_size.x);
     assert(dest.y + size.y <= m_size.y);
 
-    if (pixels && m_texture)
+    if (pixels && id)
     {
         // Copy pixels from the given array to the texture
-		glTextureSubImage2D(m_texture,
+		glTextureSubImage2D(id,
 							0,
 							static_cast<GLint>(dest.x),
 							static_cast<GLint>(dest.y),
@@ -148,7 +148,7 @@ void Texture2D::update(const std::uint8_t* pixels, const Vector2u& size, const V
 							GL_RGBA,
 							GL_UNSIGNED_BYTE,
 							pixels);
-        glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+        glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
         m_hasMipmap     = false;
         m_pixelsFlipped = false;
     }
@@ -169,17 +169,17 @@ void Texture2D::update(const Texture2D& texture, const Vector2u& dest)
     assert(dest.x + texture.m_size.x <= m_size.x);
     assert(dest.y + texture.m_size.y <= m_size.y);
 
-    if (!m_texture || !texture.m_texture)
+    if (!id || !texture.id)
 		return;
 	
 	glCopyImageSubData(
-		texture.getNativeHandle(), GL_TEXTURE_2D, 0, 0, 0, 0, 
-		getNativeHandle(), GL_TEXTURE_2D, 0, dest.x, dest.y, 0,
+		id, GL_TEXTURE_2D, 0, 0, 0, 0, 
+		id, GL_TEXTURE_2D, 0, dest.x, dest.y, 0,
 		texture.getSize().x, texture.getSize().y, 1
 	);
 
 	// Set the parameters of this texture
-	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
 	m_hasMipmap     = false;
 	m_pixelsFlipped = false;
 }
@@ -205,11 +205,11 @@ void Texture2D::update(const Vector2u& size, const Vector2u& dest)
     assert(dest.x + size.x <= m_size.x);
     assert(dest.y + size.y <= m_size.y);
 
-    if (m_texture)
+    if (id)
     {
         // Copy pixels from the back-buffer to the texture
 		glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT);
-        glCopyTextureSubImage2D(m_texture,
+        glCopyTextureSubImage2D(id,
 								0,
 								static_cast<GLint>(dest.x),
 								static_cast<GLint>(dest.y),
@@ -217,7 +217,7 @@ void Texture2D::update(const Vector2u& size, const Vector2u& dest)
 								0,
 								static_cast<GLsizei>(size.x),
 								static_cast<GLsizei>(size.y));
-        glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+        glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
         m_hasMipmap     = false;
         m_pixelsFlipped = true;
     }

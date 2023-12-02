@@ -2,27 +2,22 @@
 #define TEXTURE2DSTORAGE_HPP
 
 #include "Textures/Texture.hpp"
+
+#include <glm/vec2.hpp>
+
 #include <iostream>
 
 namespace plp
 {
 
-template<GLenum T>
+template<Texture::Target T>
 class TextureBinder;
 
-template<GLenum T>
+template<Texture::Target T> requires is_2d_target<T>
 class Texture2DStorage : public Texture
 {
 	
 	friend TextureBinder<T>;
-
-	static_assert(
-		T == GL_TEXTURE_2D ||
-		T == GL_TEXTURE_1D_ARRAY ||
-		T == GL_TEXTURE_RECTANGLE ||
-		T == GL_TEXTURE_CUBE_MAP,
-		"Template parameter T of Texture2DStorage<T> should be a valid OpenGL 2D texture target."
-	);
 
 public:
 

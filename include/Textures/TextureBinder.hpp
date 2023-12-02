@@ -6,7 +6,7 @@
 namespace plp
 {
 
-template<GLenum T>
+template<Texture::Target T>
 class TextureBinder
 {
 private:

@@ -4,11 +4,12 @@
 #include "Textures/Texture2DStorage.hpp"
 
 #include <array>
+#include <filesystem>
 
 namespace plp
 {
 
-class CubemapTexture : public Texture2DStorage<GL_TEXTURE_CUBE_MAP>
+class CubemapTexture : public Texture2DStorage<Texture::TEXTURE_CUBE_MAP>
 {
 public:
 

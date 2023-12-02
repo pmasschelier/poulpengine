@@ -9,42 +9,8 @@ namespace plp {
 Texture::~Texture()
 {
 	// Destroy the OpenGL texture
-	glDeleteTextures(1, &m_texture);
-}
-
-////////////////////////////////////////////////////////////
-Texture::Texture(Texture&& right) noexcept :
-m_texture(std::exchange(right.m_texture, 0)),
-m_isSmooth(std::exchange(right.m_isSmooth, false)),
-m_sRgb(std::exchange(right.m_sRgb, false)),
-m_isRepeated(std::exchange(right.m_isRepeated, false)),
-m_fboAttachment(std::exchange(right.m_fboAttachment, false))
-{
-}
-
-////////////////////////////////////////////////////////////
-Texture& Texture::operator=(Texture&& right) noexcept
-{
-	// Catch self-moving.
-	if (&right == this)
-	{
-		return *this;
-	}
-
-	// Destroy the OpenGL texture
-	if (m_texture)
-	{
-		const GLuint texture = m_texture;
-		glDeleteTextures(1, &texture);
-	}
-
-	// Move old to new.
-	m_texture		= std::exchange(right.m_texture, 0);
-	m_isSmooth		= std::exchange(right.m_isSmooth, false);
-	m_sRgb			= std::exchange(right.m_sRgb, false);
-	m_isRepeated	= std::exchange(right.m_isRepeated, false);
-	m_fboAttachment = std::exchange(right.m_fboAttachment, false);
-	return *this;
+	if(glIsTexture(id))
+		glDeleteTextures(1, &id);
 }
 
 ////////////////////////////////////////////////////////////
@@ -55,17 +21,17 @@ void Texture::setSmooth(bool smooth)
 	
 	m_isSmooth = smooth;
 
-	if(!m_texture)
+	if(!id)
 		return;
 	
-	glTextureParameteri(m_texture, GL_TEXTURE_MAG_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	glTextureParameteri(id, GL_TEXTURE_MAG_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
 	GLint param;
 	if(m_hasMipmap)
 		param = m_isSmooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR;
 	else
 		param = m_isSmooth ? GL_LINEAR : GL_NEAREST;
 	
-	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, param);
+	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, param);
 }
 
 
@@ -98,12 +64,12 @@ void Texture::setRepeated(bool repeated)
 	
 	m_isRepeated = repeated;
 
-	if(!m_texture)
+	if(!id)
 		return;
 		
 	GLint param =  m_isRepeated ? GL_REPEAT : GL_CLAMP_TO_EDGE;
-	glTextureParameteri(m_texture, GL_TEXTURE_WRAP_S, param);
-	glTextureParameteri(m_texture, GL_TEXTURE_WRAP_T, param);
+	glTextureParameteri(id, GL_TEXTURE_WRAP_S, param);
+	glTextureParameteri(id, GL_TEXTURE_WRAP_T, param);
 }
 
 
@@ -117,12 +83,12 @@ bool Texture::isRepeated() const
 ////////////////////////////////////////////////////////////
 bool Texture::generateMipmap()
 {
-	if (!m_texture)
+	if (!id)
 		return false;
 
-	glGenerateTextureMipmap(m_texture);
+	glGenerateTextureMipmap(id);
 	GLint param = m_isSmooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR;
-	glTextureParameteri(m_texture, GL_TEXTURE_MIN_FILTER, param);
+	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, param);
 
 	m_hasMipmap = true;
 
@@ -141,20 +107,13 @@ unsigned int Texture::getMaximumSize()
 ////////////////////////////////////////////////////////////
 void Texture::swap(Texture& right) noexcept
 {
-	std::swap(m_texture, right.m_texture);
+	std::swap(id, right.id);
 	std::swap(m_isSmooth, right.m_isSmooth);
 	std::swap(m_sRgb, right.m_sRgb);
 	std::swap(m_isRepeated, right.m_isRepeated);
 	std::swap(m_pixelsFlipped, right.m_pixelsFlipped);
 	std::swap(m_fboAttachment, right.m_fboAttachment);
 	std::swap(m_hasMipmap, right.m_hasMipmap);
-}
-
-
-////////////////////////////////////////////////////////////
-unsigned int Texture::getNativeHandle() const
-{
-	return m_texture;
 }
 
 ////////////////////////////////////////////////////////////

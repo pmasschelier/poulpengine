@@ -46,7 +46,7 @@ void Model::addTexture(std::shared_ptr<Texture> const& texture, std::string cons
 	checkTextureUnit(unit);
 #endif
 	textures[unit] = std::make_optional(std::make_pair(samplerName, texture));
-	texturesId[unit] = texture->getNativeHandle();
+	texturesId[unit] = texture->getID();
 }
 
 void Model::render(StaticBufferStorage &command) const
