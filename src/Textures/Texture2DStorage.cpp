@@ -1,12 +1,10 @@
+#include "Textures/Texture2DStorage.hpp"
 
-////////////////////////////////////////////////////////////
-template<Texture::Target T> requires is_2d_target<T>
-bool Texture2DStorage<T>::create(const glm::uvec2& size)
+namespace plp
 {
-	if(glIsTexture(id))
-		glDeleteTextures(1, &id);
-	glCreateTextures(T, 1, &id);
 
+bool Texture2DStorage::create(const glm::uvec2& size)
+{
     // Check if texture parameters are valid before creating it
     if ((size.x == 0) || (size.y == 0))
     {
@@ -45,39 +43,22 @@ bool Texture2DStorage<T>::create(const glm::uvec2& size)
 }
 
 ////////////////////////////////////////////////////////////
-template<Texture::Target T> requires is_2d_target<T>
-glm::uvec2 Texture2DStorage<T>::getSize() const
+void Texture2DStorage::updateWrapProperty()
+{
+	GLint param =  m_isRepeated ? GL_REPEAT : GL_CLAMP_TO_EDGE;
+	glTextureParameteri(id, GL_TEXTURE_WRAP_S, param);
+	glTextureParameteri(id, GL_TEXTURE_WRAP_T, param);
+}
+
+glm::uvec2 Texture2DStorage::getSize() const
 {
 	return m_size;
 }
 
-////////////////////////////////////////////////////////////
-template<Texture::Target T> requires is_2d_target<T>
-void Texture2DStorage<T>::swap(Texture2DStorage<T>& right) noexcept
+void Texture2DStorage::swap(Texture2DStorage& right) noexcept
 {
 	Texture::swap(right);
 	std::swap(m_size, right.m_size);
 }
 
-////////////////////////////////////////////////////////////
-template<Texture::Target T> requires is_2d_target<T>
-GLuint Texture2DStorage<T>::bind(GLuint unit, bool save) const
-{
-	GLint current{};
-	if(save) {
-		GLint current_unit;
-		glGetIntegerv(GL_ACTIVE_TEXTURE, &current_unit);
-		glActiveTexture(unit);
-		glGetIntegerv(T, &current);
-		glActiveTexture(current_unit);
-	}
-	glBindTextureUnit(unit, id);
-	return current;
-}
-
-////////////////////////////////////////////////////////////
-template<Texture::Target T> requires is_2d_target<T>
-void Texture2DStorage<T>::unbind(GLuint unit, GLuint resetValue) const
-{
-	glBindTextureUnit(unit, resetValue);
-}
+} // namespace plp

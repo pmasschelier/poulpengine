@@ -25,7 +25,7 @@ public:
 		DEPTH = GL_DEPTH
 	};
 
-private:
+public:
 
 	Framebuffer();
 
@@ -44,7 +44,19 @@ public:
 
 	bool clearStencilAndDepth(GLfloat depthValue, GLuint stencilValue);
 
+	static void bindReadBuffer(Framebuffer const& fb);
+
+	static void bindDrawBuffer(Framebuffer const& fb);
+
 	static GLuint getMaxColorAttachments();
+
+	static GLuint getMaxFramebufferWith();
+
+	static GLuint getMaxFramebufferHeight();
+
+	static GLuint getMaxFramebufferLayers();
+
+	static GLuint getMaxFramebufferSamples();
 
 private:
 

@@ -18,14 +18,14 @@ public:
 
 	static const std::size_t MAX_LIGHT_NUMBER = 32;
 
-	enum LightType {
+	enum LightType : std::uint32_t {
 		POINT,
 		DIRECTIONAL,
 		SPOT
 	};
 
 	struct Light {
-		uint32_t type;
+		LightType type;
 		// ATTENUATION
 		float constant = 1.f;
 		float linear = 0.f;

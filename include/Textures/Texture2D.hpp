@@ -12,9 +12,21 @@
 namespace plp
 {
 
-class Texture2D : public Texture2DStorage<Texture::TEXTURE_2D> {
+class Framebuffer;
+
+class Texture2D : public Texture2DStorage {
+
+private:
+
+	Texture2D(SizedInternalFormat format = RGB8);
 
 public:
+
+    [[nodiscard]] std::optional<Texture2D>
+	static createEmpty(glm::uvec2 const& size);
+
+	[[nodiscard]] std::optional<Texture2D>
+	static createDepthMap(glm::uvec2 const& size);
 
     ////////////////////////////////////////////////////////////
     /// \brief Load the texture from a file on disk
@@ -45,7 +57,8 @@ public:
     /// \see loadFromMemory, loadFromStream, loadFromImage
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromFile(const std::filesystem::path& filename, const IntRect& area = IntRect());
+    [[nodiscard]] std::optional<Texture2D>
+	static createFromFile(const std::filesystem::path& filename, const IntRect& area = IntRect());
 
     ////////////////////////////////////////////////////////////
     /// \brief Load the texture from a file in memory
@@ -77,7 +90,8 @@ public:
     /// \see loadFromFile, loadFromStream, loadFromImage
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromMemory(const void* data, std::size_t size, const IntRect& area = IntRect());
+    [[nodiscard]] std::optional<Texture2D>
+	static createFromMemory(const void* data, std::size_t size, const IntRect& area = IntRect());
 
     ////////////////////////////////////////////////////////////
     /// \brief Load the texture from a custom stream
@@ -108,7 +122,8 @@ public:
     /// \see loadFromFile, loadFromMemory, loadFromImage
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromStream(InputStream& stream, const IntRect& area = IntRect());
+    [[nodiscard]] std::optional<Texture2D>
+	static createFromStream(InputStream& stream, const IntRect& area = IntRect());
 
     ////////////////////////////////////////////////////////////
     /// \brief Load the texture from an image
@@ -132,7 +147,11 @@ public:
     /// \see loadFromFile, loadFromMemory
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] bool loadFromImage(const Image& image, const IntRect& area = IntRect());
+    [[nodiscard]] std::optional<Texture2D>
+	static createFromImage(const Image& image, const IntRect& area = IntRect());
+
+	[[nodiscard]] std::optional<Texture2D>
+	static createFromFramebuffer(Framebuffer const& fb, const Vector2u& size, const Vector2u& dest = Vector2u());
 
     ////////////////////////////////////////////////////////////
     /// \brief Copy the texture pixels to an image
@@ -278,7 +297,7 @@ public:
     /// \param dest   Coordinates of the destination position
     ///
     ////////////////////////////////////////////////////////////
-    void update(const Vector2u& size, const Vector2u& dest = Vector2u());
+    void update(Framebuffer const& fb, const Vector2u& size, const Vector2u& dest = Vector2u());
 
 };
 

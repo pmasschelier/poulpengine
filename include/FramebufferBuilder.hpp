@@ -5,6 +5,8 @@
 #include "Textures/Texture.hpp"
 #include "Utils.hpp"
 
+#include <glm/vec2.hpp>
+
 #include <optional>
 
 namespace plp
@@ -22,6 +24,9 @@ public:
 	void setStencilAttachment(std::shared_ptr<Texture> stencilTexture);
 
 	std::optional<Framebuffer> create(bool noWriteNoRead = false);
+
+	[[nodiscard]] std::optional<Framebuffer>
+	static createDepthMap(glm::uvec2 resolution);
 
 private:
 

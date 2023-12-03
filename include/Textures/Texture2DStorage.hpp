@@ -10,16 +10,19 @@
 namespace plp
 {
 
-template<Texture::Target T>
-class TextureBinder;
-
-template<Texture::Target T> requires is_2d_target<T>
 class Texture2DStorage : public Texture
 {
-	
-	friend TextureBinder<T>;
 
-public:
+protected:
+
+	////////////////////////////////////////////////////////////
+    /// \brief Default constructor
+    ///
+	/// Does nothing and can't be called from outside
+    ///
+    ////////////////////////////////////////////////////////////
+    Texture2DStorage(Texture::Target target, Texture::SizedInternalFormat format = RGB8)
+		: Texture(target, format) {}
 
     ////////////////////////////////////////////////////////////
     /// \brief Create the texture
@@ -32,6 +35,8 @@ public:
     ///
     ////////////////////////////////////////////////////////////
     [[nodiscard]] bool create(const glm::uvec2& size);
+
+public:
 
 	////////////////////////////////////////////////////////////
     /// \brief Return the size of the texture
@@ -47,22 +52,17 @@ public:
     /// \param right Instance to swap with
     ///
     ////////////////////////////////////////////////////////////
-	using Texture::swap;
-    void swap(Texture2DStorage<T>& right) noexcept;
+    void swap(Texture2DStorage& right) noexcept;
 
-private:
+protected:
 
-	GLuint bind(GLuint unit, bool save = false) const;
-
-	void unbind(GLuint unit, GLuint resetValue = 0) const;
+	void updateWrapProperty() override;
 
 protected:
 
     glm::uvec2 m_size; //!< Public texture size
 
 };
-
-#include "Texture2DStorage.inl"
 
 } // namespace plp
 

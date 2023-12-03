@@ -70,13 +70,12 @@ void Skybox::setCubemapTexture(std::shared_ptr<CubemapTexture> cubemapTex)
 
 bool Skybox::loadFromFiles(std::array<std::filesystem::path, 6> const& filenames)
 {
-	m_cubemapTex = std::make_shared<CubemapTexture>();
-    bool result = m_cubemapTex->loadFromFiles(filenames);
-    if(result) {
-        m_cubemapTex->setSmooth(true);
-        return true;
-    }
-    return false;
+    std::optional<CubemapTexture> result = m_cubemapTex->createFromFiles(filenames);
+    if(!result)
+		return false;
+	m_cubemapTex = std::make_shared<CubemapTexture>(std::move(result.value()));
+	m_cubemapTex->setSmooth(true);
+	return true;
 }
 
 void Skybox::render() const

@@ -46,10 +46,7 @@ int main(void)
 	program->outputProperties(std::cout);
 	program->outputInterface(std::cout);
 
-	auto craftingTex = std::make_shared<plp::Texture2D>();
-	if(!craftingTex->loadFromFile("resources/crafting_table.png")) {
-		return EXIT_FAILURE;
-	}
+	auto craftingTex = scene.loadTextureFromFile("table", "resources/crafting_table.png").value();
 	// craftingTex->setSmooth(true);
 
 	plp::RawModel cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create().value();

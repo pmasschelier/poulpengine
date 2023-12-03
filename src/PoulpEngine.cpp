@@ -8,6 +8,7 @@
 #if defined (__GNUG__) && !defined (__clang__)
 #include <stacktrace>
 #endif
+#include "Framebuffer.hpp"
 #include "Textures/Texture2D.hpp"
 
 namespace plp
@@ -121,11 +122,10 @@ void setWireframeMode(bool activate) {
 }
 
 bool screenshot(glm::uvec2 wsize, Image& screen) {
-	Texture2D tex;
-	if(!tex.create(wsize))
+	std::optional<Texture2D> tex = Texture2D::createFromFramebuffer(Framebuffer(), wsize);
+	if(!tex)
 		return false;
-	tex.update(wsize);
-	screen = tex.copyToImage();
+	screen = tex.value().copyToImage();
 	return true;
 }
 

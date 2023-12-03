@@ -36,7 +36,7 @@ float getSignedDistanceToPlane(vec4 plane, vec3 point)
 bool isOnForwardPlane(vec4 plane, AABB aabb) {
 	// Compute the projection interval radius of b onto L(t) = b.c + t * p.n
     const float r = dot(aabb.extent, abs(plane.xyz));
-    return getSignedDistanceToPlane(plane, aabb.center) >= 0;
+    return getSignedDistanceToPlane(plane, aabb.center) + r >= 0;
 }
 
 bool isInFrustum(AABB aabb, Frustum frustum) {

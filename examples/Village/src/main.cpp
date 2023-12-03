@@ -22,9 +22,9 @@ void update(GLFWwindow* window) {
 	keyboard.ack = true;
 }
 
-std::shared_ptr<plp::Model> createFloor();
-std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire();
-std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow();
+std::shared_ptr<plp::Model> createFloor(plp::SceneManager& scene);
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManager& scene);
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow(plp::SceneManager& scene);
 
 int main(void)
 {
@@ -77,13 +77,13 @@ int main(void)
 		.direction = glm::vec4(-1.f, -.7f, -0.5f, 0.f),
 	});
 
-	auto floor = scene.createSceneNode("plane", createFloor());
+	auto floor = scene.createSceneNode("plane", createFloor(scene));
 	floor->setScale({ 200.0, 1.0, 200.0 });
 
-	auto fire = createFire();
+	auto fire = createFire(scene);
 	scene.createSceneNode("fire", fire)->setPosition(FIRE_POS);
 
-	auto snow = createSnow();
+	auto snow = createSnow(scene);
 	scene.createSceneNode("snow", snow);
 
 	auto scheune = scene.loadSceneFromFile("resources/models/scheune_3ds/scheune.3ds").value();
@@ -143,7 +143,7 @@ int main(void)
 	return EXIT_SUCCESS;
 }
 
-std::shared_ptr<plp::Model> createFloor() {
+std::shared_ptr<plp::Model> createFloor(plp::SceneManager& scene) {
 	plp::ShaderBuilder builder;
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE));
 	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
@@ -151,36 +151,36 @@ std::shared_ptr<plp::Model> createFloor() {
 
 	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program);
 	
-	auto snow_tex = std::make_shared<plp::Texture2D>();
-	if(!snow_tex->loadFromFile("resources/textures/snow.png"))
+	auto snow_tex = scene.loadTextureFromFile("snow", "resources/textures/snow.png");
+	if(!snow_tex)
 		throw new std::runtime_error("snow.png couldn't be loaded.");
 	
-	auto pavement_tex = std::make_shared<plp::Texture2D>();
-	if(!pavement_tex->loadFromFile("resources/textures/pavement.jpg"))
+	auto pavement_tex = scene.loadTextureFromFile("pavement", "resources/textures/pavement.jpg");
+	if(!pavement_tex)
 		throw new std::runtime_error("pavement.png couldn't be loaded.");
 	
-	auto path_tex = std::make_shared<plp::Texture2D>();
-	if(!path_tex->loadFromFile("resources/textures/path.png"))
+	auto path_tex = scene.loadTextureFromFile("path", "resources/textures/path.png");
+	if(!path_tex)
 		throw new std::runtime_error("path.png couldn't be loaded.");
 
-	floor->addTexture(snow_tex, "snow", 0);
-	floor->addTexture(pavement_tex, "pavement", 1);
-	floor->addTexture(path_tex, "path", 2);
+	floor->addTexture(snow_tex.value(), "snow", 0);
+	floor->addTexture(pavement_tex.value(), "pavement", 1);
+	floor->addTexture(path_tex.value(), "path", 2);
 
 	return floor;
 }
 
-std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire() {
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManager& scene) {
 	using namespace plp;
 
-	auto fire_tex = std::make_shared<Texture2D>();
-	if(!fire_tex->loadFromFile("resources/textures/particles/fire.bmp"))
+	auto fire_tex = scene.loadTextureFromFile("fire", "resources/textures/particles/fire.bmp");
+	if(!fire_tex)
 		throw new std::runtime_error("fire.png couldn't be loaded.");
 
 	auto fire = std::make_shared<plp::TransformFeedbackParticleSystem>();
 	fire->init({
 		1000,
-		fire_tex,
+		fire_tex.value(),
 		{
 			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_update.vert" },
 			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_update.geom" }
@@ -219,21 +219,20 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire() {
 	fire->setParameter("generatedSizeRange", 0.3f);
 
 	fire->setRenderUniform("particlesColor", glm::vec3(0.83f, 0.435f, 0.0f));
-
 	return fire;
 }
 
-std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow() {
+std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow(plp::SceneManager& scene) {
 	using namespace plp;
 
-	auto snow_tex = std::make_shared<Texture2D>();
-	if(!snow_tex->loadFromFile("resources/textures/particles/snowflakes.bmp"))
+	auto snow_tex = scene.loadTextureFromFile("snowflakes", "resources/textures/particles/snowflakes.bmp");
+	if(!snow_tex)
 		throw new std::runtime_error("snowflakes.bmp couldn't be loaded.");
 
 	auto snow = std::make_shared<plp::TransformFeedbackParticleSystem>();
 	snow->init({
 		50'000,
-		snow_tex,
+		snow_tex.value(),
 		{
 			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_update.vert" },
 			{ ShaderObject::GEOMETRY, "resources/shaders/snow/snow_update.geom" }

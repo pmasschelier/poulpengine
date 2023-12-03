@@ -359,7 +359,7 @@ private:
 		Page(Page&&);
 
         GlyphTable       glyphs;     //!< Table mapping code points to their corresponding glyph
-        Texture2D        texture;    //!< Texture containing the pixels of the glyphs
+        std::unique_ptr<Texture2D> texture;    //!< Texture containing the pixels of the glyphs
         unsigned int     nextRow{3}; //!< Y position of the next new row in the texture
         std::vector<Row> rows;       //!< List containing the position of all the existing rows
     };

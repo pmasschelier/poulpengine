@@ -1,3 +1,4 @@
+#include "Framebuffer.hpp"
 #include "Textures/Texture2D.hpp"
 
 #include <cassert>
@@ -6,32 +7,57 @@
 
 namespace plp {
 
+Texture2D::Texture2D(SizedInternalFormat format) : Texture2DStorage(TEXTURE_2D, format)
+	{}
+
+std::optional<Texture2D>
+Texture2D::createEmpty(glm::uvec2 const& size)
+{
+	Texture2D texture;
+	if(!texture.create(size))
+	return texture;
+}
+
+std::optional<Texture2D>
+Texture2D::createDepthMap(glm::uvec2 const& size)
+{
+	Texture2D texture(DEPTH_COMPONENT32F);
+	if(!texture.create(size))
+	return texture;
+}
+
 ////////////////////////////////////////////////////////////
-bool Texture2D::loadFromFile(const std::filesystem::path& filename, const IntRect& area)
+std::optional<Texture2D> Texture2D::createFromFile(const std::filesystem::path& filename, const IntRect& area)
 {
     Image image;
-    return image.loadFromFile(filename) && loadFromImage(image, area);
+	if(!image.loadFromFile(filename))
+		return std::nullopt;
+    return createFromImage(image, area);
 }
 
 
 ////////////////////////////////////////////////////////////
-bool Texture2D::loadFromMemory(const void* data, std::size_t size, const IntRect& area)
+std::optional<Texture2D> Texture2D::createFromMemory(const void* data, std::size_t size, const IntRect& area)
 {
     Image image;
-    return image.loadFromMemory(data, size) && loadFromImage(image, area);
+	if(!image.loadFromMemory(data, size))
+		return std::nullopt;
+    return createFromImage(image, area);
 }
 
 
 ////////////////////////////////////////////////////////////
-bool Texture2D::loadFromStream(InputStream& stream, const IntRect& area)
+std::optional<Texture2D> Texture2D::createFromStream(InputStream& stream, const IntRect& area)
 {
     Image image;
-    return image.loadFromStream(stream) && loadFromImage(image, area);
+	if(!image.loadFromStream(stream))
+		return std::nullopt;
+    return createFromImage(image, area);
 }
 
 
 ////////////////////////////////////////////////////////////
-bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
+std::optional<Texture2D> Texture2D::createFromImage(const Image& image, const IntRect& area)
 {
     // Retrieve the image size
     int width = image.getSize().x;
@@ -39,15 +65,17 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
 
 	bool ret = false;
 
+	Texture2D texture;
+
     // Load the entire image if the source area is either empty or contains the whole image
     if (area.width == 0 || (area.height == 0) ||
         ((area.left <= 0) && (area.top <= 0) && (area.width >= width) && (area.height >= height)))
     {
         // Load the entire image
-		ret = create(image.getSize());
+		ret = texture.create(image.getSize());
         if (!ret)
-			return false;
-        update(image);
+			return std::nullopt;
+        texture.update(image);
     }
     else
     {
@@ -55,28 +83,43 @@ bool Texture2D::loadFromImage(const Image& image, const IntRect& area)
 
         // Adjust the rectangle to the size of the image
         IntRect rect = area;
-        if (rect.left < 0)
-            rect.left = 0;
-        if (rect.top < 0)
-            rect.top = 0;
-        if (rect.left + rect.width > width)
-            rect.width = width - rect.left;
-        if (rect.top + rect.height > height)
-            rect.height = height - rect.top;
+		rect.left = std::min(0, rect.left);
+		rect.top = std::min(0, rect.top);
+		rect.width = std::min(width - rect.left, rect.width);
+		rect.height = std::min(height - rect.top, rect.height);
 
         // Create the texture and upload the pixels
-		ret = create(Vector2u(rect.getSize()));
+		ret = texture.create(Vector2u(rect.getSize()));
         if (ret)
         {
-			glTextureSubImage2D(id, 0, rect.left, rect.top, rect.width, rect.height, GL_RGBA, GL_UNSIGNED_INT, image.getPixelsPtr());
+			glTextureSubImage2D(
+				texture.id,
+				0,
+				rect.left,
+				rect.top,
+				rect.width,
+				rect.height,
+				GL_RGBA,
+				GL_UNSIGNED_INT,
+				image.getPixelsPtr()
+			);
         }
     }
 
-	generateMipmap();
-	setSmooth(true);
-	setRepeated(true);
+	texture.generateMipmap();
+	texture.setSmooth(true);
+	texture.setRepeated(true);
 
-	return ret;
+	return texture;
+}
+
+std::optional<Texture2D> Texture2D::createFromFramebuffer(Framebuffer const& fb, const Vector2u& size, const Vector2u& dest)
+{
+	Texture2D texture;
+	if(!texture.create(size))
+		return std::nullopt;
+	texture.update(fb, size, dest);
+	return texture;
 }
 
 
@@ -173,13 +216,13 @@ void Texture2D::update(const Texture2D& texture, const Vector2u& dest)
 		return;
 	
 	glCopyImageSubData(
-		id, GL_TEXTURE_2D, 0, 0, 0, 0, 
-		id, GL_TEXTURE_2D, 0, dest.x, dest.y, 0,
+		id, TEXTURE_2D, 0, 0, 0, 0, 
+		id, TEXTURE_2D, 0, dest.x, dest.y, 0,
 		texture.getSize().x, texture.getSize().y, 1
 	);
 
 	// Set the parameters of this texture
-	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	updateSmoothProperty();
 	m_hasMipmap     = false;
 	m_pixelsFlipped = false;
 }
@@ -200,27 +243,25 @@ void Texture2D::update(const Image& image, const Vector2u& dest)
 }
 
 ////////////////////////////////////////////////////////////
-void Texture2D::update(const Vector2u& size, const Vector2u& dest)
+void Texture2D::update(Framebuffer const& fb, const Vector2u& size, const Vector2u& dest)
 {
     assert(dest.x + size.x <= m_size.x);
     assert(dest.y + size.y <= m_size.y);
 
-    if (id)
-    {
-        // Copy pixels from the back-buffer to the texture
-		glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT);
-        glCopyTextureSubImage2D(id,
-								0,
-								static_cast<GLint>(dest.x),
-								static_cast<GLint>(dest.y),
-								0,
-								0,
-								static_cast<GLsizei>(size.x),
-								static_cast<GLsizei>(size.y));
-        glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
-        m_hasMipmap     = false;
-        m_pixelsFlipped = true;
-    }
+	// Copy pixels from the back-buffer to the texture
+	Framebuffer::bindReadBuffer(fb);
+	glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT);
+	glCopyTextureSubImage2D(id,
+							0,
+							static_cast<GLint>(dest.x),
+							static_cast<GLint>(dest.y),
+							0,
+							0,
+							static_cast<GLsizei>(size.x),
+							static_cast<GLsizei>(size.y));
+	updateSmoothProperty();
+	m_hasMipmap     = false;
+	m_pixelsFlipped = true;
 }
 
 }

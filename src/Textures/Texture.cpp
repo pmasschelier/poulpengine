@@ -5,12 +5,27 @@
 
 namespace plp {
 
+Texture::Texture(Target target, SizedInternalFormat format)
+	: target(target), format(format)
+{
+	glCreateTextures(target, 1, &id);
+}
+
 ////////////////////////////////////////////////////////////
 Texture::~Texture()
 {
 	// Destroy the OpenGL texture
 	if(glIsTexture(id))
 		glDeleteTextures(1, &id);
+}
+
+void Texture::updateSmoothProperty()
+{
+	glTextureParameteri(id, GL_TEXTURE_MAG_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	GLint param = m_hasMipmap ? 
+		(m_isSmooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR) :
+		(m_isSmooth ? GL_LINEAR : GL_NEAREST);
+	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, param);
 }
 
 ////////////////////////////////////////////////////////////
@@ -23,15 +38,7 @@ void Texture::setSmooth(bool smooth)
 
 	if(!id)
 		return;
-	
-	glTextureParameteri(id, GL_TEXTURE_MAG_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
-	GLint param;
-	if(m_hasMipmap)
-		param = m_isSmooth ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR;
-	else
-		param = m_isSmooth ? GL_LINEAR : GL_NEAREST;
-	
-	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, param);
+	updateSmoothProperty();
 }
 
 
@@ -67,9 +74,7 @@ void Texture::setRepeated(bool repeated)
 	if(!id)
 		return;
 		
-	GLint param =  m_isRepeated ? GL_REPEAT : GL_CLAMP_TO_EDGE;
-	glTextureParameteri(id, GL_TEXTURE_WRAP_S, param);
-	glTextureParameteri(id, GL_TEXTURE_WRAP_T, param);
+	updateWrapProperty();
 }
 
 
@@ -120,6 +125,27 @@ void Texture::swap(Texture& right) noexcept
 void swap(Texture& left, Texture& right) noexcept
 {
 	left.swap(right);
+}
+
+////////////////////////////////////////////////////////////
+GLuint Texture::bind(GLuint unit, bool save) const
+{
+	GLint current{};
+	if(save) {
+		GLint current_unit;
+		glGetIntegerv(GL_ACTIVE_TEXTURE, &current_unit);
+		glActiveTexture(unit);
+		glGetIntegerv(target, &current);
+		glActiveTexture(current_unit);
+	}
+	glBindTextureUnit(unit, id);
+	return current;
+}
+
+////////////////////////////////////////////////////////////
+void Texture::unbind(GLuint unit, GLuint resetValue) const
+{
+	glBindTextureUnit(unit, resetValue);
 }
 
 }

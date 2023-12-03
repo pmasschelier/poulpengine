@@ -4,6 +4,10 @@
 namespace plp
 {
 
+CubemapTexture::CubemapTexture() :
+	Texture2DStorage(TEXTURE_CUBE_MAP, RGB8)
+{}
+
 /* 0x8515	GL_TEXTURE_CUBE_MAP_POSITIVE_X
  * 0x8516	GL_TEXTURE_CUBE_MAP_NEGATIVE_X
  * 0x8517	GL_TEXTURE_CUBE_MAP_POSITIVE_Y
@@ -12,85 +16,79 @@ namespace plp
  * 0x851A	GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
  */
 
-bool CubemapTexture::loadFromFiles(std::array<std::filesystem::path, 6> const& filenames)
+std::optional<CubemapTexture> CubemapTexture::createFromFiles(std::array<std::filesystem::path, 6> const& filenames)
 {
 	glm::uvec2 lastSize;
 	std::array<plp::Image, 6> images;
     for (unsigned int i = 0 ; i < 6 ; i++) {
         
         if(!images[i].loadFromFile(filenames[i], false))
-			return false;
+			return std::nullopt;
 		
 		if(i > 0 && lastSize != images[i].getSize()) {
             std::cerr << "Error while loading: " << filenames[i] << std::endl;
 			std::cerr << "Reason: all cubemap texture faces must have the same size." << std::endl;
-            return false;
+            return std::nullopt;
 		}
 
 		lastSize = images[i].getSize();
 
 	}
 
-	if(!create(lastSize))
-		return false;
+	CubemapTexture texture;
+	if(!texture.create(lastSize))
+		return std::nullopt;
 
     for (unsigned int i = 0 ; i < 6 ; i++) {
 		glTextureSubImage3D(
-			id, 0, 0, 0,
-			i,
+			texture.id,
+			0, 0, 0, i,
 			lastSize.x, lastSize.y, 1,
 			GL_RGBA, GL_UNSIGNED_BYTE,
 			images[i].getPixelsPtr()
 		);
 	}
 	
-	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
-	m_hasMipmap = false;
-    
-    glTextureParameteri(id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(id, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+	texture.setSmooth(true);
+	texture.setRepeated(false);
 
-    return true;
+    return texture;
 }
 
-bool CubemapTexture::loadFromTileMap(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index, std::filesystem::path const& filename)
+std::optional<CubemapTexture> CubemapTexture::createFromTileMap(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index, std::filesystem::path const& filename)
 {
     plp::Image image, tile;
 
     if(!image.loadFromFile(filename))
-        return false;
+        return std::nullopt;
 
     unsigned uX(image.getSize().x/widthTex), 
         uY(image.getSize().y/heightTex);
 	
-	if(!create({uX, uY}))
-		return false;
+	CubemapTexture texture;
+	if(!texture.create({uX, uY}))
+		return std::nullopt;
     
     for (unsigned int i = 0 ; i < index.size() ; i++) {
         unsigned posXonTex = index[i] % widthTex;
         unsigned posYonTex = index[i] / widthTex;
 
         if(!tile.copy(image, {}, plp::IntRect({posXonTex*uX, posYonTex*uY}, {uX, uY}), true))
-			return false;
+			return std::nullopt;
 
 		glTextureSubImage3D(
-			id, 0, 0, 0, 
+			texture.id, 0, 0, 0, 
 			i,
 			tile.getSize().x, tile.getSize().y, 1,
 			GL_RGBA, GL_UNSIGNED_BYTE,
 			tile.getPixelsPtr()
 		);
     }
+	
+	texture.setSmooth(true);
+	texture.setRepeated(false);
 
-	glTextureParameteri(id, GL_TEXTURE_MIN_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
-	m_hasMipmap = false;
-
-    glTextureParameteri(id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(id, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-
-    return true;
+    return texture;
 }
 
 } // namespace plp

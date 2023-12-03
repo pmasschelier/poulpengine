@@ -87,6 +87,12 @@ public:
 		RGBA16UI = GL_RGBA16UI,
 		RGBA32I = GL_RGBA32I,
 		RGBA32UI = GL_RGBA32UI,
+		DEPTH_COMPONENT32F = GL_DEPTH_COMPONENT32F,
+		DEPTH_COMPONENT24 = GL_DEPTH_COMPONENT24,
+		DEPTH_COMPONENT16 = GL_DEPTH_COMPONENT16,
+		DEPTH32F_STENCIL8 = GL_DEPTH32F_STENCIL8,
+		DEPTH24_STENCIL8 = GL_DEPTH24_STENCIL8,
+		STENCIL_INDEX8 = GL_STENCIL_INDEX8
 	};
 
 protected:
@@ -97,7 +103,7 @@ protected:
 	/// Does nothing and can't be called from outside
     ///
     ////////////////////////////////////////////////////////////
-    Texture(SizedInternalFormat format = RGB8) : format(format) {}
+    Texture(Target target, SizedInternalFormat format);
 
 public:
 
@@ -239,15 +245,13 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard]] bool generateMipmap();
 
-	GLuint bind(GLuint unit, bool save) const;
-
     ////////////////////////////////////////////////////////////
     /// \brief Swap the contents of this texture with those of another
     ///
     /// \param right Instance to swap with
     ///
     ////////////////////////////////////////////////////////////
-    virtual void swap(Texture& right) noexcept;
+    void swap(Texture& right) noexcept;
 
     ////////////////////////////////////////////////////////////
     /// \brief Get the maximum texture size allowed
@@ -261,7 +265,15 @@ public:
     ////////////////////////////////////////////////////////////
     static unsigned int getMaximumSize();
 
+	GLuint bind(GLuint unit, bool save = false) const;
+
+	void unbind(GLuint unit, GLuint resetValue) const;
+
 protected:
+
+	virtual void updateWrapProperty() = 0;
+
+	void updateSmoothProperty();
 
     bool          m_isSmooth{};      //!< Status of the smooth filter
     bool          m_sRgb{};          //!< Should the texture source be converted from sRGB?
@@ -269,12 +281,13 @@ protected:
     mutable bool  m_pixelsFlipped{}; //!< To work around the inconsistency in Y orientation
     bool          m_fboAttachment{}; //!< Is this texture owned by a framebuffer object?
     bool          m_hasMipmap{};     //!< Has the mipmap been generated?
+	Target target;
 	SizedInternalFormat format;
 
 };
 
 template<Texture::Target T>
-constexpr bool is_2d_target = T == Texture::TEXTURE_2D || T == Texture::TEXTURE_1D_ARRAY || T == Texture::TEXTURE_RECTANGLE;
+constexpr bool is_2d_target = T == Texture::TEXTURE_2D || T == Texture::TEXTURE_1D_ARRAY || T == Texture::TEXTURE_CUBE_MAP || T == Texture::TEXTURE_RECTANGLE;
 
 /* 
 template<GLenum T>

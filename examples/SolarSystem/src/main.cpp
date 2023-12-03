@@ -110,8 +110,7 @@ int main(void)
 	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
 	sun->setScale(glm::vec3(kSizeSun));
 
-	auto sun_tex = std::make_shared<plp::Texture2D>();
-	sun_tex->loadFromFile("resources/textures/2k_sun.jpg");
+	auto sun_tex = scene.loadTextureFromFile("sun", "resources/textures/2k_sun.jpg").value();
 	sunModel->addTexture(sun_tex, "sunTexture");
 
 	////////////////////	EARTH		////////////////////
@@ -124,12 +123,10 @@ int main(void)
 	auto [earth, earthModel] = scene.createSceneNode("earth", sphere, earth_shader).value();
 	earth->setScale(glm::vec3(kSizeEarth));
 
-	auto earth_day = std::make_shared<plp::Texture2D>();
-	earth_day->loadFromFile("resources/textures/2k_earth_daymap.jpg");
+	auto earth_day = scene.loadTextureFromFile("earthday", "resources/textures/2k_earth_daymap.jpg").value();
 	earthModel->addTexture(earth_day, "dayTexture", 0);
 
-	auto earth_night = std::make_shared<plp::Texture2D>();
-	earth_night->loadFromFile("resources/textures/2k_earth_nightmap.jpg");
+	auto earth_night = scene.loadTextureFromFile("earthnight", "resources/textures/2k_earth_nightmap.jpg").value();
 	earthModel->addTexture(earth_night, "nightTexture", 1);
 
 	constexpr double earth_angle = glm::radians(23.5);
@@ -145,8 +142,7 @@ int main(void)
 	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();
 	moon->setScale(glm::vec3(kSizeMoon));
 
-	auto moon_tex = std::make_shared<plp::Texture2D>();
-	moon_tex->loadFromFile("resources/textures/2k_moon.jpg");
+	auto moon_tex = scene.loadTextureFromFile("moon", "resources/textures/2k_moon.jpg").value();
 	moonModel->addTexture(moon_tex);
 
 	////////////////////	EARTH CENTER	////////////////////

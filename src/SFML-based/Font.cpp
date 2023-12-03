@@ -490,7 +490,7 @@ float Font::getUnderlineThickness(unsigned int characterSize) const
 ////////////////////////////////////////////////////////////
 const Texture2D& Font::getTexture(unsigned int characterSize) const
 {
-    return loadPage(characterSize).texture;
+    return *loadPage(characterSize).texture;
 }
 
 ////////////////////////////////////////////////////////////
@@ -502,7 +502,7 @@ void Font::setSmooth(bool smooth)
 
         for (auto& [key, page] : m_pages)
         {
-            page.texture.setSmooth(m_isSmooth);
+            page.texture->setSmooth(m_isSmooth);
         }
     }
 }
@@ -713,7 +713,7 @@ Glyph Font::loadGlyph(std::uint32_t codePoint, unsigned int characterSize, bool 
         const unsigned int y = static_cast<unsigned int>(glyph.textureRect.top) - padding;
         const unsigned int w = static_cast<unsigned int>(glyph.textureRect.width) + 2 * padding;
         const unsigned int h = static_cast<unsigned int>(glyph.textureRect.height) + 2 * padding;
-        page.texture.update(m_pixelBuffer.data(), {w, h}, {x, y});
+        page.texture->update(m_pixelBuffer.data(), {w, h}, {x, y});
     }
 
     // Delete the FT glyph
@@ -739,7 +739,7 @@ IntRect Font::findGlyphRect(Page& page, const Vector2u& size) const
             continue;
 
         // Check if there's enough horizontal space left in the row
-        if (size.x > page.texture.getSize().x - it->width)
+        if (size.x > page.texture->getSize().x - it->width)
             continue;
 
         // Make sure that this new row is the best found so far
@@ -755,23 +755,23 @@ IntRect Font::findGlyphRect(Page& page, const Vector2u& size) const
     if (!row)
     {
         const unsigned int rowHeight = size.y + size.y / 10;
-        while ((page.nextRow + rowHeight >= page.texture.getSize().y) || (size.x >= page.texture.getSize().x))
+        while ((page.nextRow + rowHeight >= page.texture->getSize().y) || (size.x >= page.texture->getSize().x))
         {
             // Not enough space: resize the texture if possible
-            const Vector2u textureSize = page.texture.getSize();
+            const Vector2u textureSize = page.texture->getSize();
             if ((textureSize.x * 2 <= Texture::getMaximumSize()) && (textureSize.y * 2 <= Texture::getMaximumSize()))
             {
                 // Make the texture 2 times bigger
-                Texture2D newTexture;
-                if (!newTexture.create(textureSize * 2u))
+                std::optional<Texture2D> res = Texture2D::createEmpty(textureSize * 2u);
+                if (!res)
                 {
                     err() << "Failed to create new page texture" << std::endl;
                     return IntRect({0, 0}, {2, 2});
                 }
-
+				Texture2D newTexture = std::move(res.value());
                 newTexture.setSmooth(m_isSmooth);
-                newTexture.update(page.texture);
-                page.texture.swap(newTexture);
+                newTexture.update(*page.texture);
+                page.texture->swap(newTexture);
             }
             else
             {
@@ -851,14 +851,15 @@ Font::Page::Page(bool smooth)
     for (unsigned int x = 0; x < 2; ++x)
         for (unsigned int y = 0; y < 2; ++y)
             image.setPixel({x, y}, ByteColor::White);
-
+	
     // Create the texture
-    if (!texture.loadFromImage(image))
+	std::optional<Texture2D> res = Texture2D::createFromImage(image);
+    if (!res)
     {
         err() << "Failed to load font page texture" << std::endl;
     }
-
-    texture.setSmooth(smooth);
+	texture = std::make_unique<Texture2D>(std::move(res.value()));
+    texture->setSmooth(smooth);
 }
 
 Font::Page::Page(Page&& other) :

@@ -32,23 +32,19 @@ Opt<SceneNode> SceneManager::loadSceneFromFile(std::filesystem::path const &path
 
 Opt<Texture2D> SceneManager::loadTextureFromFile(std::string const &name, std::filesystem::path const &filename)
 {
-	auto [it, occured] = textures.emplace(name, std::make_shared<Texture2D>());
+	auto [it, occured] = textures.emplace(name, nullptr);
 	if (!occured)
 	{
 		std::cerr << "A texture with the name " << name << "already exists" << std::endl;
 		return std::nullopt;
 	}
-	Image img;
-	if (!img.loadFromFile(filename))
+	std::optional<Texture2D> texture = Texture2D::createFromFile(filename);
+	if (!texture)
 	{
-		std::cerr << "Error while loading: " << filename << " from Disk to RAM" << std::endl;
+		std::cerr << "Error while loading: " << filename << std::endl;
 		goto fail;
 	}
-	if (!it->second->loadFromImage(img))
-	{
-		std::cerr << "Error while loading: " << filename << " from RAM to VRAM" << std::endl;
-		goto fail;
-	}
+	it->second = std::make_shared<Texture2D>(std::move(texture.value()));
 	return it->second;
 fail:
 	textures.erase(it);
