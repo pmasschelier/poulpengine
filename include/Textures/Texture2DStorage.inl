@@ -30,8 +30,7 @@ bool Texture2DStorage<T>::create(const glm::uvec2& size)
     m_fboAttachment = false;
 
     // Initialize the texture
-	GLenum internalFormat = Texture::isSrgb() ? GL_SRGB8_ALPHA8 : GL_RGBA8;
-	glTextureStorage2D(id, 1, internalFormat, m_size.x, m_size.y);
+	glTextureStorage2D(id, 1, format, m_size.x, m_size.y);
 
 	GLint wrap = Texture::isRepeated() ? GL_REPEAT : GL_CLAMP_TO_EDGE;
 	GLint filter = Texture::isSmooth() ? GL_LINEAR : GL_NEAREST;
