@@ -1,7 +1,7 @@
 #ifndef TRANSFORMBUFFER_HPP
 #define TRANSFORMBUFFER_HPP
 
-#include "MappedBufferStorage.hpp"
+#include "DynamicStorage.hpp"
 #include "SceneNode.hpp"
 #include "TransformData.hpp"
 
@@ -12,6 +12,12 @@ namespace plp
 
 class TransformBuffer
 {
+
+	struct Command {
+		DrawIndirectCommand command;
+		glm::vec3 center;
+		glm::vec3 extent;
+	};
 
 public:
 
@@ -38,20 +44,15 @@ public:
 
 protected:
 
-	void createNewBuffers();
+	// void createNewBuffers();
 
 private:
 
 	static constexpr unsigned int INITIAL_NODE_CAPACITY = 128;
-	unsigned int nodeCapacity = INITIAL_NODE_CAPACITY;
-	std::uint32_t nodeCount = 0;
+	DynamicStorage<GlobalTransformData> transforms;
+	DynamicStorage<Command> commands;
 
-	std::list<std::pair<std::uint16_t, std::uint16_t>> freeBlocks;
-	
-	std::shared_ptr<MappedBufferStorage<GlobalTransformData[]>> globalTransforms;
 	std::vector<bool> shouldUpdateTransform;
-
-	std::unique_ptr<TransformFeedbackModel> cullingModel;
 };
 
 } // namespace plp

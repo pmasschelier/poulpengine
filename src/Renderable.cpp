@@ -120,27 +120,26 @@ void Renderable::render(const std::uint32_t queries, QueryData* data) const {
 }
 
 
-StaticBufferStorage Renderable::createIndirectRenderingCommand() const
+DrawIndirectCommand Renderable::createIndirectRenderingCommand() const
 {
+	DrawIndirectCommand command;
 	if(rawmodel->hasElementBuffer()) {
-		DrawElementsIndirectCommand command {
+		command = DrawElementsIndirectCommand {
 			rawmodel->getNbVerticesToDraw(),
 			instanceCount,
 			rawmodel->getFirstVertex(),
 			0,
 			baseInstance
 		};
-		StaticBufferStorage buffer(std::as_bytes(std::span(&command, 1)));
-		return buffer;
+		return command;
 	}
-	DrawArraysIndirectCommand command {
+	command = DrawArraysIndirectCommand {
 		rawmodel->getNbVerticesToDraw(),
 		instanceCount,
 		rawmodel->getFirstVertex(),
 		baseInstance
 	};
-	StaticBufferStorage buffer(std::as_bytes(std::span(&command, 1)));
-	return buffer;	
+	return command;
 }
 
 } // namespace plp

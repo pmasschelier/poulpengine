@@ -57,7 +57,7 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 		std::cout << p.name << " align = " << baseAlignement << " offset = " << p.offset << " end = " << offset << std::endl;
 	}
 
-	params_ubo = std::make_unique<MappedBufferStorage<std::byte[], BUFFER_WRITE_COHERENT>>(offset);
+	params_ubo = std::make_unique<MappedBufferStorage<>>(offset);
 	params_ubo->map();
 
 	ShaderBuilder builder;

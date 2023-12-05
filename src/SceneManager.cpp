@@ -194,11 +194,12 @@ void SceneManager::render(bool frustumCulling)
 			continue;
 		}
 
-		StaticBufferStorage command = instanced.model->createIndirectRenderingCommand();
+		DrawIndirectCommand command = instanced.model->createIndirectRenderingCommand();
+		StaticBufferStorage command_buffer(std::as_bytes(std::span(&command, 1)));
 
 		transforms.cullTransforms(
 			instanced.transforms,
-			command,
+			command_buffer,
 			offsetof(DrawElementsIndirectCommand, instanceCount),
 			instanced.model->getRawModel().getCenterAABB(), 
 			instanced.model->getRawModel().getExtentAABB(),
@@ -208,7 +209,7 @@ void SceneManager::render(bool frustumCulling)
 
 		const std::size_t size = sizeof(GlobalTransformData);
 		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, instanced.baseInstance * size, instanced.instanceCount * size);
-		instanced.model->render(command);
+		instanced.model->render(command_buffer);
 	}
 	if (skybox)
 		skybox->render();

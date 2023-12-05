@@ -17,7 +17,6 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
     m_ratio(ratio),
     m_nearClipping(nearClipping),
     m_farClipping(farClipping),
-	ubo(sizeof(CameraUniformData)),
 	mappedUBO(ubo.map())
 {
 	position = pos;
@@ -134,7 +133,7 @@ glm::mat4 Camera::move(glm::vec3 const& displacement) {
 }
 
 glm::mat4 Camera::move(Movement movement, float elaspedTimeSec) {
-	glm::vec3 displacement;
+	glm::vec3 displacement{};
 	if(movement & LEFT)		displacement -= m_right 	* m_speed * elaspedTimeSec;
 	if(movement & RIGHT) 	displacement += m_right 	* m_speed * elaspedTimeSec;
 	if(movement & UP) 		displacement += m_up 		* m_speed * elaspedTimeSec;

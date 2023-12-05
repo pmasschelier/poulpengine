@@ -6,8 +6,7 @@
 namespace plp
 {
 
-LightManager::LightManager() : 
-	ubo(sizeof(LightsUniformData)),
+LightManager::LightManager() :
 	mappedUBO(ubo.map())
 {
 	ubo.bind<UNIFORM_BUFFER>(ShaderProgram::LIGHTS);

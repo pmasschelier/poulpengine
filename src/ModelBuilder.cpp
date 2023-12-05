@@ -188,7 +188,7 @@ std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &
 	return model;
 }
 
-std::optional<InstancedModel>
+/* std::optional<InstancedModel>
 ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount, bool enableFrustumCulling)
 {
 	const std::size_t instancedBufferSize = instanceCount * (swapBufferCount + 1) * sizeof(InstancedModel::TransformData);
@@ -229,7 +229,7 @@ ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int
 
 	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM), culledBuffer);
 	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), instanceCount, swapBufferCount);
-}
+} */
 
 /* std::optional<RawModel> RawModelBuilder::create(
 	std::size_t nbVerticesToDraw,

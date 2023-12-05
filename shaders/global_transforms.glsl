@@ -6,7 +6,7 @@ struct GlobalTransform {
 	mat4 inversedTransposedModel;
 };
 
-layout(std140, binding = 0) buffer GlobalTransforms {
+layout(std140, binding = 0) readonly buffer GlobalTransforms {
 	GlobalTransform nodes[];
 };
 

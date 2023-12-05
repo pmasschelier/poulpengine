@@ -9,9 +9,11 @@
 namespace plp
 {
 
-TransformBuffer::TransformBuffer()
+TransformBuffer::TransformBuffer() :
+	transforms(INITIAL_NODE_CAPACITY),
+	commands(INITIAL_NODE_CAPACITY)
 {
-	createNewBuffers();
+	// createNewBuffers();
 	
 	/* const std::vector<Attribute> attributes = {
 		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL},
@@ -30,27 +32,10 @@ TransformBuffer::TransformBuffer()
 	cullingModel = std::make_unique<TransformFeedbackModel>(builder.create(), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM)); */
 }
 
-void TransformBuffer::createNewBuffers()
-{
-	auto nextBuffer = std::make_shared<MappedBufferStorage<GlobalTransformData[]>>(nodeCapacity * sizeof(GlobalTransformData));
-	shouldUpdateTransform.resize(nodeCapacity, true);
-	
-	if(globalTransforms)
-		nextBuffer->copy(*globalTransforms);
-	globalTransforms.swap(nextBuffer);
-	globalTransforms->bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS);
-}
-
 std::uint32_t TransformBuffer::addTransform(std::uint32_t count)
 {
-	if (nodeCount + count > nodeCapacity)
-	{
-		while (nodeCount + count > nodeCapacity)
-			nodeCapacity <<= 1;
-		createNewBuffers();
-	}
-	std::uint32_t first = nodeCount;
-	nodeCount += count;
+	std::uint32_t first = transforms.create(count);
+	shouldUpdateTransform.resize(transforms.getCapacity(), true);
 	return first;
 }
 
@@ -62,7 +47,7 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 	if(!shouldUpdateTransform[node.getTransformId()])
 		return false;
 	
-	auto &mappedBuffer = globalTransforms->map();
+	auto &mappedBuffer = transforms.map();
 	GlobalTransformData &data = mappedBuffer[node.getTransformId()];
 	data.model = node.getGlobalTransformMatrix();
 	data.inversedTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
@@ -72,15 +57,10 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 	return true;
 }
 
-const StaticBufferStorage& TransformBuffer::getBuffer() const
-{
-	return *globalTransforms;
-}
-
 void TransformBuffer::bind(std::uint32_t baseInstance, std::uint32_t instanceCount) const
 {
 	const std::size_t size = sizeof(GlobalTransformData);
-	globalTransforms->bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, baseInstance * size, instanceCount * size);
+	transforms.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, baseInstance * size, instanceCount * size);
 }
 
 void TransformBuffer::cullTransforms(

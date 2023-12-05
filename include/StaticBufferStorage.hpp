@@ -76,6 +76,7 @@ constexpr bool flags_allow_mapping =
 	(FLAGS & MAP_WRITE_BIT || !(FLAGS & MAP_FLUSH_EXPLICIT_BIT));
 
 template <std::uint16_t FLAGS> constexpr bool flags_allow_writing = FLAGS & MAP_WRITE_BIT;
+template <std::uint16_t FLAGS> constexpr bool flags_allow_reading = FLAGS & MAP_READ_BIT;
 
 class RawModel;
 
@@ -153,7 +154,7 @@ public:
 	}
 
 	void copy(StaticBufferStorage const& other) {
-		glCopyBufferSubData(other.id, id, 0, 0, std::min(sizeBytes, other.sizeBytes));
+		glCopyNamedBufferSubData(other.id, id, 0, 0, std::min(sizeBytes, other.sizeBytes));
 	}
 
 	GLuint getID() const

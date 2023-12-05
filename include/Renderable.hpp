@@ -16,6 +16,8 @@
 namespace plp
 {
 
+using DrawIndirectCommand = std::variant<DrawArraysIndirectCommand, DrawElementsIndirectCommand>;
+
 class Renderable
 {
 	
@@ -69,7 +71,7 @@ public:
 
 	virtual void render(const std::uint32_t queries, QueryData* data) const;
 
-	StaticBufferStorage createIndirectRenderingCommand() const;
+	DrawIndirectCommand createIndirectRenderingCommand() const;
 
 protected:
 
