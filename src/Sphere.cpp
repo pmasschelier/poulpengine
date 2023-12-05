@@ -132,6 +132,7 @@ ModelBuilder createTexturedSphere(unsigned short meridians, unsigned short paral
 	builder.addBuffer(std::span(vertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
 	builder.addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
 	builder.setElementBuffer(std::span(elements));
+	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
 
 	return builder;
 }

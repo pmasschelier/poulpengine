@@ -32,6 +32,9 @@ TransformBuffer::TransformBuffer() :
 	cullingModel = std::make_unique<TransformFeedbackModel>(builder.create(), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM)); */
 }
 
+/* std::pair<std::uint32_t, std::uint32_t>
+TransformBuffer::addInstance(std::uint32_t count); */
+
 std::uint32_t TransformBuffer::addTransform(std::uint32_t count)
 {
 	std::uint32_t first = transforms.create(count);

@@ -49,8 +49,14 @@ const static float kRadOrbitEarth = 10;
 const static float kRadOrbitMoon = 2;
 const static float kRadOrbitAsteroid = 200;
 
+#include <variant>
+#include "DrawIndirectCommand.hpp"
+
 int main(void)
 {
+
+	std::cout << "Sizeof DrawElementsIndirectCommand: " << sizeof(plp::DrawElementsIndirectCommand) << std::endl;
+	std::cout << "Sizeof variant: " << sizeof(std::variant<plp::DrawElementsIndirectCommand, plp::DrawArraysIndirectCommand>) << std::endl;
 	constexpr glm::ivec2 WSIZE(800, 800);
 	GLFWwindow* window = glfw_init("Teapot and skybox", WSIZE);
 	glfwMaximizeWindow(window);
