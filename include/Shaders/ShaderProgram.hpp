@@ -38,7 +38,9 @@ public:
 	enum ShaderStorageBindingPoint
 	{
 		GLOBAL_TRANSFORMS,
-		LOCAL_TRANSFORMS
+		LOCAL_TRANSFORMS,
+		COMMANDS,
+		INSTANCES
 	};
 
 protected:

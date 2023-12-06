@@ -103,7 +103,7 @@ int main(void)
 
 	auto sphere = std::make_shared<plp::RawModel>(plp::Sphere::createTexturedSphere(100, 100).create().value());
 
-	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderBuilder::createShaderFromFile(
+	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderObject::createFromFile(
 		plp::ShaderObject::VERTEX,
 		"resources/shaders/sphere.vert"
 	).value());

@@ -84,6 +84,47 @@ void ShaderObject::outputProperties(std::ostream& out) const
 	printGLShaderParam(id, out, STR_KEY_VALUE(GL_SPIR_V_BINARY), GL_BOOL);
 }
 
+std::optional<ShaderObject>
+ShaderObject::createFromFile(Type shaderType, std::filesystem::path const &path)
+{
+	auto content = readFile(path);
+	if(!content) {
+		std::cerr << "Error: Failed to read " << path << std::endl;
+		return std::nullopt;
+	}
+	return createFromMemory(shaderType, path, content.value());
+}
+
+std::optional<ShaderObject> ShaderObject::createFromMemory(
+	Type shaderType, std::string const &name, std::string_view const &source
+)
+{
+	ShaderObject shader(shaderType);
+	shader.filename = name;
+
+	const char *sourcePointer =
+		source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
+	glShaderSource(shader.id, 1, &sourcePointer, NULL); // shader id, count, string, length
+
+#ifndef NDEBUG
+	std::cout << "Compiling shader object n°" << shader.id << "(" << name << ")" << std::endl;
+#endif
+	if (GLEW_ARB_shading_language_include)
+		glCompileShaderIncludeARB(shader.id, 0, nullptr, nullptr);
+	else
+		glCompileShader(shader.id);
+
+	// Vérifie le vertex shader
+	GLint result = shader.isCompiled();
+
+	if (!result)
+	{
+		shader.outputInfoLog(std::cerr);
+		return std::nullopt;
+	}
+	return shader;
+}
+
 
 #undef STR_KEY_VALUE
 

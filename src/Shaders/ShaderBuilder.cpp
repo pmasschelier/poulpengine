@@ -96,7 +96,7 @@ std::shared_ptr<ShaderObject> ShaderBuilder::getCommonShader(CommonShaderSource 
 	if (!common_shaders.at(num))
 	{
 		const auto &[type, name, source] = getSource(num);
-		auto shader = createShaderFromMemory(type, name, source);
+		auto shader = ShaderObject::createFromMemory(type, name, source);
 		assert(shader);
 		if (!shader)
 		{
@@ -178,12 +178,20 @@ Opt<ShaderProgram> ShaderBuilder::createStandaloneShaderFromFile(ShaderObject::T
 	return program;
 }
 
-std::optional<ShaderObject> ShaderBuilder::createShaderFromFile(ShaderObject::Type shaderType,
-																std::filesystem::path const &filename)
+std::optional<ComputeShader> ShaderBuilder::createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable)
 {
-	return readFile(filename).and_then([shaderType, filename](std::string const &source) {
-		return createShaderFromMemory(shaderType, filename, source);
-	});
+	auto content = readFile(filename);
+	if(!content)
+		return std::nullopt;
+	return std::optional<ComputeShader>();
+}
+
+/* std::optional<ShaderObject> ShaderBuilder::createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
+{
+	auto content = readFile(filename);
+	if(!content)
+		return std::nullopt;
+	return createShaderFromMemory(shaderType, filename, content.value());
 }
 
 std::optional<ShaderObject> ShaderBuilder::createShaderFromMemory(ShaderObject::Type shaderType,
@@ -214,11 +222,11 @@ std::optional<ShaderObject> ShaderBuilder::createShaderFromMemory(ShaderObject::
 		return std::nullopt;
 	}
 	return shader;
-}
+} */
 
 Opt<ShaderObject> ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
 {
-	auto shader = createShaderFromFile(shaderType, filename);
+	auto shader = ShaderObject::createFromFile(shaderType, filename);
 	if (!shader)
 		return std::nullopt;
 	auto shared_shader = std::make_shared<ShaderObject>(std::move(shader.value()));
@@ -230,7 +238,7 @@ Opt<ShaderObject> ShaderBuilder::addFile(ShaderObject::Type shaderType, std::fil
 Opt<ShaderObject> ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &name,
 										   std::string_view const &source)
 {
-	auto shader = createShaderFromMemory(shaderType, name, source);
+	auto shader = ShaderObject::createFromMemory(shaderType, name, source);
 	if (!shader)
 		return std::nullopt;
 

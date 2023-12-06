@@ -10,8 +10,9 @@ namespace plp
 {
 
 TransformBuffer::TransformBuffer() :
-	transforms(INITIAL_NODE_CAPACITY),
-	commands(INITIAL_NODE_CAPACITY)
+	models(INITIAL_NODE_CAPACITY),
+	commands(INITIAL_NODE_CAPACITY),
+	instances(INITIAL_NODE_CAPACITY)
 {
 	// createNewBuffers();
 	
@@ -32,13 +33,36 @@ TransformBuffer::TransformBuffer() :
 	cullingModel = std::make_unique<TransformFeedbackModel>(builder.create(), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM)); */
 }
 
-/* std::pair<std::uint32_t, std::uint32_t>
-TransformBuffer::addInstance(std::uint32_t count); */
+std::uint32_t TransformBuffer::addInstance(
+	DrawIndirectCommand const& command,
+	std::uint32_t count,
+	glm::vec3 center,
+	glm::vec3 extent,
+	bool caster,
+	bool receiver
+)
+{
+	std::uint32_t commandIndex = commands.create(1);
+	auto& command_ref = commands.map()[commandIndex];
+	command_ref.command = command;
+	command_ref.center = center;
+	command_ref.extent = extent;
+	std::uint32_t transformIndex = addTransform(count);
+	std::uint32_t baseInstance = instances.create(1);
+	auto& instanceBuffer = instances.map();
+	for(int i = 0; i < count; i++) {
+		auto& instanceRef = instanceBuffer[baseInstance + i];
+		instanceRef.transformIndex = transformIndex;
+		instanceRef.commandIndex = commandIndex;
+		instanceRef.status = (Instance::CASTER * caster) | (Instance::RECEIVER * receiver);
+	}
+	return transformIndex;
+}
 
 std::uint32_t TransformBuffer::addTransform(std::uint32_t count)
 {
-	std::uint32_t first = transforms.create(count);
-	shouldUpdateTransform.resize(transforms.getCapacity(), true);
+	std::uint32_t first = models.create(count);
+	shouldUpdateTransform.resize(models.getCapacity(), true);
 	return first;
 }
 
@@ -50,10 +74,9 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 	if(!shouldUpdateTransform[node.getTransformId()])
 		return false;
 	
-	auto &mappedBuffer = transforms.map();
-	GlobalTransformData &data = mappedBuffer[node.getTransformId()];
-	data.model = node.getGlobalTransformMatrix();
-	data.inversedTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
+	auto &mappedBuffer = models.map();
+	mappedBuffer[node.getTransformId()].model = node.getGlobalTransformMatrix();
+	mappedBuffer[node.getTransformId()].inversedTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
 
 	shouldUpdateTransform[node.getTransformId()] = false;
 
@@ -63,7 +86,14 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 void TransformBuffer::bind(std::uint32_t baseInstance, std::uint32_t instanceCount) const
 {
 	const std::size_t size = sizeof(GlobalTransformData);
-	transforms.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, baseInstance * size, instanceCount * size);
+	models.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, baseInstance * size, instanceCount * size);
+}
+
+void TransformBuffer::computeCulling()
+{
+	models.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS);
+	commands.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::COMMANDS);
+	instances.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::INSTANCES);
 }
 
 void TransformBuffer::cullTransforms(

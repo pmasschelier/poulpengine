@@ -6,6 +6,7 @@
 
 #include <array>
 #include <filesystem>
+#include <optional>
 
 namespace plp {
 
@@ -47,6 +48,12 @@ public:
 	void outputProperties(std::ostream& out) const;
 
 	void outputInfoLog(std::ostream& out) const;
+
+	[[nodiscard]] std::optional<ShaderObject>
+	static createFromFile(Type shaderType, std::filesystem::path const &path);
+
+	[[nodiscard]] std::optional<ShaderObject>
+	static createFromMemory(Type shaderType, std::string const &name, std::string_view const &source);
 
 private:
 

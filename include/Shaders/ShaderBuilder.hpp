@@ -95,11 +95,11 @@ public:
 
 	[[nodiscard]] std::optional<ComputeShader> createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable = false);
 
-	[[nodiscard]] static std::optional<ShaderObject> createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &path);
+	/* [[nodiscard]] static std::optional<ShaderObject> createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &path);
 
 	[[nodiscard]] static std::optional<ShaderObject> createShaderFromMemory(
 		ShaderObject::Type shaderType, std::string const &name, std::string_view const &source
-	);
+	); */
 
 	[[nodiscard]] static bool loadModule(std::string const &virtual_filename, std::filesystem::path const &path);
 
