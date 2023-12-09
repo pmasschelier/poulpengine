@@ -98,9 +98,9 @@ bool init() {
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_MULTISAMPLE);
 
-	glEnable(GL_DEBUG_OUTPUT);
+	/* glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-	glDebugMessageCallback(message_callback, nullptr);
+	glDebugMessageCallback(message_callback, nullptr); */
 	
 	return true;
 }

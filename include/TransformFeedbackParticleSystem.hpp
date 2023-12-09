@@ -54,8 +54,8 @@ public:
 	{
 		std::size_t maxParticleCount;
 		std::shared_ptr<Texture2D> texture;
-		std::vector<std::pair<ShaderObject::Type, std::filesystem::path>> updateShaderPaths;
-		std::vector<std::pair<ShaderObject::Type, std::filesystem::path>> renderShaderPaths;
+		std::vector<std::pair<ShaderType, std::filesystem::path>> updateShaderPaths;
+		std::vector<std::pair<ShaderType, std::filesystem::path>> renderShaderPaths;
 		std::vector<RecordedAttribute> recordedVariables;
 		std::vector<Param> params;
 	};

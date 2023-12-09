@@ -130,8 +130,8 @@ int main(void)
 	plp::ShaderBuilder builder;
 
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_PASSTHROUGH_SOURCE));
-	auto control_shader = builder.addFile(plp::ShaderObject::TESS_CONTROL, "resources/shaders/teapot.cs").value();
-	auto evaluation_shader = builder.addFile(plp::ShaderObject::TESS_EVAL, "resources/shaders/teapot.es").value();
+	auto control_shader = builder.addFile(plp::TESS_CONTROL_SHADER, "resources/shaders/teapot.cs").value();
+	auto evaluation_shader = builder.addFile(plp::TESS_EVALUATION_SHADER, "resources/shaders/teapot.es").value();
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_MATERIAL_SOURCE));
 	auto shaderCommon = scene.addShaderProgram("teapot", builder.createProgram(true).value()).value();
 

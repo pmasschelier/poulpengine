@@ -15,11 +15,12 @@
 namespace plp
 {
 
-ShaderProgram::ShaderProgram()
+ShaderProgram::ShaderProgram(std::uint8_t types)
 {
 	id = glCreateProgram();
 	if(!id)
 		throw std::runtime_error("ShaderProgram couldn't be created (OpenGL error)");
+	this->types = types;
 }
 
 void ShaderProgram::outputInfoLog(std::ostream& out) const
@@ -56,6 +57,53 @@ void ShaderProgram::bind(std::function<void()> const& action, bool save) const
 	glUseProgram(id);
 	action();
 	glUseProgram(saved);
+}
+
+bool ShaderProgram::attach(AbstractShaderObject const& shader)
+{
+	if(!(ShaderObject::getTypeBit(shader.getType()) & types)) {
+		std::cerr << "An invalid shader object was provided (type mismatch)" << std::endl;
+		return false;
+	}
+
+	#ifndef NDEBUG
+		std::cout << "Attach shader object n°" << shader.getID() << "..." << std::endl;
+#endif
+	glAttachShader(getID(), shader.getID());
+	return true;
+}
+
+void ShaderProgram::detach(AbstractShaderObject const& shader)
+{
+	#ifndef NDEBUG
+		std::cout << "Attach shader object n°" << shader.getID() << "..." << std::endl;
+#endif
+	glDetachShader(getID(), shader.getID());
+}
+
+bool ShaderProgram::link(bool separable, bool retrievable)
+{
+	// can the program be bound for individual pipeline stages using UseProgramStages ?
+	if (separable)
+		glProgramParameteri(getID(), GL_PROGRAM_SEPARABLE, GL_TRUE);
+	// can the program binary be retrieved later ?
+	if (retrievable)
+		glProgramParameteri(getID(), GL_PROGRAM_BINARY_RETRIEVABLE_HINT, GL_TRUE);
+
+	glLinkProgram(getID());
+
+	if (!linkedSuccessfully())
+	{
+#ifndef NDEBUG
+		std::cout << "Error while linking." << std::endl;
+#endif
+		outputInfoLog(std::cerr);
+		return false;
+	}
+
+	this->separable = separable;
+	this->retrievable = retrievable;
+	return true;
 }
 
 inline GLint ShaderProgram::getUniformLocation(std::string const &name) const {

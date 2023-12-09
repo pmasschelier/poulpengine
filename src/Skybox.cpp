@@ -55,8 +55,8 @@ Skybox::Skybox()
 {
     if(!shader) {
 		ShaderBuilder builder;
-		builder.addSource(ShaderObject::VERTEX, "Default Skybox Vertex Shader", vertexShader);
-		builder.addSource(ShaderObject::FRAGMENT, "Default Skybox Fragment Shader", fragmentShader);
+		builder.addSource(VERTEX_SHADER, "Default Skybox Vertex Shader", vertexShader);
+		builder.addSource(FRAGMENT_SHADER, "Default Skybox Fragment Shader", fragmentShader);
 		shader = std::make_shared<ShaderProgram>(std::move(builder.createProgram().value()));
     }
 

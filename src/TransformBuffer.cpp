@@ -33,21 +33,21 @@ TransformBuffer::TransformBuffer() :
 	cullingModel = std::make_unique<TransformFeedbackModel>(builder.create(), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM)); */
 }
 
-std::uint32_t TransformBuffer::addInstance(
-	DrawIndirectCommand const& command,
-	std::uint32_t count,
-	glm::vec3 center,
-	glm::vec3 extent,
+std::uint32_t TransformBuffer::addCommand(
+	Command const& command,
 	bool caster,
 	bool receiver
 )
 {
 	std::uint32_t commandIndex = commands.create(1);
 	auto& command_ref = commands.map()[commandIndex];
-	command_ref.command = command;
-	command_ref.center = center;
-	command_ref.extent = extent;
+	command_ref = command;
+
+	std::uint32_t count = std::visit([](auto&& cmd) {
+		return cmd.instanceCount;
+	}, command.command);
 	std::uint32_t transformIndex = addTransform(count);
+
 	std::uint32_t baseInstance = instances.create(1);
 	auto& instanceBuffer = instances.map();
 	for(int i = 0; i < count; i++) {

@@ -8,40 +8,40 @@ namespace plp
 
 #include "Shaders/ShaderSources.inl"
 
-constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSource(CommonShaderSource src)
+constexpr std::tuple<ShaderType, std::string, std::string_view> getSource(CommonShaderSource src)
 {
 	switch (src)
 	{
 	case VERTEX_PASSTHROUGH_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
+		return std::make_tuple(VERTEX_SHADER, "Passthrough Vertex Shader", Sources::PASSTHROUGH_VERT);
 	case VERTEX_POSITIONS_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Positions Vertex Shader", Sources::POSITION_VERT);
+		return std::make_tuple(VERTEX_SHADER, "Positions Vertex Shader", Sources::POSITION_VERT);
 	case VERTEX_2D_SPRITE_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
+		return std::make_tuple(VERTEX_SHADER, "Simple Sprite Vertex Shader", Sources::SPRITE2D_VERT);
 	case FRAGMENT_COLOR_TEXTURE_SOURCE:
-		return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Color Fragment Shader",
+		return std::make_tuple(FRAGMENT_SHADER, "Simple Texture Color Fragment Shader",
 							   Sources::COLOR_TEXTURE_FRAG);
 	case VERTEX_COLORS_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Simple Color Vertex Shader", Sources::COLORS_VERT);
+		return std::make_tuple(VERTEX_SHADER, "Simple Color Vertex Shader", Sources::COLORS_VERT);
 	case FRAGMENT_COLORS_SOURCE:
-		return std::make_tuple(ShaderObject::FRAGMENT, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
+		return std::make_tuple(FRAGMENT_SHADER, "Simple Color Fragment Shader", Sources::COLORS_FRAG);
 	case VERTEX_TEXTURE_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
+		return std::make_tuple(VERTEX_SHADER, "Simple Texture Vertex Shader", Sources::TEXTURE_VERT);
 	case VERTEX_TEXTURE_INSTANCED_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Simple Instanced Texture Vertex Shader",
+		return std::make_tuple(VERTEX_SHADER, "Simple Instanced Texture Vertex Shader",
 							   Sources::TEXTURE_INSTANCED_VERT);
 	case FRAGMENT_TEXTURE_SOURCE:
-		return std::make_tuple(ShaderObject::FRAGMENT, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
+		return std::make_tuple(FRAGMENT_SHADER, "Simple Texture Fragment Shader", Sources::TEXTURE_FRAG);
 	case VERTEX_CULLING_SOURCE:
-		return std::make_tuple(ShaderObject::VERTEX, "Frustum Culling Vertex Shader", Sources::CULLING_VERT);
+		return std::make_tuple(VERTEX_SHADER, "Frustum Culling Vertex Shader", Sources::CULLING_VERT);
 	case GEOMETRY_CULLING_SOURCE:
-		return std::make_tuple(ShaderObject::GEOMETRY, "Frustum Culling Geometry Shader", Sources::CULLING_GEOM);
+		return std::make_tuple(GEOMETRY_SHADER, "Frustum Culling Geometry Shader", Sources::CULLING_GEOM);
 	case FRAGMENT_UNICOLOR_SOURCE:
-		return std::make_tuple(ShaderObject::FRAGMENT, "Unicolor Fragment Shader", Sources::UNICOLOR_FRAG);
+		return std::make_tuple(FRAGMENT_SHADER, "Unicolor Fragment Shader", Sources::UNICOLOR_FRAG);
 	case GEOMETRY_NORMALS_SOURCE:
-		return std::make_tuple(ShaderObject::GEOMETRY, "Normals Geometry Shader", Sources::NORMALS_GEOM);
+		return std::make_tuple(GEOMETRY_SHADER, "Normals Geometry Shader", Sources::NORMALS_GEOM);
 	case FRAGMENT_MATERIAL_SOURCE:
-		return std::make_tuple(ShaderObject::FRAGMENT, "Simple Material Shader", Sources::MATERIALS_FRAG);
+		return std::make_tuple(FRAGMENT_SHADER, "Simple Material Shader", Sources::MATERIALS_FRAG);
 	case NUM_SHADER_SOURCES:
 	default:
 		std::unreachable();
@@ -49,25 +49,6 @@ constexpr std::tuple<ShaderObject::Type, std::string, std::string_view> getSourc
 }
 
 std::map<std::string, std::filesystem::path> ShaderBuilder::modulesLoaded;
-
-static constexpr GLuint shaderTypeToBit(ShaderObject::Type type)
-{
-	switch (type)
-	{
-	case GL_VERTEX_SHADER:
-		return GL_VERTEX_SHADER_BIT;
-	case GL_GEOMETRY_SHADER:
-		return GL_GEOMETRY_SHADER_BIT;
-	case GL_TESS_CONTROL_SHADER:
-		return GL_TESS_CONTROL_SHADER_BIT;
-	case GL_TESS_EVALUATION_SHADER:
-		return GL_TESS_EVALUATION_SHADER_BIT;
-	case GL_FRAGMENT_SHADER:
-		return GL_FRAGMENT_SHADER_BIT;
-	default:
-		return 0;
-	}
-}
 
 static void bindCommonUniformBlocks(ShaderProgram &program)
 {
@@ -152,19 +133,19 @@ std::shared_ptr<TransformFeedbackShaderProgram> ShaderBuilder::getCommonTransfor
 	return common_tf_programs[num];
 }
 
-Opt<ShaderProgram> ShaderBuilder::createStandaloneShaderFromFile(ShaderObject::Type shaderType,
+Opt<ShaderProgram> ShaderBuilder::createStandaloneShaderFromFile(ShaderType type,
 																 std::filesystem::path const &filename,
 																 bool retrievable)
 {
-	auto program = std::shared_ptr<ShaderProgram>(new ShaderProgram);
+	auto program = std::shared_ptr<ShaderProgram>(new ShaderProgram(ShaderObject::getTypeBit(type)));
 	auto source = readFile(filename);
 	if (!source)
 		return std::nullopt;
 
 	const char *c_source = source.value().c_str();
-	program->id = glCreateShaderProgramv(shaderType, 1, &c_source);
+	program->id = glCreateShaderProgramv(type, 1, &c_source);
 
-	program->types = shaderTypeToBit(shaderType);
+	program->types = ShaderObject::getTypeBit(type);
 	program->separable = true;
 	program->retrievable = retrievable;
 
@@ -178,64 +159,18 @@ Opt<ShaderProgram> ShaderBuilder::createStandaloneShaderFromFile(ShaderObject::T
 	return program;
 }
 
-std::optional<ComputeShader> ShaderBuilder::createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable)
-{
-	auto content = readFile(filename);
-	if(!content)
-		return std::nullopt;
-	return std::optional<ComputeShader>();
-}
-
-/* std::optional<ShaderObject> ShaderBuilder::createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
-{
-	auto content = readFile(filename);
-	if(!content)
-		return std::nullopt;
-	return createShaderFromMemory(shaderType, filename, content.value());
-}
-
-std::optional<ShaderObject> ShaderBuilder::createShaderFromMemory(ShaderObject::Type shaderType,
-																  std::string const &name,
-																  std::string_view const &source)
-{
-	ShaderObject shader(shaderType);
-	shader.filename = name;
-
-	const char *sourcePointer =
-		source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
-	glShaderSource(shader.id, 1, &sourcePointer, NULL); // shader id, count, string, length
-
-#ifndef NDEBUG
-	std::cout << "Compiling shader object n°" << shader.id << "(" << name << ")" << std::endl;
-#endif
-	if (GLEW_ARB_shading_language_include)
-		glCompileShaderIncludeARB(shader.id, 0, nullptr, nullptr);
-	else
-		glCompileShader(shader.id);
-
-	// Vérifie le vertex shader
-	GLint result = shader.isCompiled();
-
-	if (!result)
-	{
-		shader.outputInfoLog(std::cerr);
-		return std::nullopt;
-	}
-	return shader;
-} */
-
-Opt<ShaderObject> ShaderBuilder::addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename)
+Opt<ShaderObject> ShaderBuilder::addFile(ShaderType shaderType, std::filesystem::path const &filename)
 {
 	auto shader = ShaderObject::createFromFile(shaderType, filename);
 	if (!shader)
 		return std::nullopt;
 	auto shared_shader = std::make_shared<ShaderObject>(std::move(shader.value()));
 	objects.push_back(shared_shader);
-	types |= shaderTypeToBit(shaderType);
+	types |= ShaderObject::getTypeBit(shaderType);
 	return shared_shader;
 }
 
-Opt<ShaderObject> ShaderBuilder::addSource(ShaderObject::Type shaderType, std::string const &name,
+Opt<ShaderObject> ShaderBuilder::addSource(ShaderType shaderType, std::string const &name,
 										   std::string_view const &source)
 {
 	auto shader = ShaderObject::createFromMemory(shaderType, name, source);
@@ -244,7 +179,7 @@ Opt<ShaderObject> ShaderBuilder::addSource(ShaderObject::Type shaderType, std::s
 
 	auto shared_shader = std::make_shared<ShaderObject>(std::move(shader.value()));
 	objects.push_back(shared_shader);
-	types |= shaderTypeToBit(shaderType);
+	types |= ShaderObject::getTypeBit(shaderType);
 	return shared_shader;
 }
 
@@ -253,11 +188,11 @@ bool ShaderBuilder::addShader(std::shared_ptr<ShaderObject> const &shader)
 	if (!shader->isCompiled())
 		return false;
 	objects.push_back(shader);
-	types |= shaderTypeToBit(shader->getType());
+	types |= ShaderObject::getTypeBit(shader->getType());
 	return true;
 }
 
-bool ShaderBuilder::linkProgram(ShaderProgram &program, bool separable, bool retrievable)
+/* bool ShaderBuilder::linkProgram(ShaderProgram &program, bool separable, bool retrievable)
 {
 #ifndef NDEBUG
 	std::cout << "Linking shader program n°" << program.id << "..." << std::endl;
@@ -296,21 +231,30 @@ bool ShaderBuilder::linkProgram(ShaderProgram &program, bool separable, bool ret
 	for (auto &shader : objects)
 		glDetachShader(program.id, shader->id);
 	return true;
+} */
+
+bool ShaderBuilder::create(ShaderProgram& program, bool separable, bool retrievable)
+{
+	for(auto& shader: objects)
+		program.attach(*shader);
+	if(!program.link(separable, retrievable)) {
+		clear();
+		return false;
+	}
+	for(auto& shader: objects)
+		program.detach(*shader);
+	clear();
+	return true;
 }
 
 std::optional<ShaderProgram> ShaderBuilder::createProgram(bool separable, bool retrievable)
 {
-	ShaderProgram program;
+	ShaderProgram program(types);
 
-	if (!linkProgram(program, separable, retrievable))
-	{
-		clear();
+	if (!create(program, separable, retrievable))
 		return std::nullopt;
-	}
 
 	bindCommonUniformBlocks(program);
-
-	clear();
 	return program;
 }
 
@@ -318,18 +262,31 @@ std::optional<TransformFeedbackShaderProgram> ShaderBuilder::createTransformFeed
 	PrimitiveType recordedPrimitive, std::vector<std::string> const &recordedAttributesNames, bool separable,
 	bool retrievable)
 {
-	TransformFeedbackShaderProgram program(recordedPrimitive, recordedAttributesNames);
+	TransformFeedbackShaderProgram program(types, recordedPrimitive, recordedAttributesNames);
 
-	if (!linkProgram(program, separable, retrievable))
-	{
-		clear();
+	if (!create(program, separable, retrievable))
 		return std::nullopt;
-	}
 
 	bindCommonUniformBlocks(program);
 
-	clear();
+	return program;
+}
 
+std::optional<ComputeShader> ShaderBuilder::createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable)
+{
+	auto shader = ComputeShaderObject::createFromFile(filename);
+	if(!shader)
+		return std::nullopt;
+	ComputeShader program;
+	program.attach(shader.value());
+	if(!program.link(retrievable)) {
+		std::cerr << "Failed to link compute shader : " << filename << std::endl;
+		clear();
+		return std::nullopt;
+	}
+	program.detach(shader.value());
+	clear();
+	
 	return program;
 }
 

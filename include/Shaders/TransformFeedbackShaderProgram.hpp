@@ -17,7 +17,7 @@ class TransformFeedbackShaderProgram : public ShaderProgram
 	
 private:
 
-	TransformFeedbackShaderProgram(PrimitiveType recordedPrimitive, std::vector<std::string> const& recordedAttributesNames);
+	TransformFeedbackShaderProgram(std::uint8_t types, PrimitiveType recordedPrimitive, std::vector<std::string> const& recordedAttributesNames);
 
 public:
 

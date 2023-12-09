@@ -66,7 +66,7 @@ public:
 	 * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER,
 	 * GL_COMPUTE_SHADER
 	 */
-	Opt<ShaderObject> addFile(ShaderObject::Type shaderType, std::filesystem::path const &filename);
+	Opt<ShaderObject> addFile(ShaderType type, std::filesystem::path const &filename);
 
 	/* \brief Ajoute un shader au pipeline
 	 * Compile le code source avant de l'ajouter à la liste des shaders
@@ -74,7 +74,7 @@ public:
 	 * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER,
 	 * GL_COMPUTE_SHADER \param name nom du shader (facultatif, uniquement à des fins de débogage)
 	 */
-	Opt<ShaderObject> addSource(ShaderObject::Type shaderType, std::string const &name, std::string_view const &source);
+	Opt<ShaderObject> addSource(ShaderType type, std::string const &name, std::string_view const &source);
 
 	/* \brief Ajoute un shader au pipeline
 	 * \param shader Shader a ajouter
@@ -90,7 +90,7 @@ public:
 	);
 
 	[[nodiscard]] static Opt<ShaderProgram> createStandaloneShaderFromFile(
-		ShaderObject::Type shaderType, std::filesystem::path const &filename, bool retrievable = false
+		ShaderType type, std::filesystem::path const &filename, bool retrievable = false
 	);
 
 	[[nodiscard]] std::optional<ComputeShader> createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable = false);
@@ -113,9 +113,9 @@ private:
 
 	[[nodiscard]] static bool loadCommonModule(CommonModuleSource source);
 
-	bool linkProgram(ShaderProgram &program, bool separable, bool retrievable);
+	bool create(ShaderProgram &program, bool separable, bool retrievable);
 
-	std::vector<std::shared_ptr<ShaderObject>> objects;
+	Collection<AbstractShaderObject> objects;
 
 	GLuint types{};
 

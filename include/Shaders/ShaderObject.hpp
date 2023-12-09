@@ -10,37 +10,41 @@
 
 namespace plp {
 
+enum ShaderType {
+	VERTEX_SHADER = GL_VERTEX_SHADER,
+	TESS_CONTROL_SHADER = GL_TESS_CONTROL_SHADER,
+	TESS_EVALUATION_SHADER = GL_TESS_EVALUATION_SHADER,
+	GEOMETRY_SHADER = GL_GEOMETRY_SHADER,
+	FRAGMENT_SHADER = GL_FRAGMENT_SHADER,
+	COMPUTE_SHADER = GL_COMPUTE_SHADER
+};
+
+template<ShaderType T>
+constexpr bool is_pipeline_shader = T != COMPUTE_SHADER;
+
+class ShaderObject;
+class ComputeShader;
 class ShaderBuilder;
 
-class ShaderObject : public ObjectGL {
+class AbstractShaderObject : public ObjectGL {
 
 	friend ShaderBuilder;
 
-public:
+protected:
 
-	enum Type {
-		VERTEX = GL_VERTEX_SHADER,
-		TESS_CONTROL = GL_TESS_CONTROL_SHADER,
-		TESS_EVAL = GL_TESS_EVALUATION_SHADER,
-		GEOMETRY = GL_GEOMETRY_SHADER,
-		FRAGMENT = GL_FRAGMENT_SHADER,
-	};
+	AbstractShaderObject(ShaderType type);
 
-private:
-
-	ShaderObject(Type shaderType);
-
-	ShaderObject(ShaderObject& other) = delete;
-	ShaderObject& operator=(ShaderObject& other) = delete;
+	AbstractShaderObject(AbstractShaderObject& other) = delete;
+	AbstractShaderObject& operator=(AbstractShaderObject& other) = delete;
 
 public:
 
-	ShaderObject(ShaderObject&& other) = default;
-	ShaderObject& operator=(ShaderObject&& other) = default;
+	AbstractShaderObject(AbstractShaderObject&& other) = default;
+	AbstractShaderObject& operator=(AbstractShaderObject&& other) = default;
 
-	~ShaderObject();
+	~AbstractShaderObject();
 
-	[[nodiscard]] Type getType() const { return type; }
+	[[nodiscard]] ShaderType getType() const;
 
 	/** @brief Output formatted properties of the shader object to out
 	 * @see https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glGetShaderiv.xhtml
@@ -49,20 +53,51 @@ public:
 
 	void outputInfoLog(std::ostream& out) const;
 
-	[[nodiscard]] std::optional<ShaderObject>
-	static createFromFile(Type shaderType, std::filesystem::path const &path);
+	static std::uint8_t getTypeBit(ShaderType type);
 
-	[[nodiscard]] std::optional<ShaderObject>
-	static createFromMemory(Type shaderType, std::string const &name, std::string_view const &source);
+protected:
 
-private:
+	[[nodiscard]] bool compile(std::string const& name, std::string_view const& source);
 
 	[[nodiscard]] bool isCompiled() const;
 
 protected:
 
-	Type type;
+	ShaderType type;
 	std::filesystem::path filename;
+
+};
+
+class ShaderObject : public AbstractShaderObject
+{
+
+private:
+
+	ShaderObject(ShaderType type) : AbstractShaderObject(type) {}
+
+public:
+
+	std::optional<ShaderObject>
+	static createFromFile(ShaderType type, std::filesystem::path const &path);
+
+	std::optional<ShaderObject>
+	static createFromMemory(ShaderType type, std::string const &name, std::string_view const &source);
+};
+
+class ComputeShaderObject : public AbstractShaderObject
+{
+
+private:
+
+	ComputeShaderObject() : AbstractShaderObject(COMPUTE_SHADER) {}
+
+public:
+
+	std::optional<ComputeShaderObject>
+	static createFromFile(std::filesystem::path const &path);
+
+	std::optional<ComputeShaderObject>
+	static createFromMemory(std::string const &name, std::string_view const &source);
 
 };
 

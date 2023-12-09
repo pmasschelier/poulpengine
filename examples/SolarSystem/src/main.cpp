@@ -104,14 +104,14 @@ int main(void)
 	auto sphere = std::make_shared<plp::RawModel>(plp::Sphere::createTexturedSphere(100, 100).create().value());
 
 	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderObject::createFromFile(
-		plp::ShaderObject::VERTEX,
+		plp::VERTEX_SHADER,
 		"resources/shaders/sphere.vert"
 	).value());
 
 	////////////////////	SUN		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/sun.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/sun.frag");
 	auto sun_shader = scene.addShaderProgram("sun", builder.createProgram().value()).value();
 	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
 	sun->setScale(glm::vec3(kSizeSun));
@@ -122,7 +122,7 @@ int main(void)
 	////////////////////	EARTH		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/earth.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/earth.frag");
 	auto earth_shader = scene.addShaderProgram("earth", builder.createProgram().value()).value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
@@ -142,7 +142,7 @@ int main(void)
 	////////////////////	MOON		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/moon.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/moon.frag");
 	auto moon_shader = scene.addShaderProgram("moon", builder.createProgram().value()).value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
 	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();

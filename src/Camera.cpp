@@ -24,7 +24,6 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	view = glm::lookAt(position, position + m_direction, m_up);
 	projectionView = projection * view;
 
-	// mappedUBO = reinterpret_cast<CameraUniformData*>(ubo.map());
 	mappedUBO->position = position;
 	mappedUBO->projection = projection;
 	mappedUBO->view = view;

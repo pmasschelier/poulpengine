@@ -45,7 +45,7 @@ public:
 
 protected:
 
-	ShaderProgram();
+	ShaderProgram(std::uint8_t types);
 
 public:
 
@@ -85,13 +85,19 @@ public:
 
 protected:
 
+	bool attach(AbstractShaderObject const& shader);
+
+	void detach(AbstractShaderObject const& shader);
+
+	bool link(bool separable = false, bool retrievable = false);
+
 	GLint getUniformLocation(std::string const &name) const;
 
 	static constexpr std::string_view printType(GLenum type);
 
 private:
 
-	GLuint types{};
+	std::uint8_t types{};
 
 	bool separable = false;
 	bool retrievable = false;

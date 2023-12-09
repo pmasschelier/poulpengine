@@ -196,7 +196,7 @@ void SceneManager::render(bool frustumCulling)
 
 		DrawIndirectCommand command = instanced.model->createIndirectRenderingCommand();
 		StaticBufferStorage command_buffer(std::as_bytes(std::span(&command, 1)));
-
+		glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 		transforms.cullTransforms(
 			instanced.transforms,
 			command_buffer,
@@ -208,6 +208,7 @@ void SceneManager::render(bool frustumCulling)
 		);
 
 		const std::size_t size = sizeof(GlobalTransformData);
+		glMemoryBarrier(GL_QUERY_BUFFER_BARRIER_BIT | GL_TRANSFORM_FEEDBACK_BARRIER_BIT);
 		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, instanced.baseInstance * size, instanced.instanceCount * size);
 		instanced.model->render(command_buffer);
 	}

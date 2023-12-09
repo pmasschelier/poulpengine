@@ -6,8 +6,16 @@
 namespace plp
 {
 
+class ShaderBuilder;
+
 class ComputeShader : public ShaderProgram
 {
+
+	friend ShaderBuilder;
+
+protected:
+
+	ComputeShader();
 
 public:
 

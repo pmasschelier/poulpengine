@@ -3,6 +3,9 @@
 namespace plp
 {
 
+ComputeShader::ComputeShader() : ShaderProgram(GL_COMPUTE_SHADER_BIT)
+{}
+
 void ComputeShader::execute(glm::uvec3 numWorkGroups)
 {
 	bind([&numWorkGroups]() {

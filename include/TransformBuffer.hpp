@@ -32,11 +32,8 @@ public:
 
 	TransformBuffer();
 
-	std::uint32_t addInstance(
-		DrawIndirectCommand const& command,
-		std::uint32_t count,
-		glm::vec3 center,
-		glm::vec3 extent,
+	std::uint32_t addCommand(
+		Command const& command,
 		bool caster = false,
 		bool receiver = true
 	);

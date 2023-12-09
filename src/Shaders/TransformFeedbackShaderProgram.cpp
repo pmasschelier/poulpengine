@@ -3,7 +3,12 @@
 namespace plp
 {
 
-TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(PrimitiveType recordedPrimitive, std::vector<std::string> const& recordedAttributesNames) :
+TransformFeedbackShaderProgram::TransformFeedbackShaderProgram(
+	std::uint8_t types,
+	PrimitiveType recordedPrimitive,
+	std::vector<std::string> const& recordedAttributesNames
+) :
+	ShaderProgram(types),
 	recordedPrimitive(recordedPrimitive)
 {
 	std::vector<const char*> recordedVarNamesPtrs;

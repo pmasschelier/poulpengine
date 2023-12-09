@@ -146,7 +146,7 @@ int main(void)
 std::shared_ptr<plp::Model> createFloor(plp::SceneManager& scene) {
 	plp::ShaderBuilder builder;
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE));
-	builder.addFile(plp::ShaderObject::FRAGMENT, "resources/shaders/floor.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/floor.frag");
 	auto program = std::make_shared<plp::ShaderProgram>(std::move(builder.createProgram().value()));
 
 	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program);
@@ -182,13 +182,13 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManag
 		1000,
 		fire_tex.value(),
 		{
-			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_update.vert" },
-			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_update.geom" }
+			{ VERTEX_SHADER, "resources/shaders/fire/fire_update.vert" },
+			{ GEOMETRY_SHADER, "resources/shaders/fire/fire_update.geom" }
 		},
 		{
-			{ ShaderObject::VERTEX, "resources/shaders/fire/fire_render.vert" },
-			{ ShaderObject::GEOMETRY, "resources/shaders/fire/fire_render.geom" },
-			{ ShaderObject::FRAGMENT, "resources/shaders/fire/fire_render.frag" }
+			{ VERTEX_SHADER, "resources/shaders/fire/fire_render.vert" },
+			{ GEOMETRY_SHADER, "resources/shaders/fire/fire_render.geom" },
+			{ FRAGMENT_SHADER, "resources/shaders/fire/fire_render.frag" }
 		},
 		{
 			{ Attribute::FLOAT, Attribute::VEC3, 2, "outVelocity", false },
@@ -234,13 +234,13 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow(plp::SceneManag
 		50'000,
 		snow_tex.value(),
 		{
-			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_update.vert" },
-			{ ShaderObject::GEOMETRY, "resources/shaders/snow/snow_update.geom" }
+			{ VERTEX_SHADER, "resources/shaders/snow/snow_update.vert" },
+			{ GEOMETRY_SHADER, "resources/shaders/snow/snow_update.geom" }
 		},
 		{
-			{ ShaderObject::VERTEX, "resources/shaders/snow/snow_render.vert" },
-			{ ShaderObject::GEOMETRY, "resources/shaders/snow/snow_render.geom" },
-			{ ShaderObject::FRAGMENT, "resources/shaders/snow/snow_render.frag" }
+			{ VERTEX_SHADER, "resources/shaders/snow/snow_render.vert" },
+			{ GEOMETRY_SHADER, "resources/shaders/snow/snow_render.geom" },
+			{ FRAGMENT_SHADER, "resources/shaders/snow/snow_render.frag" }
 		},
 		{
 			{ Attribute::FLOAT, Attribute::SCALAR, 2, "outSize", true },
