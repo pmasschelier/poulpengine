@@ -19,7 +19,7 @@
 namespace plp
 {
 
-class SceneNode;
+class Node;
 
 class SceneManager
 {
@@ -35,6 +35,7 @@ public:
 	struct ModelInfos
 	{
 		std::shared_ptr<Model> model;
+		std::uint32_t commandIndex;
 	};
 
 	struct InstancedModelInfos
@@ -55,7 +56,7 @@ public:
 
 	[[nodiscard]] Opt<Texture> getTexture(std::string const &name) const;
 
-	[[nodiscard]] Opt<SceneNode> loadSceneFromFile(std::filesystem::path const &path);
+	[[nodiscard]] Opt<Node> loadSceneFromFile(std::filesystem::path const &path);
 	[[nodiscard]] Opt<Texture2D> loadTextureFromFile(std::string const &name, std::filesystem::path const &filename);
 	[[nodiscard]] bool loadSkyboxFromFiles(std::array<std::filesystem::path, 6> const &filenames);
 
@@ -67,25 +68,25 @@ public:
 
 	[[nodiscard]] Opt<ShaderProgram> addShaderProgram(std::string const &name, std::shared_ptr<ShaderProgram> const &program);
 
-	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<SceneNode> parent = nullptr);
+	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<Node> parent = nullptr);
 
-	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<Model> renderable, std::shared_ptr<SceneNode> parent = nullptr);
+	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<Model> renderable, std::shared_ptr<Node> parent = nullptr);
 
 	[[nodiscard]] std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>> createSceneNode(
-		std::string const &name, std::shared_ptr<RawModel> const &model, std::shared_ptr<ShaderProgram> const &shader, std::shared_ptr<SceneNode> parent = nullptr
+		std::string const &name, std::shared_ptr<RawModel> const &model, std::shared_ptr<ShaderProgram> const &shader, std::shared_ptr<Node> parent = nullptr
 	);
 
-	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<SceneNode> parent = nullptr);
+	[[nodiscard]] std::shared_ptr<Node> createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<Node> parent = nullptr);
 
 	[[nodiscard]] std::optional<Collection<SceneNode>> createInstancedSceneNodes(
-		std::string const &name, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent = nullptr
+		std::string const &name, std::shared_ptr<Model> model, std::shared_ptr<Node> parent = nullptr
 	);
 
-	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const &node, std::shared_ptr<SceneNode> parent);
+	/* [[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const &node, std::shared_ptr<Node> parent);
 
-	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const &node);
+	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const &node); */
 
-	[[nodiscard]] Opt<SceneNode> duplicateSceneNode(std::string const &name);
+	[[nodiscard]] Opt<Node> duplicateSceneNode(std::string const &name);
 
 	bool enableRender(std::string const &name, bool enable = true);
 
@@ -95,7 +96,7 @@ private:
 
 	void updateNodesTransforms();
 
-	SceneNodeInfos emplaceSceneNode(std::string name, std::uint32_t transformId, std::shared_ptr<SceneNode> parent);
+	// SceneNodeInfos emplaceSceneNode(std::string name, std::uint32_t transformId, std::shared_ptr<Node> parent);
 
 protected:
 

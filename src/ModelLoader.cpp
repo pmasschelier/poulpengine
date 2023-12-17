@@ -176,7 +176,7 @@ void copyNodesWithMeshes(
 	SceneManager& scene,
 	Collection<Model> const& models,
 	aiNode *node,
-	std::shared_ptr<SceneNode> parentNode)
+	std::shared_ptr<Node> parentNode)
 {
 	aiVector3D scaling, position;
 	aiQuaternion rotation;
@@ -199,7 +199,7 @@ void copyNodesWithMeshes(
 	}
 }
 
-Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesystem::path const &path)
+Opt<Node> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesystem::path const &path)
 {
 	const aiScene* assimpScene = ModelLoaderImpl::getInstance().loadSceneFromFile(path);
 	if(!assimpScene)

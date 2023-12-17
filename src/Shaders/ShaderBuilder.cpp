@@ -334,6 +334,8 @@ constexpr std::pair<std::string, std::string_view> getModule(CommonModuleSource 
 		return std::make_pair("/common/fog.glsl", Sources::FOG_GLSL);
 	case GLOBAL_TRANSFORMS_GLSL_SOURCE:
 		return std::make_pair("/common/global_transforms.glsl", Sources::GLOBAL_TRANSFORMS_GLSL);
+	case COMMANDS_GLSL_SOURCE:
+		return std::make_pair("/commond/commands.glsl", Sources::COMMANDS_GLSL);
 	default:
 		std::unreachable();
 	}

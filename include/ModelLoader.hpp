@@ -21,7 +21,7 @@ public:
 
 	ModelLoader() = default;
 
-	[[nodiscard]] Opt<SceneNode> 
+	[[nodiscard]] Opt<Node> 
 	static loadSceneFromFile(SceneManager &scene, std::filesystem::path const &path);
 
 	[[nodiscard]] std::optional<std::vector<ModelBuilder>>

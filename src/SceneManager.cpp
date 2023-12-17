@@ -12,8 +12,10 @@ using namespace std::chrono_literals;
 namespace plp
 {
 SceneManager::SceneManager()
-	: rootNode(SceneNode::create("root", transforms.addTransform(1), transforms))
+	: rootNode(SceneNode::create("root", transforms))
 {
+	bool res = nodeNameDomain.addName("root");
+	assert(res);
 }
 
 Opt<Texture> SceneManager::getTexture(std::string const &name) const
@@ -24,7 +26,7 @@ Opt<Texture> SceneManager::getTexture(std::string const &name) const
 	return tex->second;
 }
 
-Opt<SceneNode> SceneManager::loadSceneFromFile(std::filesystem::path const &path)
+Opt<Node> SceneManager::loadSceneFromFile(std::filesystem::path const &path)
 {
 	return ModelLoader::loadSceneFromFile(*this, path);
 }
@@ -66,7 +68,9 @@ Opt<Model> SceneManager::addModel(std::string name, Model &&model, bool suffix)
 		return std::nullopt;
 	}
 	std::cout << "ADD MESH TO SCENE : " << name << std::endl;
-	auto [it, occured] = models.try_emplace(name, std::make_shared<Model>(std::forward<Model>(model)));
+	const RawModel& rawmodel = model.getRawModel();
+	std::uint32_t commandIndex = transforms.addCommand(rawmodel.getNbVerticesToDraw(), rawmodel.getCenterAABB(), rawmodel.getExtentAABB());
+	auto [it, occured] = models.try_emplace(name, std::make_shared<Model>(std::forward<Model>(model)), commandIndex);
 	assert(occured);
 	return it->second.model;
 }
@@ -91,15 +95,15 @@ bool SceneManager::addLight(LightManager::Light const &light)
 	return light_manager->addLight(light);
 }
 
-std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &nameHint, std::shared_ptr<SceneNode> parent)
+std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &nameHint, std::shared_ptr<Node> parent)
 {
 	std::string name = nodeNameDomain.addNameWithSuffix(nameHint);
-	std::uint32_t tranformId = transforms.addTransform(1);
-	SceneNodeInfos infos = emplaceSceneNode(name, tranformId, parent);
-	return infos.node;
+	auto [it, occured] = nodes.try_emplace(name, SceneNode::create(name, transforms, parent ? parent : rootNode));
+	assert(occured);
+	return it->second.node;
 }
 
-std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent)
+std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<Model> model, std::shared_ptr<Node> parent)
 {
 	auto node = createSceneNode(name, parent);
 	node->addModel(model);
@@ -107,7 +111,7 @@ std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name
 }
 
 std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>> SceneManager::createSceneNode(
-	std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader, std::shared_ptr<SceneNode> parent
+	std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader, std::shared_ptr<Node> parent
 )
 {
 	auto model = std::make_shared<Model>(raw, shader);
@@ -115,42 +119,39 @@ std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>> Sce
 	return std::make_pair(node, model);
 }
 
-std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<SceneNode> parent)
+std::shared_ptr<Node> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<Node> parent)
 {
-	std::shared_ptr<SceneNode> node = createSceneNode(name, parent);
+	std::shared_ptr<Node> node = createSceneNode(name, parent);
 	node->addParticleSystem(system);
 	return node;
 }
 
 std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(
-	std::string const &nameHint, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent
+	std::string const &nameHint, std::shared_ptr<Model> model, std::shared_ptr<Node> parent
 )
 {
-	Collection<SceneNode> nodes;
-	std::uint16_t base = transforms.addTransform(model->getInstanceCount());
-	std::cout << "Created: transform : " << base << " -> " << base + model->getInstanceCount() << std::endl;
+	Collection<SceneNode> nodes = SceneNode::create(nameHint, nodeNameDomain, transforms, model->getInstanceCount(), parent);
 	for (unsigned i = 0; i < model->getInstanceCount(); i++)
 	{
 		std::string name = nodeNameDomain.addNameWithSuffix(nameHint);
-		SceneNodeInfos infos = emplaceSceneNode(name, base + i, parent);
-		// infos.node->addModel(model, i);
-		nodes.push_back(infos.node);
+		auto [it, occured] = this->nodes.try_emplace(nodes[i]->getName(), nodes[i]);
+		assert(occured);
 	}
 	instanced_models.push_back({
 		model,
-		base,
+		nodes[0]->getTransformId(),
 		model->getInstanceCount(),
 		std::make_shared<StaticBufferStorage>(model->getInstanceCount() * sizeof(GlobalTransformData))
 	});
 	return nodes;
 }
 
-std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node)
+/* std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node)
 {
 	return duplicateSceneNode(node, node->getParent().lock());
 }
 
-std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node, std::shared_ptr<SceneNode> parent)
+std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<SceneNode> const &node, std::shared_ptr<Node> parent)
 {
 	auto copy = createSceneNode(node->getName(), parent);
 	copy->copyLocalTransform(*node);
@@ -161,7 +162,7 @@ std::shared_ptr<SceneNode> SceneManager::duplicateSceneNode(std::shared_ptr<Scen
 	return copy;
 }
 
-Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
+Opt<Node> SceneManager::duplicateSceneNode(std::string const &name)
 {
 	auto it = nodes.find(name);
 	if (it == nodes.end())
@@ -171,7 +172,7 @@ Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
 	}
 	auto copy = duplicateSceneNode(it->second.node);
 	return copy;
-}
+} */
 
 void SceneManager::render(bool frustumCulling)
 {
@@ -187,6 +188,7 @@ void SceneManager::render(bool frustumCulling)
 	}
 	for (auto &instanced : instanced_models)
 	{
+		transforms.computeCulling();
 		transforms.bind(instanced.baseInstance, instanced.instanceCount);
 		if(!frustumCulling) {
 			instanced.model->render();
@@ -220,15 +222,15 @@ void SceneManager::render(bool frustumCulling)
 	}
 }
 
-SceneManager::SceneNodeInfos SceneManager::emplaceSceneNode(std::string name, std::uint32_t transformId, std::shared_ptr<SceneNode> parent)
+/* SceneManager::SceneNodeInfos SceneManager::emplaceSceneNode(std::string name, std::uint32_t transformId, std::shared_ptr<Node> parent)
 {
-	auto [it, occured] = nodes.try_emplace(name, SceneNode::create(name, transformId, transforms));
+	auto [it, occured] = nodes.try_emplace(name, SceneNode::create(transforms));
 	assert(occured);
 	if(!parent)
 		parent = rootNode;
 	parent->addChild(it->second.node);
 	return it->second;
-}
+} */
 
 bool SceneManager::enableRender(std::string const &name, bool enable)
 {
