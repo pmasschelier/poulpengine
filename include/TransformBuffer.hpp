@@ -85,7 +85,8 @@ private:
 
 	static constexpr unsigned int INITIAL_NODE_CAPACITY = 128;
 	DynamicStorage<GlobalTransformData> node_models;
-	DynamicStorage<Command> commands;
+	DynamicStorage<Command> read_commands;
+	DynamicStorage<Command> write_commands;
 	DynamicStorage<Instance> instances;
 	DynamicStorage<GlobalTransformData> models;
 

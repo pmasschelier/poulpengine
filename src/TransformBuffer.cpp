@@ -11,27 +11,11 @@ namespace plp
 
 TransformBuffer::TransformBuffer()
 	: node_models(INITIAL_NODE_CAPACITY),
-	  commands(INITIAL_NODE_CAPACITY),
+	  read_commands(INITIAL_NODE_CAPACITY),
+	  write_commands(INITIAL_NODE_CAPACITY),
 	  instances(INITIAL_NODE_CAPACITY),
 	  models(INITIAL_NODE_CAPACITY)
 {
-	// createNewBuffers();
-
-	/* const std::vector<Attribute> attributes = {
-		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL},
-		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 1},
-		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 2},
-		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL + 3},
-		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL},
-		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 1},
-		{ Attribute::FLOAT, Attribute::VEC3, Attribute::INVERSED_TRANSPOSED_MODEL + 2},
-	};
-
-	ModelBuilder builder(nodeCapacity, POINTS);
-	builder.addBuffer(globalTransforms, attributes);
-	builder.create();
-
-	cullingModel = std::make_unique<TransformFeedbackModel>(builder.create(), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM)); */
 }
 
 std::uint32_t TransformBuffer::addCommand(
@@ -40,8 +24,9 @@ std::uint32_t TransformBuffer::addCommand(
 	glm::vec3 const& extent
 )
 {
-	std::uint32_t commandIndex = commands.create(1);
-	auto &command_ref = commands.map()[commandIndex];
+	std::uint32_t commandIndex = read_commands.create(1);
+	write_commands.create(1);
+	auto &command_ref = read_commands.map()[commandIndex];
 	command_ref.center = glm::vec4(center, 1.f);
 	command_ref.extent = glm::vec4(extent, 0.f);
 	command_ref.icommand = DrawElementsIndirectCommand { elementCount, 0 };
@@ -79,13 +64,13 @@ void TransformBuffer::addInstance(std::uint32_t commandIndex, std::uint32_t coun
 	instances.create(count);
 	models.create(count);
 	auto [outputBlock, occured] = commandOutputBlocks.try_emplace(commandIndex, std::make_pair(0u, 0u));
-	auto& commandBuffer = commands.map();
 	if(occured && outputBlock != commandOutputBlocks.begin()) {
 		auto previous = outputBlock;
 		previous--;
 		outputBlock->second.first = previous->second.first + previous->second.second;
 	}
 	outputBlock->second.second += count;
+	auto& commandBuffer = read_commands.map();
 	for(; outputBlock != commandOutputBlocks.end(); outputBlock++) {
 		std::uint32_t transformBase = outputBlock->second.first + count;
 		outputBlock->second.first = transformBase;
@@ -122,9 +107,11 @@ void TransformBuffer::computeCulling()
 {
 	if(instances.getSize() < 1)
 		return;
+	write_commands.copy(read_commands);
+
 	node_models.bind<SHADER_STORAGE_BUFFER>(TransformBuffer::GLOBAL_TRANSFORMS);
 	models.bind<SHADER_STORAGE_BUFFER>(TransformBuffer::OUTPUT_TRANSFORMS);
-	commands.bind<SHADER_STORAGE_BUFFER>(TransformBuffer::COMMANDS);
+	write_commands.bind<SHADER_STORAGE_BUFFER>(TransformBuffer::COMMANDS);
 	instances.bind<SHADER_STORAGE_BUFFER>(TransformBuffer::INSTANCES);
 
 	ShaderBuilder::getCommonComputeShader(CULLING_COMPUTE_SHADER)->execute(glm::uvec3(1 + (instances.getSize() - 1) / 64, 1, 1));

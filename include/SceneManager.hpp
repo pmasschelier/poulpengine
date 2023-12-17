@@ -99,6 +99,8 @@ private:
 
 protected:
 
+	TransformBuffer transforms;
+
 	std::unique_ptr<Camera> camera;
 	std::unique_ptr<Skybox> skybox;
 	std::unique_ptr<LightManager> light_manager;
@@ -115,7 +117,6 @@ protected:
 	std::vector<InstancedModelInfos> instanced_models;
 
 	NameGenerator nodeNameDomain, meshNameDomain;
-	TransformBuffer transforms;
 };
 
 } // namespace plp
