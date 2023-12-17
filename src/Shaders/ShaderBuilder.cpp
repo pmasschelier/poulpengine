@@ -42,6 +42,8 @@ constexpr std::tuple<ShaderType, std::string, std::string_view> getSource(Common
 		return std::make_tuple(GEOMETRY_SHADER, "Normals Geometry Shader", Sources::NORMALS_GEOM);
 	case FRAGMENT_MATERIAL_SOURCE:
 		return std::make_tuple(FRAGMENT_SHADER, "Simple Material Shader", Sources::MATERIALS_FRAG);
+	case COMPUTE_CULLING_SOURCE:
+		return std::make_tuple(COMPUTE_SHADER, "Compute Culling Shader", Sources::CULLING_GLSL);
 	case NUM_SHADER_SOURCES:
 	default:
 		std::unreachable();
@@ -60,8 +62,8 @@ static void bindCommonUniformBlocks(ShaderProgram &program)
 std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> ShaderBuilder::common_shaders;
 std::array<bool, NUM_MODULE_SOURCES> ShaderBuilder::common_modules;
 std::array<std::shared_ptr<ShaderProgram>, NUM_PROGRAMS> ShaderBuilder::common_programs;
-std::array<std::shared_ptr<TransformFeedbackShaderProgram>, NUM_TRANSFORMFEEDBACK_PROGRAMS>
-	ShaderBuilder::common_tf_programs;
+std::array<std::shared_ptr<ComputeShader>, NUM_COMPUTE_SOURCES> ShaderBuilder::common_compute;
+std::array<std::shared_ptr<TransformFeedbackShaderProgram>, NUM_TRANSFORMFEEDBACK_PROGRAMS> ShaderBuilder::common_tf_programs;
 
 ShaderBuilder::ShaderBuilder()
 {
@@ -109,6 +111,32 @@ std::shared_ptr<ShaderProgram> ShaderBuilder::getCommonProgram(CommonProgram num
 		common_programs[num] = std::make_shared<ShaderProgram>(std::move(builder.createProgram().value()));
 	}
 	return common_programs[num];
+}
+
+std::shared_ptr<ComputeShader> ShaderBuilder::getCommonComputeShader(CommonComputeShader num)
+{
+	ShaderType type;
+	std::string name;
+	std::string_view source;
+
+	if(!common_compute[num]) {
+		switch(num)
+		{
+		case CULLING_COMPUTE_SHADER:
+			std::tie(type, name, source) = getSource(COMPUTE_CULLING_SOURCE);
+			break;
+		default:
+			std::unreachable();
+		}
+
+		assert(type == COMPUTE_SHADER);
+		common_compute[num] = std::make_shared<ComputeShader>(
+			ComputeShader::create(
+				ComputeShaderObject::createFromMemory(name, source).value()
+			).value()
+		);
+	}
+	return common_compute[num];
 }
 
 std::shared_ptr<TransformFeedbackShaderProgram> ShaderBuilder::getCommonTransformFeedbackProgram(
@@ -269,24 +297,6 @@ std::optional<TransformFeedbackShaderProgram> ShaderBuilder::createTransformFeed
 
 	bindCommonUniformBlocks(program);
 
-	return program;
-}
-
-std::optional<ComputeShader> ShaderBuilder::createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable)
-{
-	auto shader = ComputeShaderObject::createFromFile(filename);
-	if(!shader)
-		return std::nullopt;
-	ComputeShader program;
-	program.attach(shader.value());
-	if(!program.link(retrievable)) {
-		std::cerr << "Failed to link compute shader : " << filename << std::endl;
-		clear();
-		return std::nullopt;
-	}
-	program.detach(shader.value());
-	clear();
-	
 	return program;
 }
 

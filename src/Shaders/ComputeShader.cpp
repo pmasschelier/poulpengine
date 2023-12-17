@@ -1,5 +1,7 @@
 #include "Shaders/ComputeShader.hpp"
 
+#include <iostream>
+
 namespace plp
 {
 
@@ -19,6 +21,20 @@ glm::uvec3 ComputeShader::getWorkGroupSize()
 		glGetProgramiv(id, GL_COMPUTE_WORK_GROUP_SIZE, &workGroupSize.x);
 	cachedWorkGroupSize = true;
 	return workGroupSize;
+}
+
+std::optional<ComputeShader>
+ComputeShader::create(ComputeShaderObject const& shader, bool retrievable)
+{
+	ComputeShader program;
+	program.attach(shader);
+	if(!program.link(retrievable)) {
+		std::cerr << "Error: Failed to link compute shader" << std::endl;
+		return std::nullopt;
+	}
+	program.detach(shader);
+	
+	return program;
 }
 
 glm::uvec3 ComputeShader::getMaxComputeWorkGroupCount()

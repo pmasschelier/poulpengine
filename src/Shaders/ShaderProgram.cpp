@@ -76,7 +76,7 @@ bool ShaderProgram::attach(AbstractShaderObject const& shader)
 void ShaderProgram::detach(AbstractShaderObject const& shader)
 {
 	#ifndef NDEBUG
-		std::cout << "Attach shader object n°" << shader.getID() << "..." << std::endl;
+		std::cout << "Detach shader object n°" << shader.getID() << "..." << std::endl;
 #endif
 	glDetachShader(getID(), shader.getID());
 }

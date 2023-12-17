@@ -12,8 +12,7 @@ using namespace std::chrono_literals;
 namespace plp
 {
 SceneManager::SceneManager()
-	: // localTransforms(nodeCapacity * sizeof(TransformData)),
-	  rootNode(SceneNode::create("root", 0, transforms))
+	: rootNode(SceneNode::create("root", transforms.addTransform(1), transforms))
 {
 }
 

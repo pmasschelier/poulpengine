@@ -14,9 +14,13 @@ class TransformBuffer
 {
 
 	struct Command {
-		DrawIndirectCommand command;
-		glm::vec3 center;
-		glm::vec3 extent;
+		glm::vec4 center;
+		glm::vec4 extent;
+		std::uint32_t transformBase;
+		union {
+			DrawArraysIndirectCommand command;
+			DrawElementsIndirectCommand icommand;
+		};
 	};
 
 	struct Instance {
@@ -28,22 +32,36 @@ class TransformBuffer
 		std::uint32_t status;
 	};
 
+	enum ShaderStorageBindingPoint {
+		GLOBAL_TRANSFORMS,
+		INSTANCES,
+		COMMANDS,
+		OUTPUT_TRANSFORMS
+	};
+
 public:
 
 	TransformBuffer();
 
 	std::uint32_t addCommand(
-		Command const& command,
-		bool caster = false,
-		bool receiver = true
+		std::uint32_t elementCount,
+		glm::vec3 const& center,
+		glm::vec3 const& extent
 	);
 
 	std::uint32_t addTransform(std::uint32_t count);
 	bool updateTransform(SceneNode& node);
 
-	void notifyUpdate(std::uint32_t transformId);
+	void addInstance(std::uint32_t commandIndex, std::uint32_t count);
+	void updateInstance(
+		std::uint32_t index,
+		std::uint32_t transformInstance,
+		std::uint32_t commandIndex,
+		bool caster = false,
+		bool receiver = true
+	);
 
-	const StaticBufferStorage& getBuffer() const;
+	void notifyUpdate(std::uint32_t transformId);
 
 	void bind(std::uint32_t baseInstance, std::uint32_t instanceCount) const;
 
@@ -66,11 +84,16 @@ protected:
 private:
 
 	static constexpr unsigned int INITIAL_NODE_CAPACITY = 128;
-	DynamicStorage<GlobalTransformData> models;
+	DynamicStorage<GlobalTransformData> node_models;
 	DynamicStorage<Command> commands;
 	DynamicStorage<Instance> instances;
+	DynamicStorage<GlobalTransformData> models;
 
 	std::vector<bool> shouldUpdateTransform;
+	std::map<
+		std::uint32_t, // commandIndex
+		std::pair<std::uint32_t, std::uint32_t> // transformBase / instanceCount
+	> commandOutputBlocks;
 };
 
 } // namespace plp

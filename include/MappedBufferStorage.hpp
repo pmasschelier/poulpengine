@@ -103,8 +103,9 @@ protected:
 
 } // namespace plp
 
-/* 
-template<typename S>
+
+
+/* template<typename S>
 class Mapper : public ObjectGL {
 
 public:

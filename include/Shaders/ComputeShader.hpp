@@ -29,6 +29,9 @@ public:
 
 	static unsigned getMaxComputeWorkGroupInvocations();
 
+	[[nodiscard]] std::optional<ComputeShader>
+	static create(ComputeShaderObject const& shader, bool retrievable = false);
+
 private:
 
 	bool cachedWorkGroupSize = false;

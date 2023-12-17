@@ -214,8 +214,9 @@ void SceneNode::renderMeshes()
 {
 	glm::mat4 model = getGlobalTransformMatrix();
 	glm::mat3 inversedTranformedModel = getInversedTransposedGlobalTransformMatrix();
-	for (auto &obj : objects)
+	for (auto &obj : objects) {
 		obj.renderable->render(model, inversedTranformedModel, obj.queries, obj.data);
+	}
 }
 
 void SceneNode::renderParticleSystems()

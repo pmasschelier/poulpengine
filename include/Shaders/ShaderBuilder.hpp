@@ -25,7 +25,14 @@ enum CommonShaderSource
 	FRAGMENT_UNICOLOR_SOURCE,
 	GEOMETRY_NORMALS_SOURCE,
 	FRAGMENT_MATERIAL_SOURCE,
+	COMPUTE_CULLING_SOURCE,
 	NUM_SHADER_SOURCES
+};
+
+enum CommonComputeShader
+{
+	CULLING_COMPUTE_SHADER,
+	NUM_COMPUTE_SOURCES
 };
 
 enum CommonProgram
@@ -93,19 +100,13 @@ public:
 		ShaderType type, std::filesystem::path const &filename, bool retrievable = false
 	);
 
-	[[nodiscard]] std::optional<ComputeShader> createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable = false);
-
-	/* [[nodiscard]] static std::optional<ShaderObject> createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &path);
-
-	[[nodiscard]] static std::optional<ShaderObject> createShaderFromMemory(
-		ShaderObject::Type shaderType, std::string const &name, std::string_view const &source
-	); */
-
 	[[nodiscard]] static bool loadModule(std::string const &virtual_filename, std::filesystem::path const &path);
 
 	static std::shared_ptr<ShaderObject> getCommonShader(CommonShaderSource num);
 
 	static std::shared_ptr<ShaderProgram> getCommonProgram(CommonProgram num);
+
+	static std::shared_ptr<ComputeShader> getCommonComputeShader(CommonComputeShader num);
 
 	static std::shared_ptr<TransformFeedbackShaderProgram> getCommonTransformFeedbackProgram(CommonTransformFeedbackProgram num);
 
@@ -122,6 +123,8 @@ private:
 	static std::array<std::shared_ptr<ShaderObject>, NUM_SHADER_SOURCES> common_shaders;
 
 	static std::array<std::shared_ptr<ShaderProgram>, NUM_PROGRAMS> common_programs;
+
+	static std::array<std::shared_ptr<ComputeShader>, NUM_COMPUTE_SOURCES> common_compute;
 
 	static std::array<std::shared_ptr<TransformFeedbackShaderProgram>, NUM_TRANSFORMFEEDBACK_PROGRAMS> common_tf_programs;
 

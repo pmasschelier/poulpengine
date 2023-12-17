@@ -26,7 +26,6 @@ void transformAABB(inout AABB aabb, mat4 transform) {
 	 + abs(dot(vec3(0.0, 0.0, 1.0), forward));
 	aabb.extent = vec3(newX, newY, newZ);
 }
-#line 0
 
 float getSignedDistanceToPlane(vec4 plane, vec3 point)
 {
