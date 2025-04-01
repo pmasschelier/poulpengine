@@ -9,7 +9,7 @@ project(
 
 # Set C++ standard to C++23
 set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_EXTENSIONS ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_COLOR_MAKEFILE ON)
@@ -41,10 +41,12 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
 	# endif()
 endif()
 
+find_package(PkgConfig)
+pkg_search_module(Assimp REQUIRED assimp)
 
 # Find required packages
 find_package(GLEW REQUIRED)
-find_package(Assimp REQUIRED)
+# find_package(Assimp REQUIRED)
 
 
 set(FT_DISABLE_BROTLI OFF CACHE INTERNAL "" FORCE)
@@ -93,14 +95,17 @@ add_dependencies(${PROJECT_NAME} resources)
 target_link_libraries(${PROJECT_NAME}
 	PUBLIC GLEW::GLEW
 	PUBLIC GL
-	PRIVATE stdc++_libbacktrace
 	PRIVATE freetype
 	PRIVATE assimp)
+
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+	target_link_libraries(${PROJECT_NAME} PRIVATE stdc++exp)
+endif()
 
 # Conditional compilation of the example projects
 option(BUILD_EXAMPLES "Build example projects" ON)
 if(BUILD_EXAMPLES)
-    add_subdirectory(examples)
+	add_subdirectory(examples)
 endif()
 
 set_target_properties(${PROJECT_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR})

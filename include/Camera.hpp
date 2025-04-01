@@ -4,9 +4,6 @@
 #include "MappedBufferStorage.hpp"
 
 #include <glm/glm.hpp>
-#include <glm/gtx/transform.hpp>
-
-#include <numbers>
 
 namespace plp {
 
