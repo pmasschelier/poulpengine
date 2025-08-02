@@ -16,6 +16,10 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/transform.hpp>
+#include <glm/gtx/quaternion.hpp>
+
 using namespace std::numbers;
 
 extern bool wireframeMode;
@@ -73,7 +77,7 @@ int main(void)
 	
 	camera = std::make_unique<plp::Camera>();
 	camera->setSpeed(6.f);
-	camera->setRatio(windowSize.x / windowSize.y);
+	camera->setRatio((float)windowSize.x / windowSize.y);
 	camera->setPosition({ 0.f, 4.f, -10.f });
 	camera->setTarget({ 0.f, 0.f, 0.f });
 	camera->setFarClipping(600.f);
@@ -84,12 +88,12 @@ int main(void)
 	fixedCamera.setFarClipping(600.f);
 
 	bool success = scene.loadSkyboxFromFiles({
-		"resources/skybox/right.png",
-		"resources/skybox/left.png",
-		"resources/skybox/top.png",
-		"resources/skybox/bottom.png",
-		"resources/skybox/front.png",
-		"resources/skybox/back.png",
+		RESOURCE_PATH "resources/skybox/right.png",
+		RESOURCE_PATH "resources/skybox/left.png",
+		RESOURCE_PATH "resources/skybox/top.png",
+		RESOURCE_PATH "resources/skybox/bottom.png",
+		RESOURCE_PATH "resources/skybox/front.png",
+		RESOURCE_PATH "resources/skybox/back.png",
 	});
 
 	if(!success) {
@@ -105,34 +109,34 @@ int main(void)
 
 	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderObject::createFromFile(
 		plp::VERTEX_SHADER,
-		"resources/shaders/sphere.vert"
+		RESOURCE_PATH "resources/shaders/sphere.vert"
 	).value());
 
 	////////////////////	SUN		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/sun.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/sun.frag");
 	auto sun_shader = scene.addShaderProgram("sun", builder.createProgram().value()).value();
 	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
 	sun->setScale(glm::vec3(kSizeSun));
 
-	auto sun_tex = scene.loadTextureFromFile("sun", "resources/textures/2k_sun.jpg").value();
+	auto sun_tex = scene.loadTextureFromFile("sun", RESOURCE_PATH "resources/textures/2k_sun.jpg").value();
 	sunModel->addTexture(sun_tex, "sunTexture");
 
 	////////////////////	EARTH		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/earth.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/earth.frag");
 	auto earth_shader = scene.addShaderProgram("earth", builder.createProgram().value()).value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
 	auto [earth, earthModel] = scene.createSceneNode("earth", sphere, earth_shader).value();
 	earth->setScale(glm::vec3(kSizeEarth));
 
-	auto earth_day = scene.loadTextureFromFile("earthday", "resources/textures/2k_earth_daymap.jpg").value();
+	auto earth_day = scene.loadTextureFromFile("earthday", RESOURCE_PATH "resources/textures/2k_earth_daymap.jpg").value();
 	earthModel->addTexture(earth_day, "dayTexture", 0);
 
-	auto earth_night = scene.loadTextureFromFile("earthnight", "resources/textures/2k_earth_nightmap.jpg").value();
+	auto earth_night = scene.loadTextureFromFile("earthnight", RESOURCE_PATH "resources/textures/2k_earth_nightmap.jpg").value();
 	earthModel->addTexture(earth_night, "nightTexture", 1);
 
 	constexpr double earth_angle = glm::radians(23.5);
@@ -142,13 +146,13 @@ int main(void)
 	////////////////////	MOON		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/moon.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/moon.frag");
 	auto moon_shader = scene.addShaderProgram("moon", builder.createProgram().value()).value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
 	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();
 	moon->setScale(glm::vec3(kSizeMoon));
 
-	auto moon_tex = scene.loadTextureFromFile("moon", "resources/textures/2k_moon.jpg").value();
+	auto moon_tex = scene.loadTextureFromFile("moon", RESOURCE_PATH "resources/textures/2k_moon.jpg").value();
 	moonModel->addTexture(moon_tex);
 
 	////////////////////	EARTH CENTER	////////////////////
@@ -165,7 +169,7 @@ int main(void)
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE));
 	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
 
-	auto asteroid = loader.loadNthModelFromFile(scene, "resources/models/rock/rock.obj", 0).value();
+	auto asteroid = loader.loadNthModelFromFile(scene, RESOURCE_PATH "resources/models/rock/rock.obj", 0).value();
 	auto instanced_asteroid = std::make_shared<plp::Model>(asteroid.create(asteroid_shader, 20000).value());
 	auto asteroids = scene.createInstancedSceneNodes("rock", instanced_asteroid, asteroid_center).value();
 
@@ -225,7 +229,7 @@ int main(void)
 		else {
 			io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;	// Enable Keyboard Controls
 			io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;	// Enable Gamepad Controls
-			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;			// Disable Mouse Controls
+			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;			// Enable Mouse Controls
 		}
 
 		// Start the Dear ImGui frame

@@ -4,7 +4,7 @@
 
 namespace plp {
 
-std::shared_ptr<ShaderProgram> shader;
+static std::shared_ptr<ShaderProgram> shader;
 
 static const std::string vertexShader = R"(
 #version 460 core

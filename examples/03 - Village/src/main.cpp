@@ -49,12 +49,12 @@ int main(void)
 	plp::SceneManager scene;
 
 	bool success = scene.loadSkyboxFromFiles({
-		"resources/skyboxes/jajsnow1/right.jpg",
-		"resources/skyboxes/jajsnow1/left.jpg",
-		"resources/skyboxes/jajsnow1/top.jpg",
-		"resources/skyboxes/jajsnow1/bottom.jpg",
-		"resources/skyboxes/jajsnow1/front.jpg",
-		"resources/skyboxes/jajsnow1/back.jpg",
+		RESOURCE_PATH "resources/skyboxes/jajsnow1/right.jpg",
+		RESOURCE_PATH "resources/skyboxes/jajsnow1/left.jpg",
+		RESOURCE_PATH "resources/skyboxes/jajsnow1/top.jpg",
+		RESOURCE_PATH "resources/skyboxes/jajsnow1/bottom.jpg",
+		RESOURCE_PATH "resources/skyboxes/jajsnow1/front.jpg",
+		RESOURCE_PATH "resources/skyboxes/jajsnow1/back.jpg",
 	});
 
 	if(!success) {
@@ -86,7 +86,7 @@ int main(void)
 	auto snow = createSnow(scene);
 	scene.createSceneNode("snow", snow);
 
-	auto scheune = scene.loadSceneFromFile("resources/models/scheune_3ds/scheune.3ds").value();
+	auto scheune = scene.loadSceneFromFile(RESOURCE_PATH "resources/models/scheune_3ds/scheune.3ds").value();
 	scheune->setScale(glm::vec3(0.03f, 0.03f, 0.03f));
 	scheune->rotate(glm::angleAxis(glm::radians(-90.f), glm::vec3(1.f, 0.f, 0.f)));
 
@@ -146,20 +146,20 @@ int main(void)
 std::shared_ptr<plp::Model> createFloor(plp::SceneManager& scene) {
 	plp::ShaderBuilder builder;
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE));
-	builder.addFile(plp::FRAGMENT_SHADER, "resources/shaders/floor.frag");
+	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/floor.frag");
 	auto program = std::make_shared<plp::ShaderProgram>(std::move(builder.createProgram().value()));
 
 	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program);
 	
-	auto snow_tex = scene.loadTextureFromFile("snow", "resources/textures/snow.png");
+	auto snow_tex = scene.loadTextureFromFile("snow", RESOURCE_PATH "resources/textures/snow.png");
 	if(!snow_tex)
 		throw new std::runtime_error("snow.png couldn't be loaded.");
 	
-	auto pavement_tex = scene.loadTextureFromFile("pavement", "resources/textures/pavement.jpg");
+	auto pavement_tex = scene.loadTextureFromFile("pavement", RESOURCE_PATH "resources/textures/pavement.jpg");
 	if(!pavement_tex)
 		throw new std::runtime_error("pavement.png couldn't be loaded.");
 	
-	auto path_tex = scene.loadTextureFromFile("path", "resources/textures/path.png");
+	auto path_tex = scene.loadTextureFromFile("path", RESOURCE_PATH "resources/textures/path.png");
 	if(!path_tex)
 		throw new std::runtime_error("path.png couldn't be loaded.");
 
@@ -173,7 +173,7 @@ std::shared_ptr<plp::Model> createFloor(plp::SceneManager& scene) {
 std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManager& scene) {
 	using namespace plp;
 
-	auto fire_tex = scene.loadTextureFromFile("fire", "resources/textures/particles/fire.bmp");
+	auto fire_tex = scene.loadTextureFromFile("fire", RESOURCE_PATH "resources/textures/particles/fire.bmp");
 	if(!fire_tex)
 		throw new std::runtime_error("fire.png couldn't be loaded.");
 
@@ -182,13 +182,13 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManag
 		1000,
 		fire_tex.value(),
 		{
-			{ VERTEX_SHADER, "resources/shaders/fire/fire_update.vert" },
-			{ GEOMETRY_SHADER, "resources/shaders/fire/fire_update.geom" }
+			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_update.vert" },
+			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_update.geom" }
 		},
 		{
-			{ VERTEX_SHADER, "resources/shaders/fire/fire_render.vert" },
-			{ GEOMETRY_SHADER, "resources/shaders/fire/fire_render.geom" },
-			{ FRAGMENT_SHADER, "resources/shaders/fire/fire_render.frag" }
+			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_render.vert" },
+			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_render.geom" },
+			{ FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_render.frag" }
 		},
 		{
 			{ Attribute::FLOAT, Attribute::VEC3, 2, "outVelocity", false },
@@ -225,7 +225,7 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManag
 std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow(plp::SceneManager& scene) {
 	using namespace plp;
 
-	auto snow_tex = scene.loadTextureFromFile("snowflakes", "resources/textures/particles/snowflakes.bmp");
+	auto snow_tex = scene.loadTextureFromFile("snowflakes", RESOURCE_PATH "resources/textures/particles/snowflakes.bmp");
 	if(!snow_tex)
 		throw new std::runtime_error("snowflakes.bmp couldn't be loaded.");
 
@@ -234,13 +234,13 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow(plp::SceneManag
 		50'000,
 		snow_tex.value(),
 		{
-			{ VERTEX_SHADER, "resources/shaders/snow/snow_update.vert" },
-			{ GEOMETRY_SHADER, "resources/shaders/snow/snow_update.geom" }
+			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_update.vert" },
+			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_update.geom" }
 		},
 		{
-			{ VERTEX_SHADER, "resources/shaders/snow/snow_render.vert" },
-			{ GEOMETRY_SHADER, "resources/shaders/snow/snow_render.geom" },
-			{ FRAGMENT_SHADER, "resources/shaders/snow/snow_render.frag" }
+			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_render.vert" },
+			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_render.geom" },
+			{ FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_render.frag" }
 		},
 		{
 			{ Attribute::FLOAT, Attribute::SCALAR, 2, "outSize", true },

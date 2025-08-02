@@ -95,7 +95,7 @@ void addGlyphQuad(std::vector<glm::vec4>& vertices, glm::uvec2 fontPageSize, Vec
 namespace plp
 {
 
-std::shared_ptr<ShaderProgram> shader;
+static std::shared_ptr<ShaderProgram> shader;
 
 ////////////////////////////////////////////////////////////
 Text::Text(const Font& font, std::string string, unsigned int characterSize) :

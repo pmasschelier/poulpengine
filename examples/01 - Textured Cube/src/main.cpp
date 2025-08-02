@@ -8,6 +8,10 @@
 #include <SFML-based/Font.hpp>
 #include <SFML-based/Text.hpp>
 
+#ifndef RESOURCE_PATH
+#error "RESOURCE_PATH should be defined by the compiler"
+#endif
+
 void update(GLFWwindow* window) {
 	commonKeyboardUpdate(window);
 	keyboard.ack = true;
@@ -46,7 +50,7 @@ int main(void)
 	program->outputProperties(std::cout);
 	program->outputInterface(std::cout);
 
-	auto craftingTex = scene.loadTextureFromFile("table", "resources/crafting_table.png").value();
+	auto craftingTex = scene.loadTextureFromFile("table", RESOURCE_PATH "resources/crafting_table.png").value();
 	// craftingTex->setSmooth(true);
 
 	plp::RawModel cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create().value();
