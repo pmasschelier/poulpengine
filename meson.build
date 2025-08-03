@@ -34,12 +34,14 @@ if libbacktrace.found()
 endif
 
 subdir('src')
+subdir('shaders')
 
 lib = library(
   'poulpengine',
   src,
   include_directories: ['include', 'externals/stb'],
   dependencies: deps,
+  sources: shaders,
   install: true
 )
 

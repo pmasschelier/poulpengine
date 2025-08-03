@@ -6,7 +6,7 @@
 namespace plp
 {
 
-#include "Shaders/ShaderSources.inl"
+#include "ShaderSources.inl"
 
 constexpr std::tuple<ShaderType, std::string, std::string_view> getSource(CommonShaderSource src)
 {
