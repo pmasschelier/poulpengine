@@ -1,32 +1,55 @@
-#include <numeric>
+#include "Utils.hpp"
+
+#include <expected>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
-
-#include "Utils.hpp"
+#include <new>
+#include <string_view>
 
 namespace plp
 {
 
-std::optional<std::string> readFile(std::filesystem::path const& path)
+std::expected<std::string, std::string_view> readFile(std::filesystem::path const &path)
 {
-    std::string code;
-    std::ifstream file(path, std::ios::in);
-    std::stringstream sstr;
-    
-	if(!file.is_open()) {
-		std::cerr << "Error: Unable to open " << path << std::endl;
-		return std::nullopt;
+	if (!std::filesystem::exists(path))
+		return std::unexpected("File does not exist");
+	if (!std::filesystem::is_regular_file(path))
+		return std::unexpected("File is not a regular file");
+
+	std::ifstream file(path, std::ios::in);
+	if (file.fail())
+		return std::unexpected("Failed to open file");
+
+	std::string content;
+	file.seekg(0, std::ios::end);
+	if (file.fail())
+		return std::unexpected("Failed to seek end of file");
+	auto length = file.tellg();
+	if (length == -1)
+		return std::unexpected("Failed to get file size");
+	else if (length == 0)
+		return content;
+	file.seekg(0, std::ios::beg);
+
+	try
+	{
+		content.resize(length);
 	}
-    sstr << file.rdbuf();
-	code = sstr.str();
-	file.close();
-	
-    if(!sstr) {
-        std::cerr << "Error: Unable to read " << path << "" << std::endl;
-        return std::nullopt;
+	catch (const std::length_error &e)
+	{
+		return std::unexpected("File too large to be read");
+	}
+	catch (const std::bad_alloc &e)
+	{
+		return std::unexpected("Failed to allocate memory for file content");
 	}
 
-    return code;
+	file.read(content.data(), content.size());
+	if (file.fail() || !file.eof())
+		return std::unexpected("Failed to read file content");
+
+	return content;
 }
 
 } // namespace plp
