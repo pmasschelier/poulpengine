@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/externals/freetype2" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/externals/freetype2/subprojects/dlg" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/externals/imgui" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/subprojects/assimp" vcs="Git" />
+  </component>
+</project>
