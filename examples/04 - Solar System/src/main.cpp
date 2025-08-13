@@ -102,20 +102,29 @@ int main(void)
 	}
 
 	scene.addLight({
-		.type = plp::LightManager::POINT,
+		.type = plp::Light::POINT,
 	});
 
-	auto sphere = std::make_shared<plp::RawModel>(plp::Sphere::createTexturedSphere(100, 100).create().value());
+	auto sphere = std::make_shared<plp::RawModel>(
+		plp::Sphere::createTexturedSphere(100, 100).createRaw().value()
+	);
 
-	auto sphere_vert = std::make_shared<plp::ShaderObject>(plp::ShaderObject::createFromFile(
-		plp::VERTEX_SHADER,
-		RESOURCE_PATH "resources/shaders/sphere.vert"
-	).value());
+	auto sphere_vert_result = plp::ShaderObject::createFromFile(
+		plp::ShaderType::VERTEX, RESOURCE_PATH "resources/shaders/sphere.vert"
+	);
+	if (!sphere_vert_result)
+	{
+		std::cerr << "Error while loading sphere.vert :" << std::endl;
+		std::cerr << sphere_vert_result.error() << std::endl;
+		return EXIT_FAILURE;
+	}
+
+	auto sphere_vert = std::make_shared<plp::ShaderObject>(std::move(sphere_vert_result.value()));
 
 	////////////////////	SUN		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/sun.frag");
+	builder.addFile(plp::ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/sun.frag");
 	auto sun_shader = scene.addShaderProgram("sun", builder.createProgram().value()).value();
 	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
 	sun->setScale(glm::vec3(kSizeSun));
@@ -126,7 +135,7 @@ int main(void)
 	////////////////////	EARTH		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/earth.frag");
+	builder.addFile(plp::ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/earth.frag");
 	auto earth_shader = scene.addShaderProgram("earth", builder.createProgram().value()).value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
@@ -146,7 +155,7 @@ int main(void)
 	////////////////////	MOON		////////////////////
 
 	builder.addShader(sphere_vert);
-	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/moon.frag");
+	builder.addFile(plp::ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/moon.frag");
 	auto moon_shader = scene.addShaderProgram("moon", builder.createProgram().value()).value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
 	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();
@@ -164,13 +173,11 @@ int main(void)
 	////////////////////	ASTEROID	////////////////////
 	auto asteroid_center = scene.createSceneNode("asteroid center");
 
-	plp::ModelLoader loader;
-	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_INSTANCED_SOURCE));
-	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE));
-	auto asteroid_shader = scene.addShaderProgram("asteroid", builder.createProgram().value()).value();
-
-	auto asteroid = loader.loadNthModelFromFile(scene, RESOURCE_PATH "resources/models/rock/rock.obj", 0).value();
-	auto instanced_asteroid = std::make_shared<plp::Model>(asteroid.create(asteroid_shader, 20000).value());
+	auto asteroid = plp::ModelLoader::loadNthModelFromFile(
+						scene, RESOURCE_PATH "resources/models/rock/rock.obj", 0
+	)
+						.value();
+	auto instanced_asteroid = std::make_shared<plp::Model>(asteroid.create(20000).value());
 	auto asteroids = scene.createInstancedSceneNodes("rock", instanced_asteroid, asteroid_center).value();
 
 	////////////////////	FRUSTUM 	////////////////////
@@ -178,11 +185,20 @@ int main(void)
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_UNICOLOR_SOURCE));
 	auto frustumShader = scene.addShaderProgram("frustumShader", builder.createProgram().value()).value();
 	frustumShader->setUniform("color", glm::vec3(1.f, 0.f, 0.f));
-	plp::ModelBuilder frustumModel = plp::FrustumShape::create(camera->getFov(), camera->getRatio(), camera->getNearClipping(), camera->getFarClipping());
-	auto frustumSceneNode = scene.createSceneNode("frustum", std::make_shared<plp::RawModel>(frustumModel.create().value()), frustumShader).value().first;
+	plp::ModelBuilder frustumModel = plp::FrustumShape::create(
+		camera->getFov(), camera->getRatio(), camera->getNearClipping(), camera->getFarClipping()
+	);
+	auto frustumSceneNode =
+		scene
+			.createSceneNode(
+				"frustum", std::make_shared<plp::RawModel>(frustumModel.createRaw().value()),
+				frustumShader
+			)
+			.value()
+			.first;
 
 	std::default_random_engine gen;
-    std::uniform_real_distribution<double> uniform_d(-1.0, 1.0);
+	std::uniform_real_distribution<double> uniform_d(-1.0, 1.0);
 	std::normal_distribution normal_d(0.0, 1.0);
 	
 	int i = 1;
@@ -283,9 +299,10 @@ int main(void)
 		float windowSizeX = externalView ? windowSize.x * 0.5f : windowSize.x;
 		camera->setRatio(windowSizeX / windowSize.y);
 		plp::setViewPort(glm::uvec4(0, 0, windowSizeX, windowSize.y));
-		scene.render(frustumCullingEnabled);
+		scene.render(*camera, frustumCullingEnabled);
 
-		if(externalView) {
+		if (externalView)
+		{
 			frustumSceneNode->setPosition(camera->getPosition());
 			frustumSceneNode->setRotation(camera->getRotation());
 			scene.enableRender(frustumSceneNode->getName());
@@ -293,7 +310,7 @@ int main(void)
 			fixedCamera.activate();
 			fixedCamera.setRatio(windowSizeX / windowSize.y);
 			plp::setViewPort(glm::uvec4(windowSizeX, 0, windowSizeX, windowSize.y));
-			scene.render(frustumCullingEnabled);
+			scene.render(*camera, frustumCullingEnabled);
 		}
 
 		ImGui::Render();

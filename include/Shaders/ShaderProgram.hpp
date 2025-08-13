@@ -45,17 +45,14 @@ public:
 
 protected:
 
-	ShaderProgram(std::uint8_t types);
+	explicit ShaderProgram(std::uint8_t types);
 
 public:
-
-	ShaderProgram(ShaderProgram &other) = delete;
-	ShaderProgram &operator=(ShaderProgram const &other) = delete;
 
 	ShaderProgram(ShaderProgram &&other) = default;
 	ShaderProgram &operator=(ShaderProgram &&other) = default;
 
-	void outputInterface(std::ostream &out) const;
+	std::string getLinkLog() const;
 
 	bool linkedSuccessfully() const;
 
@@ -73,15 +70,17 @@ public:
 	bool setUniform(const std::string &name, glm::mat3 mat) override;
 	bool setUniform(const std::string &name, glm::mat4 mat) override;
 
-	bool bindUniformBlockToBindingPoint(const std::string &uniformBlockName, const GLuint bindingPoint) const;
+	bool bindUniformBlockToBindingPoint(
+		const std::string &uniformBlockName, GLuint bindingPoint
+	) const;
 
 	void outputProperties(std::ostream &out) const;
-	void outputInfoLog(std::ostream &out) const;
+	void outputInterface(std::ostream &out) const;
 	static void implementationLimits(std::ostream &out);
 
 	static const std::array<ProgramInterface, 21> PROGRAM_INTERFACES;
 
-	virtual void bind(std::function<void()> const &action, bool save = false) const override;
+	void bind(std::function<void()> const &action, bool save = false) const override;
 
 protected:
 

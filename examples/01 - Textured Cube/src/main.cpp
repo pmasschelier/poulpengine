@@ -37,26 +37,26 @@ int main(void)
 	plp::ShaderBuilder builder;
 	plp::ShaderProgram::implementationLimits(std::cout);
 
-	auto vert = plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE);
-	vert->outputProperties(std::cout);
-	builder.addShader(vert);
-
-	auto frag = plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE);
-	frag->outputProperties(std::cout);
-	builder.addShader(frag);
-
-	auto program = std::make_shared<plp::ShaderProgram>(builder.createProgram().value());
-	
-	program->outputProperties(std::cout);
-	program->outputInterface(std::cout);
+	// auto vert = plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE);
+	// vert->outputProperties(std::cout);
+	// builder.addShader(vert);
+	//
+	// auto frag = plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE);
+	// frag->outputProperties(std::cout);
+	// builder.addShader(frag);
+	//
+	// auto program = std::make_shared<plp::ShaderProgram>(builder.createProgram().value());
+	//
+	// program->outputProperties(std::cout);
+	// std::cout << program->getLinkLog();
 
 	auto craftingTex = scene.loadTextureFromFile("table", RESOURCE_PATH "resources/crafting_table.png").value();
 	// craftingTex->setSmooth(true);
 
-	plp::RawModel cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1}).create().value();
-	auto cubeModel = std::make_shared<plp::Model>(std::move(cube), program);
-	cubeModel->addTexture(craftingTex);
-	
+	auto cube = plp::Cube::createTexturedCube(3, 1, {0, 0, 2, 2, 1, 1});
+	cube.addTexture(craftingTex);
+	const auto cubeModel = std::make_shared<plp::Model>(cube.create().value());
+
 	scene.createSceneNode("crafting table", cubeModel);
 
 	double currentTime = glfwGetTime();
@@ -72,7 +72,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		scene.render();
+		scene.render(*camera);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();

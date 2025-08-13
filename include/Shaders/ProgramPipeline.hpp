@@ -16,7 +16,7 @@ public:
 
 	ProgramPipeline();
 
-	~ProgramPipeline();
+	~ProgramPipeline() override;
 
 	bool useProgram(std::shared_ptr<ShaderProgram> const& program);
 

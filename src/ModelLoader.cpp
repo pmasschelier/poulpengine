@@ -65,11 +65,61 @@ const aiScene* ModelLoaderImpl::loadSceneFromFile(std::filesystem::path const &p
 	return assimpScene;
 }
 
-std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesystem::path const &path, SceneManager& scene, const aiScene* assimpScene, unsigned int index)
+Opt<Texture> loadTextureFromMaterial(
+	SceneManager &scene, aiMaterial *assimpMaterial, aiTextureType type, unsigned int index
+)
 {
-	std::shared_ptr<Model> model;
-	std::shared_ptr<Texture> texture;
+}
 
+static Opt<Texture> getTexture(
+	std::filesystem::path const &path, SceneManager &scene, const aiScene *assimpScene,
+	const aiString &texture_path
+)
+{
+
+	auto fullPath = path.parent_path().append(texture_path.data);
+	auto tex = scene.getTexture(fullPath);
+	if (tex)
+		return tex.value();
+	const aiTexture *embedded = assimpScene->GetEmbeddedTexture(texture_path.data);
+	if (embedded != nullptr)
+	{
+#ifndef NDEBUG
+		std::println(
+			std::cout, "Loading embedded texture ({}, {}): {}", embedded->mWidth, embedded->mHeight,
+			embedded->achFormatHint
+		);
+#endif
+		return scene.addTexture(
+			fullPath, Texture2D::createFromMemory(embedded->pcData, embedded->mWidth).value()
+		);
+	}
+#ifndef NDEBUG
+	std::println(std::cout, "Loading texture: {}...", fullPath.c_str());
+#endif
+	return scene.loadTextureFromFile(fullPath, fullPath);
+}
+
+constexpr ModelBuilder::TextureFunction functions[aiTextureType_REFLECTION + 1] = {
+	[aiTextureType_NONE] = ModelBuilder::TEXTURE_DIFFUSE,
+	[aiTextureType_DIFFUSE] = ModelBuilder::TEXTURE_DIFFUSE,
+	[aiTextureType_SPECULAR] = ModelBuilder::TEXTURE_SPECULAR,
+	[aiTextureType_AMBIENT] = ModelBuilder::TEXTURE_AMBIENT,
+	[aiTextureType_EMISSIVE] = ModelBuilder::TEXTURE_EMISSIVE,
+	[aiTextureType_HEIGHT] = ModelBuilder::TEXTURE_HEIGHT,
+	[aiTextureType_NORMALS] = ModelBuilder::TEXTURE_NORMAL,
+	[aiTextureType_SHININESS] = ModelBuilder::TEXTURE_SHININESS,
+	[aiTextureType_OPACITY] = ModelBuilder::TEXTURE_OPACITY,
+	[aiTextureType_DISPLACEMENT] = ModelBuilder::TEXTURE_DISPLACEMENT,
+	[aiTextureType_LIGHTMAP] = ModelBuilder::TEXTURE_LIGHTMAP,
+	[aiTextureType_REFLECTION] = ModelBuilder::TEXTURE_REFLECTION,
+};
+
+std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(
+	std::filesystem::path const &path, SceneManager &scene, const aiScene *assimpScene,
+	unsigned int index
+)
+{
 	if(!assimpScene->HasMeshes() || index >= assimpScene->mNumMeshes) {
 		std::cout << "Mesh n°" << index << " doesn't exist in " << path << std::endl;
 		return std::nullopt;
@@ -77,40 +127,70 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesyst
 
 	const aiMesh *mesh = assimpScene->mMeshes[index];
 
-	std::cout << "Load mesh n°" << index << ", name = \"" << mesh->mName.C_Str() << "\"" << std::endl;
-	
-	if(assimpScene->HasMaterials()) {
+#ifndef NDEBUG
+	std::println(std::cout, "Load mesh n°{}, name = \"{}\"", index, mesh->mName.C_Str());
+#endif
+
+	std::size_t nbVerticesToDraw{mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices};
+	plp::ModelBuilder builder(nbVerticesToDraw);
+	builder.setName(mesh->mName.C_Str());
+
+	if (assimpScene->HasMaterials())
+	{
 		unsigned int matIndex = mesh->mMaterialIndex;
-		if(matIndex >= assimpScene->mNumMaterials) {
-			std::cerr << "Material index of mesh n°" << index << " is greater than the number of materials loaded." << std::endl;
+		if (matIndex >= assimpScene->mNumMaterials)
+		{
+			std::println(
+				std::cerr,
+				"Material index of mesh n°{} is greater than the number of materials loaded.", index
+			);
 			return std::nullopt;
 		}
 
 		const aiMaterial *mat = assimpScene->mMaterials[matIndex];
 
-		std::cout << "Loading material n°" << matIndex << "..." << std::endl;
-		if (mat->GetTextureCount(aiTextureType_DIFFUSE) > 0)
+#ifndef NDEBUG
+		std::println(
+			std::cout, "Loading material nº{} \"{}\"...", matIndex, mat->GetName().C_Str()
+		);
+		aiColor3D diffuse, ambient, specular, emissive;
+		float shininess;
+		mat->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse);
+		mat->Get(AI_MATKEY_COLOR_SPECULAR, specular);
+		mat->Get(AI_MATKEY_COLOR_AMBIENT, ambient);
+		mat->Get(AI_MATKEY_COLOR_EMISSIVE, emissive);
+		mat->Get(AI_MATKEY_SHININESS, shininess);
+		builder.setMaterial({
+			.ambient = {ambient.r, ambient.g, ambient.b, 0xFF},
+			.diffuse = {diffuse.r, diffuse.g, diffuse.b, 0xFF},
+			.specular = {specular.r, specular.g, specular.b},
+			.shininess = shininess,
+		});
+#endif
+		for (auto type = aiTextureType_DIFFUSE; type <= aiTextureType_REFLECTION;
+			 type = static_cast<aiTextureType>(type + 1))
 		{
-			aiString Path;
-
-			if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &Path, NULL, NULL, NULL, NULL, NULL) == AI_SUCCESS)
+			if (int textureCount = mat->GetTextureCount(type); textureCount > 0)
 			{
-				auto fullPath = path.parent_path().append(Path.data);
-				auto tex = scene.getTexture(fullPath);
-				if(tex) {
-					texture = tex.value();
+				aiString Path;
+#ifndef NDEBUG
+				std::println(
+					std::cout, "Type nº{} has {} textures", std::to_underlying(type), textureCount
+				);
+#endif
+				mat->GetTexture(type, 0, &Path, nullptr, nullptr, nullptr, nullptr, nullptr);
+				if (auto texture = getTexture(path, scene, assimpScene, Path); texture)
+				{
+					(*texture)->setSmooth(true);
+					if (!(*texture)->generateMipmap())
+						std::println(std::cerr, "Failed to generate mipmap");
+					builder.addTexture(*texture, functions[type]);
 				}
-				else {
-					std::cout << "Loading texture " << fullPath << "..." << std::endl;
-					texture = scene.loadTextureFromFile(fullPath, fullPath).value();
-				}
+				else
+					std::println(std::cerr, "Failed to load texture {}", Path.C_Str());
 			}
 		}
 	}
-
-	std::size_t nbVerticesToDraw { mesh->HasFaces() ? 3 * mesh->mNumFaces : mesh->mNumVertices };
-	plp::ModelBuilder builder(nbVerticesToDraw);
-	builder.setName(mesh->mName.C_Str());
 
 	if (mesh->HasPositions())
 	{
@@ -120,12 +200,11 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesyst
 		builder.setBoundingBox(center, extent);
 		std::cout << "Center: " << center.x << ", " << center.y << ", " << center.z << std::endl;
 		std::cout << "Extent: " << extent.x << ", " << extent.y << ", " << extent.z << std::endl;
-		builder.addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), { Attribute::FLOAT, Attribute::VEC3, 0 });
+		builder.addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), POSITIONS_3D);
 	}
 	if (mesh->HasNormals())
-	{
 		builder.addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), NORMALS_3D);
-	}
+
 	// TODO: Manage multitextured models
 	if (mesh->HasTextureCoords(0))
 	{
@@ -150,8 +229,6 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(std::filesyst
 		builder.setElementBuffer(std::span(elements));
 	}
 
-	if(texture)
-		builder.addTexture(texture);
 	return builder;
 }
 
@@ -183,8 +260,7 @@ void copyNodesWithMeshes(
 
 	node->mTransformation.Decompose(scaling, rotation, position);
 	parentNode->setTransformations(
-		{position.x, position.y, position.z},
-		{rotation.x, rotation.y, rotation.z, rotation.w},
+		{position.x, position.y, position.z}, {rotation.w, rotation.x, rotation.y, rotation.z},
 		{scaling.x, scaling.y, scaling.z}
 	);
 
@@ -214,9 +290,11 @@ Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesyst
 	
 	std::vector<ModelBuilder> model_builders = std::move(ret.value());
 	Collection<Model> models;
-	for(auto& builder: model_builders) {
-		auto model = builder.create(getBasicModelShader());
-		if(!model) {
+	for (auto &builder : model_builders)
+	{
+		auto model = builder.create();
+		if (!model)
+		{
 			std::cerr << "Error: Failed to build model: " << builder.getName() << std::endl;
 			return std::nullopt;
 		}
@@ -231,6 +309,54 @@ Opt<SceneNode> ModelLoader::loadSceneFromFile(SceneManager &scene, std::filesyst
 	aiNode* assimpRootNode = assimpScene->mRootNode;
 	auto rootNode = scene.createSceneNode(assimpRootNode->mName.C_Str());
 	copyNodesWithMeshes(scene, models, assimpRootNode, rootNode);
+
+	if (assimpScene->HasLights())
+	{
+		for (unsigned i = 0; i < assimpScene->mNumLights; i++)
+		{
+			aiLight *assimpLight = assimpScene->mLights[i];
+			Light light = {
+				.constant = assimpLight->mAttenuationConstant,
+				.linear = assimpLight->mAttenuationLinear,
+				.quadratic = assimpLight->mAttenuationQuadratic,
+				.position = glm::vec4(
+					assimpLight->mPosition.x, assimpLight->mPosition.y, assimpLight->mPosition.z,
+					1.f
+				),
+				.direction = glm::vec4(
+					assimpLight->mDirection.x, assimpLight->mDirection.y, assimpLight->mDirection.z,
+					1.f
+				),
+				.ambient = glm::vec4(
+					assimpLight->mColorAmbient.r, assimpLight->mColorAmbient.g,
+					assimpLight->mColorAmbient.b, 1.f
+				),
+				.diffuse = glm::vec4(
+					assimpLight->mColorDiffuse.r, assimpLight->mColorDiffuse.g,
+					assimpLight->mColorDiffuse.b, 1.f
+				),
+				.specular = glm::vec4(
+					assimpLight->mColorSpecular.r, assimpLight->mColorSpecular.g,
+					assimpLight->mColorSpecular.b, 1.f
+				),
+			};
+			switch (assimpScene->mLights[i]->mType)
+			{
+			case aiLightSource_POINT:
+				light.type = Light::POINT;
+				break;
+			case aiLightSource_DIRECTIONAL:
+				light.type = Light::DIRECTIONAL;
+				break;
+			case aiLightSource_SPOT:
+			case aiLightSource_AMBIENT:
+			case aiLightSource_AREA:
+			default:
+				std::cerr << "Warning: unsupported light type" << std::endl;
+			}
+			scene.addLight(light);
+		}
+	}
 
 	return rootNode;
 }

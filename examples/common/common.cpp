@@ -42,8 +42,8 @@ GLFWwindow* glfw_init(std::string_view const& title, glm::ivec2 wsize) {
 	}
 
 	glfwMakeContextCurrent(window);
-	glfwSwapInterval(0);
-	//glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
+	// glfwSwapInterval(0);
+	//  glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetKeyCallback(window, glfw_key_callback);
 	glfwSetCursorPosCallback(window, glfw_mouse_callback); 

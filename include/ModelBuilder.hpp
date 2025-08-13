@@ -11,6 +11,22 @@ class ModelBuilder
 
 public:
 
+	enum TextureFunction
+	{
+		TEXTURE_DIFFUSE,
+		TEXTURE_SPECULAR,
+		TEXTURE_AMBIENT,
+		TEXTURE_EMISSIVE,
+		TEXTURE_HEIGHT,
+		TEXTURE_NORMAL,
+		TEXTURE_SHININESS,
+		TEXTURE_OPACITY,
+		TEXTURE_DISPLACEMENT,
+		TEXTURE_LIGHTMAP,
+		TEXTURE_REFLECTION,
+		TEXTURE_MAX_FUNCTION
+	};
+
 	ModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
 
 	bool addBuffer(StaticBufferStorage&& buffer, Attribute const& attrib, std::size_t offset = 0, unsigned int attribDivisor = 0);
@@ -31,13 +47,18 @@ public:
 
 	std::string getName() const;
 
-	bool addTexture(std::shared_ptr<Texture> const& texture);
+	void setMaterial(Model::Material material);
 
-	std::optional<RawModel> create() const;
+	bool addTexture(std::shared_ptr<Texture> texture, TextureFunction role = TEXTURE_DIFFUSE);
+
+	std::optional<RawModel> createRaw() const;
 
 	std::optional<Model> create(std::shared_ptr<ShaderProgram> const& program, std::uint32_t instanceCount = 1) const;
 
-	// std::optional<InstancedModel> create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount = 0, bool enableFrustumCulling = true);
+	std::optional<Model> create(std::uint32_t instanceCount = 1) const;
+
+	// std::optional<InstancedModel> create(std::shared_ptr<ShaderProgram> const& program, unsigned
+	// int instanceCount, unsigned swapBufferCount = 0, bool enableFrustumCulling = true);
 
 	static std::optional<RawModel> create(
 		std::size_t nbVerticesToDraw,
@@ -68,10 +89,12 @@ private:
 	PrimitiveType type;
 	std::size_t patchSize;
 
+	std::optional<Model::Material> material;
+
 	std::vector<RawModel::BindingPoint> boundBuffers;
 	std::set<unsigned int> usedAttributeIndices;
 	SharedBuffer elements;
-	Collection<Texture> textures;
+	std::array<Collection<Texture>, TEXTURE_MAX_FUNCTION> textures;
 
 	std::string name;
 	

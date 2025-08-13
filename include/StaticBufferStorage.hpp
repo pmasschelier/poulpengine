@@ -91,13 +91,12 @@ protected:
 
 public:
 
-	template <typename T, std::size_t N>
-	StaticBufferStorage(std::span<T, N> const &data)
+	template <typename T, std::size_t N> StaticBufferStorage(std::span<T, N> const &data)
 	{
 		create(data.size_bytes(), data.data());
 	}
 
-	StaticBufferStorage(std::size_t sizeBytes)
+	explicit StaticBufferStorage(std::size_t sizeBytes)
 	{
 		create(sizeBytes, nullptr);
 	}
@@ -155,11 +154,6 @@ public:
 
 	void copy(StaticBufferStorage const& other) {
 		glCopyNamedBufferSubData(other.id, id, 0, 0, std::min(sizeBytes, other.sizeBytes));
-	}
-
-	GLuint getID() const
-	{
-		return id;
 	}
 
 	std::size_t getSizeBytes() const

@@ -11,7 +11,7 @@ struct CameraUniformData {
 	glm::mat4 projection;
 	glm::mat4 view;
 	glm::mat4 projectionView;
-	glm::mat4 inversedTransposedView;
+	glm::mat4 inverseTransposedView;
 	glm::vec3 position;
 	float pad1;
 	glm::vec3 billboardHorizontalVector;
@@ -31,7 +31,7 @@ struct CameraUniformData {
 	} frustum;
 };
 
-class Camera : public CameraUniformData
+class Camera
 {
 public:
 
@@ -44,7 +44,7 @@ public:
 		BACKWARD = 1 << 5
 	};
 
-    Camera(
+	explicit Camera(
 		glm::vec3 const& position = glm::vec3(0, 0, 0), 
         float horizontalAngle = 0.f,
         float verticalAngle = 0.f,
@@ -59,73 +59,85 @@ public:
     // glm::mat4 update(Input const& in, sf::Time const& elapsedTime);
 
     glm::mat4 setPosition(glm::vec3 const& position);
-    glm::vec3 getPosition() const;
+	[[nodiscard]] glm::vec3 getPosition() const;
 
-	glm::vec3 getDirection() const;
-	glm::quat getRotation() const;
+	[[nodiscard]] glm::vec3 getDirection() const;
+	[[nodiscard]] glm::quat getRotation() const;
 
-    glm::mat4 move(glm::vec3 const& displacement);
-	glm::mat4 move(Movement movement, float elaspedTimeSec);
+	glm::mat4 move(glm::vec3 const &displacement);
+	glm::mat4 move(Movement movement, float elapsedTimeSec);
 
 	glm::mat4 moveView(glm::vec2 const& euler);
-	// glm::mat4 moveView(glm::vec2 const mouseDisplacement, float elaspedTimeSec);
+	// glm::mat4 moveView(glm::vec2 const mouseDisplacement, float elapsedTimeSec);
 
-    glm::mat4 setTarget(glm::vec3 const& target);
+	glm::mat4 setTarget(glm::vec3 const &target);
 
-    glm::mat4 setFov(float FoV);
-    float getFov() const;
+	glm::mat4 setFov(float FoV);
+	[[nodiscard]] float getFov() const;
 
-    void setSpeed(float speed);
-    float getSpeed() const;
+	void setSpeed(float speed);
+	[[nodiscard]] float getSpeed() const;
 
-    void setMouseSpeed(float mouseSpeed);
-    float getMouseSpeed() const;
+	void setMouseSpeed(float mouseSpeed);
+	[[nodiscard]] float getMouseSpeed() const;
 
-    glm::mat4 setRatio(float ratio);
-    float getRatio() const;
+	glm::mat4 setRatio(float ratio);
+	[[nodiscard]] float getRatio() const;
 
-    glm::mat4 setNearClipping(float near);
-    float getNearClipping() const;
+	glm::mat4 setNearClipping(float near);
+	[[nodiscard]] float getNearClipping() const;
 
-    glm::mat4 setFarClipping(float far);
-    float getFarClipping() const;
+	glm::mat4 setFarClipping(float far);
+	[[nodiscard]] float getFarClipping() const;
 
-    glm::mat4 getViewMatrix() const;
-    glm::mat4 getProjectionMatrix() const;
-    glm::mat4 getProjectionViewMatrix() const;
+	[[nodiscard]] glm::mat4 getViewMatrix() const;
+	[[nodiscard]] glm::mat4 getProjectionMatrix() const;
+	[[nodiscard]] glm::mat4 getProjectionViewMatrix() const;
 
-	std::pair<glm::vec3, glm::vec3> computeBillboardingVectors() const;
+	[[nodiscard]] std::pair<glm::vec3, glm::vec3> computeBillboardingVectors() const;
 
-	void copyFrustum(Camera const& other);
+	void copyFrustum(Camera const &other);
 
 	void activate() const;
 
+	void update();
+
 private:
 
-	CameraUniformData::Frustum computeFrustum() const;
+	[[nodiscard]] CameraUniformData::Frustum computeFrustum() const;
 
-    glm::mat4 updateProjection();
-    glm::mat4 updateView();
-    void updateDirectionRightUp();
+	void updateProjection();
+	void updateView();
+	glm::mat4 computeProjection();
+	glm::mat4 computeView();
+	void updateDirectionRightUp();
 
-    glm::vec3 m_direction;
-    glm::vec3 m_right;
-    glm::vec3 m_up;
-    // angle horizontal = 0.f -> regard vers +z
-    float m_horizontalAngle = 3.14f;
-    // angle vertical = 0.f -> regard vers l'horizon
-    float m_verticalAngle;
-    float m_FOV;
+	glm::mat4 projection;
+	glm::mat4 view;
+	glm::mat4 projectionView;
+	glm::vec3 position;
 
-    float m_speed; // unités/s
-    float m_mouseSpeed; // = 0.005f
+	glm::vec3 m_direction;
+	glm::vec3 m_right;
+	glm::vec3 m_up;
+	// horizontal angle = 0.f => look towards +z
+	float m_horizontalAngle = 3.14f;
+	// vertical angle = 0.f -> look on the horizon
+	float m_verticalAngle;
+	float m_FOV;
 
-    float m_ratio;
-    float m_nearClipping, m_farClipping;
+	float m_speed;		// unit/s
+	float m_mouseSpeed; // = 0.005f
+
+	float m_ratio;
+	float m_nearClipping, m_farClipping;
+
+	bool shouldUpdateProjection = false;
+	bool shouldUpdateView = false;
 
 	using CameraUniformBlock = MappedBufferStorage<CameraUniformData, BUFFER_WRITE_COHERENT>;
 	CameraUniformBlock ubo;
-	const CameraUniformBlock::MappedPtr& mappedUBO;
+	// const CameraUniformBlock::MappedPtr& mappedUBO;
 };
 
 }

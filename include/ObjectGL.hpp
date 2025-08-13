@@ -1,5 +1,5 @@
-#ifndef OBJECTGL_HPP
-#define OBJECTGL_HPP
+#ifndef OBJECT_GL_HPP
+#define OBJECT_GL_HPP
 
 #include <GL/glew.h>
 
@@ -15,10 +15,10 @@ public:
 	ObjectGL(ObjectGL&) = delete;
 	ObjectGL& operator=(ObjectGL&) = delete;
 
-	ObjectGL(ObjectGL&& other) : id(std::exchange(other.id, 0))
+	ObjectGL(ObjectGL&& other) noexcept : id(std::exchange(other.id, 0))
 	{}
 
-	ObjectGL& operator=(ObjectGL&& other)
+	ObjectGL& operator=(ObjectGL&& other) noexcept
 	{
 		id = std::exchange(other.id, 0);
 		return *this;
@@ -26,7 +26,7 @@ public:
 
 	virtual ~ObjectGL() = default;
 
-	GLuint getID() const {
+	[[nodiscard]] GLuint getID() const {
 		return id;
 	}
 

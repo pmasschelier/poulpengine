@@ -64,7 +64,7 @@ int main(void)
 	
 	constexpr auto FIRE_POS = glm::vec4(90.0f, 0.0f, 70.0f, 1.f);
 	scene.addLight({
-		.type = plp::LightManager::POINT,
+		.type = plp::Light::POINT,
 		.constant = 1.f,
 		.linear = 0.0014,
 		.quadratic =  0.000007,
@@ -72,7 +72,7 @@ int main(void)
 	});
 
 	scene.addLight({
-		.type = plp::LightManager::DIRECTIONAL,
+		.type = plp::Light::DIRECTIONAL,
 		.constant = 2.f,
 		.direction = glm::vec4(-1.f, -.7f, -0.5f, 0.f),
 	});
@@ -93,13 +93,16 @@ int main(void)
 	auto scheune1 = scene.duplicateSceneNode(scheune);
 	auto scheune2 = scene.duplicateSceneNode(scheune);
 
-	scheune->rotate(glm::angleAxis(glm::radians(45.f), glm::vec3(0.f, 1.f, 0.f)));
+	scheune->rotate(glm::angleAxis(glm::radians(90.f), glm::vec3(1.f, 0.f, 0.f)));
+	scheune->rotate(glm::angleAxis(glm::radians(3 * 45.f), glm::vec3(0.f, 1.f, 0.f)));
 	scheune->setPosition(glm::vec3(30.f, 0.f, 100.f));
 
-	scheune1->rotate(glm::angleAxis(glm::radians(90.f), glm::vec3(0.f, 1.f, 0.f)));
+	scheune1->rotate(glm::angleAxis(glm::radians(90.f), glm::vec3(1.f, 0.f, 0.f)));
+	scheune1->rotate(glm::angleAxis(glm::radians(180.f), glm::vec3(0.f, 1.f, 0.f)));
 	scheune1->setPosition(glm::vec3(80.f, 0.f, 160.f));
 
-	scheune2->rotate(glm::angleAxis(glm::radians(130.f), glm::vec3(0.f, 1.f, 0.f)));
+	scheune2->rotate(glm::angleAxis(glm::radians(90.f), glm::vec3(1.f, 0.f, 0.f)));
+	scheune2->rotate(glm::angleAxis(glm::radians(180.f + 40.f), glm::vec3(0.f, 1.f, 0.f)));
 	scheune2->setPosition(glm::vec3(150.f, 0.f, 160.f));
 
 	// Setup Dear ImGui context
@@ -127,8 +130,8 @@ int main(void)
 		snow->updateParticles(elapsedTime);
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
-		
-		scene.render();
+
+		scene.render(*camera);
 
 		/* ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); */
@@ -146,22 +149,38 @@ int main(void)
 std::shared_ptr<plp::Model> createFloor(plp::SceneManager& scene) {
 	plp::ShaderBuilder builder;
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE));
-	builder.addFile(plp::FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/floor.frag");
-	auto program = std::make_shared<plp::ShaderProgram>(std::move(builder.createProgram().value()));
+	std::filesystem::path floor_frag_file = RESOURCE_PATH "resources/shaders/floor.frag";
+	auto frag = builder.addFile(plp::ShaderType::FRAGMENT, floor_frag_file);
+	if (!frag)
+	{
+		std::cerr << frag.error() << std::endl;
+		throw std::runtime_error("Failed to compile " + floor_frag_file.string());
+	}
+	auto program = builder.createProgram();
+	if (!program)
+	{
+		std::cerr << program.error() << std::endl;
+		throw std::runtime_error("Failed to build floor shader");
+	}
 
-	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), program);
-	
-	auto snow_tex = scene.loadTextureFromFile("snow", RESOURCE_PATH "resources/textures/snow.png");
-	if(!snow_tex)
-		throw new std::runtime_error("snow.png couldn't be loaded.");
-	
-	auto pavement_tex = scene.loadTextureFromFile("pavement", RESOURCE_PATH "resources/textures/pavement.jpg");
-	if(!pavement_tex)
-		throw new std::runtime_error("pavement.png couldn't be loaded.");
-	
-	auto path_tex = scene.loadTextureFromFile("path", RESOURCE_PATH "resources/textures/path.png");
-	if(!path_tex)
-		throw new std::runtime_error("path.png couldn't be loaded.");
+	auto shader = scene.addShaderProgram("floor", std::move(program.value()));
+
+	auto floor = std::make_shared<plp::Model>(plp::Plane::getTexturedPlane(), shader.value());
+
+	const auto snow_tex =
+		scene.loadTextureFromFile("snow", RESOURCE_PATH "resources/textures/snow.png");
+	if (!snow_tex)
+		throw std::runtime_error("snow.png couldn't be loaded.");
+
+	const auto pavement_tex =
+		scene.loadTextureFromFile("pavement", RESOURCE_PATH "resources/textures/pavement.jpg");
+	if (!pavement_tex)
+		throw std::runtime_error("pavement.png couldn't be loaded.");
+
+	const auto path_tex =
+		scene.loadTextureFromFile("path", RESOURCE_PATH "resources/textures/path.png");
+	if (!path_tex)
+		throw std::runtime_error("path.png couldn't be loaded.");
 
 	floor->addTexture(snow_tex.value(), "snow", 0);
 	floor->addTexture(pavement_tex.value(), "pavement", 1);
@@ -181,31 +200,27 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createFire(plp::SceneManag
 	fire->init({
 		1000,
 		fire_tex.value(),
-		{
-			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_update.vert" },
-			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_update.geom" }
-		},
-		{
-			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_render.vert" },
-			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_render.geom" },
-			{ FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/fire/fire_render.frag" }
-		},
-		{
-			{ Attribute::FLOAT, Attribute::VEC3, 2, "outVelocity", false },
-			{ Attribute::FLOAT, Attribute::SCALAR, 3, "outLifetime", true },
-			{ Attribute::FLOAT, Attribute::SCALAR, 4, "outSize", true },
-		},
-		{
-			{ "generatedPositionMin", Attribute::FLOAT, Attribute::VEC3 },
-			{ "generatedPositionRange", Attribute::FLOAT, Attribute::VEC3 },
-			{ "generatedVelocityMin", Attribute::FLOAT, Attribute::VEC3 },
-			{ "generatedVelocityRange", Attribute::FLOAT, Attribute::VEC3 },
-			{ "generatedLifetimeMin", Attribute::FLOAT, Attribute::SCALAR },
-			{ "generatedLifetimeRange", Attribute::FLOAT, Attribute::SCALAR },
-			{ "generatedSizeMin", Attribute::FLOAT, Attribute::SCALAR },
-			{ "generatedSizeRange", Attribute::FLOAT, Attribute::SCALAR },
-		}
-	});
+		 {{ShaderType::VERTEX, RESOURCE_PATH "resources/shaders/fire/fire_update.vert"},
+		  {ShaderType::GEOMETRY, RESOURCE_PATH "resources/shaders/fire/fire_update.geom"}},
+		 {{ShaderType::VERTEX, RESOURCE_PATH "resources/shaders/fire/fire_render.vert"},
+		  {ShaderType::GEOMETRY, RESOURCE_PATH "resources/shaders/fire/fire_render.geom"},
+		  {ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/fire/fire_render.frag"}},
+		 {
+			 {Attribute::FLOAT, Attribute::VEC3, 2, "outVelocity", false},
+			 {Attribute::FLOAT, Attribute::SCALAR, 3, "outLifetime", true},
+			 {Attribute::FLOAT, Attribute::SCALAR, 4, "outSize", true},
+		 },
+		 {
+			 {"generatedPositionMin", Attribute::FLOAT, Attribute::VEC3},
+			 {"generatedPositionRange", Attribute::FLOAT, Attribute::VEC3},
+			 {"generatedVelocityMin", Attribute::FLOAT, Attribute::VEC3},
+			 {"generatedVelocityRange", Attribute::FLOAT, Attribute::VEC3},
+			 {"generatedLifetimeMin", Attribute::FLOAT, Attribute::SCALAR},
+			 {"generatedLifetimeRange", Attribute::FLOAT, Attribute::SCALAR},
+			 {"generatedSizeMin", Attribute::FLOAT, Attribute::SCALAR},
+			 {"generatedSizeRange", Attribute::FLOAT, Attribute::SCALAR},
+		 }}
+	);
 
 	fire->setGeneratedAmount(40, 0.01f);
 	fire->setParameter("generatedPositionMin", glm::vec3());
@@ -233,29 +248,25 @@ std::shared_ptr<plp::TransformFeedbackParticleSystem> createSnow(plp::SceneManag
 	snow->init({
 		50'000,
 		snow_tex.value(),
-		{
-			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_update.vert" },
-			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_update.geom" }
-		},
-		{
-			{ VERTEX_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_render.vert" },
-			{ GEOMETRY_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_render.geom" },
-			{ FRAGMENT_SHADER, RESOURCE_PATH "resources/shaders/snow/snow_render.frag" }
-		},
-		{
-			{ Attribute::FLOAT, Attribute::SCALAR, 2, "outSize", true },
-			{ Attribute::FLOAT, Attribute::SCALAR, 3, "outAlpha", true },
-			{ Attribute::UNSIGNED_INT, Attribute::SCALAR, 4, "outSnowflakeIndex", true },
-		},
-		{
-			{ "generatedPositionMin", Attribute::FLOAT, Attribute::VEC3 },
-			{ "generatedPositionRange", Attribute::FLOAT, Attribute::VEC3 },
-			{ "generatedSizeMin", Attribute::FLOAT, Attribute::SCALAR },
-			{ "generatedSizeRange", Attribute::FLOAT, Attribute::SCALAR },
-			{ "generatedAlphaMin", Attribute::FLOAT, Attribute::SCALAR },
-			{ "generatedAlphaRange", Attribute::FLOAT, Attribute::SCALAR },
-		}
-	});
+		 {{ShaderType::VERTEX, RESOURCE_PATH "resources/shaders/snow/snow_update.vert"},
+		  {ShaderType::GEOMETRY, RESOURCE_PATH "resources/shaders/snow/snow_update.geom"}},
+		 {{ShaderType::VERTEX, RESOURCE_PATH "resources/shaders/snow/snow_render.vert"},
+		  {ShaderType::GEOMETRY, RESOURCE_PATH "resources/shaders/snow/snow_render.geom"},
+		  {ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/snow/snow_render.frag"}},
+		 {
+			 {Attribute::FLOAT, Attribute::SCALAR, 2, "outSize", true},
+			 {Attribute::FLOAT, Attribute::SCALAR, 3, "outAlpha", true},
+			 {Attribute::UNSIGNED_INT, Attribute::SCALAR, 4, "outSnowflakeIndex", true},
+		 },
+		 {
+			 {"generatedPositionMin", Attribute::FLOAT, Attribute::VEC3},
+			 {"generatedPositionRange", Attribute::FLOAT, Attribute::VEC3},
+			 {"generatedSizeMin", Attribute::FLOAT, Attribute::SCALAR},
+			 {"generatedSizeRange", Attribute::FLOAT, Attribute::SCALAR},
+			 {"generatedAlphaMin", Attribute::FLOAT, Attribute::SCALAR},
+			 {"generatedAlphaRange", Attribute::FLOAT, Attribute::SCALAR},
+		 }}
+	);
 
 	snow->setGeneratedAmount(40, 0.005f);
 	snow->setParameter("generatedPositionMin", glm::vec3(0.f, 50.f, 0.f));

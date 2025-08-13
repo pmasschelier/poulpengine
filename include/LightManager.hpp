@@ -1,12 +1,12 @@
 #ifndef LIGHTMANAGER_HPP
 #define LIGHTMANAGER_HPP
 
-#include <glm/glm.hpp>
-#include <GL/glew.h>
-
-#include <vector>
-
+#include "Light.hpp"
 #include "MappedBufferStorage.hpp"
+
+#include <GL/glew.h>
+#include <glm/glm.hpp>
+#include <vector>
 
 namespace plp
 {
@@ -17,23 +17,6 @@ class LightManager
 public:
 
 	static const std::size_t MAX_LIGHT_NUMBER = 32;
-
-	enum LightType : std::uint32_t {
-		POINT,
-		DIRECTIONAL,
-		SPOT
-	};
-
-	struct Light {
-		LightType type;
-		// ATTENUATION
-		float constant = 1.f;
-		float linear = 0.f;
-		float quadratic = 0.f;
-		glm::vec4 position{};
-		glm::vec4 direction{};
-		glm::vec4 color{1.f};
-	};
 
 	struct LightsUniformData {
 		uint32_t nb_lights = 0;
@@ -54,7 +37,6 @@ private:
 
 	using LightManagerUniformBlock = MappedBufferStorage<LightsUniformData, BUFFER_WRITE_COHERENT>;
 	LightManagerUniformBlock ubo;
-	const LightManagerUniformBlock::MappedPtr& mappedUBO;
 };
 
 } // namespace plp

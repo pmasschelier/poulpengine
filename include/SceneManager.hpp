@@ -16,6 +16,8 @@
 #include <mutex>
 #include <thread>
 
+class ModelLoader;
+
 namespace plp
 {
 
@@ -23,6 +25,8 @@ class SceneNode;
 
 class SceneManager
 {
+
+	friend class ModelLoader;
 
 public:
 
@@ -61,7 +65,9 @@ public:
 
 	Opt<Model> addModel(std::string name, Model &&model, bool suffix = false);
 
-	bool addLight(LightManager::Light const &light);
+	Opt<Texture2D> addTexture(std::string const &name, Texture2D &&texture);
+
+	bool addLight(Light const &light);
 
 	[[nodiscard]] Opt<ShaderProgram> addShaderProgram(std::string const &name, ShaderProgram &&program);
 
@@ -89,7 +95,7 @@ public:
 
 	bool enableRender(std::string const &name, bool enable = true);
 
-	void render(bool frustumCulling = false);
+	void render(Camera &camera, bool frustumCulling = false);
 
 private:
 

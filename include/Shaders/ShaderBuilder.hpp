@@ -60,30 +60,42 @@ public:
 
 	ShaderBuilder();
 
-	/* \brief Ajoute un shader au pipeline
-	 * Charge le fichier source et compile avant de l'ajouter à la liste des shaders
-	 * \param filename Chemin vers le fichier à charger
-	 * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER,
-	 * GL_COMPUTE_SHADER
+	/**
+	 * \brief Adds a shader to the pipeline
+	 * Compile the source file before appending it to the shader list
+	 * \param type GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER,
+	 * GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
+	 * \param filename Source file path (the file must begin with a #version macro)
+	 * \param macros Macros definitions to prepend to the source code
 	 */
-	Opt<ShaderObject> addFile(ShaderType type, std::filesystem::path const &filename);
+	std::expected<std::shared_ptr<ShaderObject>, std::string> addFile(
+		ShaderType type, std::filesystem::path const &filename, ShaderMacroMap const &macros = {}
+	);
 
-	/* \brief Ajoute un shader au pipeline
-	 * Compile le code source avant de l'ajouter à la liste des shaders
-	 * \param filename Code source
-	 * \param shaderType GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER, GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER,
-	 * GL_COMPUTE_SHADER \param name nom du shader (facultatif, uniquement à des fins de débogage)
+	/**
+	 * \brief Adds a shader to the pipeline
+	 * Compile the source code before appending it to the shader list
+	 * \param type GL_VERTEX_SHADER, GL_TESS_CONTROL_SHADER, GL_TESS_EVALUATION_SHADER,
+	 * GL_GEOMETRY_SHADER, GL_FRAGMENT_SHADER, GL_COMPUTE_SHADER
+	 * \param name Shader name (optional, only used for debugging purpose)
+	 * \param source Source code (must begin with a #version macro)
+	 * \param macros Macros definitions to prepend to the source code
 	 */
-	Opt<ShaderObject> addSource(ShaderType type, std::string const &name, std::string_view const &source);
+	std::expected<std::shared_ptr<ShaderObject>, std::string> addSource(
+		ShaderType type, std::string const &name, std::string_view const &source,
+		ShaderMacroMap const &macros = {}
+	);
 
-	/* \brief Ajoute un shader au pipeline
+	/** \brief Ajoute un shader au pipeline
 	 * \param shader Shader a ajouter
 	 */
 	bool addShader(std::shared_ptr<ShaderObject> const &shader);
 
 	void clear();
 
-	[[nodiscard]] std::optional<ShaderProgram> createProgram(bool separable = false, bool retrievable = false);
+	[[nodiscard]] std::expected<ShaderProgram, std::string> createProgram(
+		bool separable = false, bool retrievable = false
+	);
 
 	[[nodiscard]] std::optional<TransformFeedbackShaderProgram> createTransformFeedbackProgram(
 		PrimitiveType recordedPrimitive, std::vector<std::string> const &recordedAttributesNames, bool separable = false, bool retrievable = false
@@ -93,15 +105,24 @@ public:
 		ShaderType type, std::filesystem::path const &filename, bool retrievable = false
 	);
 
-	[[nodiscard]] std::optional<ComputeShader> createComputeShaderFromFile(std::filesystem::path const &filename, bool retrievable = false);
+	[[nodiscard]] std::optional<ComputeShader> createComputeShaderFromFile(
+		std::filesystem::path const &filename, bool retrievable = false
+	);
 
-	/* [[nodiscard]] static std::optional<ShaderObject> createShaderFromFile(ShaderObject::Type shaderType, std::filesystem::path const &path);
+	/* [[nodiscard]] static std::optional<ShaderObject> createShaderFromFile(ShaderObject::Type
+	shaderType, std::filesystem::path const &path);
 
 	[[nodiscard]] static std::optional<ShaderObject> createShaderFromMemory(
 		ShaderObject::Type shaderType, std::string const &name, std::string_view const &source
 	); */
 
-	[[nodiscard]] static bool loadModule(std::string const &virtual_filename, std::filesystem::path const &path);
+	[[nodiscard]] static bool loadModule(
+		std::string const &virtual_filename, std::filesystem::path const &path
+	);
+
+	static std::tuple<ShaderType, std::string, std::string_view> getCommonSource(
+		CommonShaderSource src
+	);
 
 	static std::shared_ptr<ShaderObject> getCommonShader(CommonShaderSource num);
 

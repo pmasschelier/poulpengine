@@ -27,6 +27,6 @@ void main() {
     vec3 diffuse = pavementTexel*pathWeight + snowTexel*snowWeight;
 
 	vec3 viewDir = normalize(wPos - position);
-	vec3 color = additivePhongLighting(viewDir, wPos, wNormal, diffuse, diffuse, vec3(0.0), 0.0);
-	FragColor = vec4(color, 1.0);
+    vec3 color = additivePhongLighting(viewDir, wPos, wNormal, Material(diffuse, diffuse, vec3(0.0), 0.0));
+    FragColor = vec4(color, 1.0);
 }

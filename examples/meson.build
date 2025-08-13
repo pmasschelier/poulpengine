@@ -3,6 +3,7 @@ examples = [
   '02 - Skybox',
   '03 - Village',
   '04 - Solar System',
+  '05 - Neighbourhood'
 ]
 
 glfw_dep = dependency('glfw3')

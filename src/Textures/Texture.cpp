@@ -19,7 +19,7 @@ Texture::~Texture()
 		glDeleteTextures(1, &id);
 }
 
-void Texture::updateSmoothProperty()
+void Texture::updateSmoothProperty() const
 {
 	glTextureParameteri(id, GL_TEXTURE_MAG_FILTER, m_isSmooth ? GL_LINEAR : GL_NEAREST);
 	GLint param = m_hasMipmap ? 

@@ -104,7 +104,7 @@ public:
 	template<typename T>
 	bool setParameter(std::string const& name, T value)
 	{
-		auto& params_ptr = params_ubo->map();
+		auto params_ptr = params_ubo->map();
 		auto it = offset_map.find(name);
 		if(it == offset_map.end())
 			return false;

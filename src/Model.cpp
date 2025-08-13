@@ -40,38 +40,35 @@ void Model::checkTextureUnit(std::size_t unit) {
 		throw std::runtime_error("Texture unit should be a number between 0 and 15 (included).");
 }
 
-void Model::addTexture(std::shared_ptr<Texture> const& texture, std::string const& samplerName, std::size_t unit)
+void Model::addTexture(std::shared_ptr<Texture> texture, std::string samplerName, std::uint8_t unit)
 {
 #ifndef NDEBUG
 	checkTextureUnit(unit);
 #endif
-	textures[unit] = std::make_optional(std::make_pair(samplerName, texture));
-	texturesId[unit] = texture->getID();
+	texturesId[unit] = texture ? texture->getID() : 0;
+	textures[unit] = std::make_optional(std::make_pair(std::move(samplerName), std::move(texture)));
 }
 
 void Model::render(StaticBufferStorage &command) const
 {
-	for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
-		if(textures[i])
-			program->setUniform(textures[i].value().first, (int)i);
-	}
+	for (unsigned i = 0; i < MAX_TEXTURE_UNITS; i++)
+		if (textures[i])
+			program->setUniform(textures[i].value().first, static_cast<int>(i));
 
-	[[unlikely]] if(!cullFace)
+	[[unlikely]] if (!cullFace)
 		glDisable(GL_CULL_FACE);
 
-	glBindTextures(0, texturesId.size(), texturesId.data());
+	glBindTextures(0, static_cast<GLsizei>(texturesId.size()), texturesId.data());
 
-	if(m_materialUBO) {
+	if (m_materialUBO)
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
-	}
 
 	Renderable::render(command);
 
-	if(m_materialUBO) {
+	if (m_materialUBO)
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, 0);
-	}
 
-	[[unlikely]] if(!cullFace)
+	[[unlikely]] if (!cullFace)
 		glEnable(GL_CULL_FACE);
 }
 

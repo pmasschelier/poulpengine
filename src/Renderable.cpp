@@ -1,5 +1,7 @@
 #include "Renderable.hpp"
 
+#include <utility>
+
 namespace plp
 {
 
@@ -69,14 +71,15 @@ const RawModel& Renderable::getRawModel() const
 	return *rawmodel;
 }
 
-Renderable::Renderable(RawModel &&rawmodel, std::shared_ptr<AbstractShaderProgram> program) :
-	Renderable(std::make_shared<RawModel>(std::forward<RawModel>(rawmodel)), program)
+Renderable::Renderable(RawModel &&rawmodel, std::shared_ptr<AbstractShaderProgram> program) : Renderable(std::make_shared<RawModel>(std::forward<RawModel>(rawmodel)), std::move(program))
 {
 }
 
-Renderable::Renderable(std::shared_ptr<const RawModel> rawmodel, std::shared_ptr<AbstractShaderProgram> program) : 
-	program(program),
-	rawmodel(rawmodel)
+Renderable::Renderable(
+	std::shared_ptr<const RawModel> rawmodel, std::shared_ptr<AbstractShaderProgram> program
+)
+	: program(std::move(program)),
+	  rawmodel(std::move(rawmodel))
 {
 }
 
@@ -106,7 +109,7 @@ void Renderable::render(const std::uint32_t queries, QueryData* data) const {
 				GLuint id;
 				glGenQueries(1, &id);
 				glBeginQuery(target, id);
-				queryObjects.push_back(std::make_pair(target, id));
+				queryObjects.emplace_back(target, id);
 			}
 		}
 	}

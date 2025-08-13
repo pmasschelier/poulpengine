@@ -1,16 +1,17 @@
 #include "Shaders/ShaderProgram.hpp"
+
 #include "Shaders/ProgramInterface.hpp"
+#include "Shaders/ShaderProgram.hpp"
 #include "Utils.hpp"
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <iostream>
 #include <map>
-#include <utility>
-
+#include <ranges>
 #include <thread>
-#include <chrono>
-#include "Shaders/ShaderProgram.hpp"
+#include <utility>
 
 namespace plp
 {
@@ -23,13 +24,17 @@ ShaderProgram::ShaderProgram(std::uint8_t types)
 	this->types = types;
 }
 
-void ShaderProgram::outputInfoLog(std::ostream& out) const
+std::string ShaderProgram::getLinkLog() const
 {
-	int InfoLogLength;
-	glGetProgramiv(id, GL_INFO_LOG_LENGTH, &InfoLogLength);
-	std::vector<char> ProgramErrorMessage(InfoLogLength + 1);
-	glGetProgramInfoLog(id, InfoLogLength, NULL, &ProgramErrorMessage[0]);
-	out << &ProgramErrorMessage[0] << std::endl;
+	int log_length;
+	std::string msg;
+	glGetProgramiv(id, GL_INFO_LOG_LENGTH, &log_length);
+	if (log_length <= 1)
+		return msg;
+
+	msg.resize(log_length);
+	glGetProgramInfoLog(id, log_length, nullptr, msg.data());
+	return msg;
 }
 
 bool ShaderProgram::linkedSuccessfully() const
@@ -76,7 +81,7 @@ bool ShaderProgram::attach(AbstractShaderObject const& shader)
 void ShaderProgram::detach(AbstractShaderObject const& shader)
 {
 	#ifndef NDEBUG
-		std::cout << "Attach shader object n°" << shader.getID() << "..." << std::endl;
+	std::cout << "Detach shader object n°" << shader.getID() << "..." << std::endl;
 #endif
 	glDetachShader(getID(), shader.getID());
 }
@@ -92,82 +97,73 @@ bool ShaderProgram::link(bool separable, bool retrievable)
 
 	glLinkProgram(getID());
 
-	if (!linkedSuccessfully())
-	{
-#ifndef NDEBUG
-		std::cout << "Error while linking." << std::endl;
-#endif
-		outputInfoLog(std::cerr);
-		return false;
-	}
-
 	this->separable = separable;
 	this->retrievable = retrievable;
-	return true;
+
+	return linkedSuccessfully();
 }
 
 inline GLint ShaderProgram::getUniformLocation(std::string const &name) const {
 	// int GetUniformLocation(uint program, const char *name);
 	// is equivalent to :
 	// glGetProgramResourceLocation(program, UNIFORM, name);
-	
-	if(locations.contains(name))
-		return locations[name];
-	GLint location = glGetUniformLocation(id, name.c_str());
+	if (const auto cached = locations.find(name); cached != locations.end())
+		return cached->second;
+	const GLint location = glGetUniformLocation(id, name.c_str());
 	locations[name] = location;
 	return location;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, bool value) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform1i(id, location, (int)value);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, unsigned int value) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform1ui(id, location, value);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, int value) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform1i(id, location, value);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, float value) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform1f(id, location, value);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, glm::vec2 vec) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform2f(id, location, vec.x, vec.y);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, glm::vec3 vec) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform3f(id, location, vec.x, vec.y, vec.z);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, glm::vec4 vec) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniform4f(id, location, vec.x, vec.y, vec.z, vec.w);
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, glm::mat3 mat) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniformMatrix3fv(id, location, 1, GL_FALSE, glm::value_ptr(mat));
 	return location != -1;
 }
 
 bool ShaderProgram::setUniform(const std::string &name, glm::mat4 mat) {
-	GLint location = getUniformLocation(name);
+	const GLint location = getUniformLocation(name);
 	glProgramUniformMatrix4fv(id, location, 1, GL_FALSE, glm::value_ptr(mat));
 	return location != -1;
 }
@@ -280,30 +276,33 @@ void ShaderProgram::outputProperties(std::ostream& out) const
 void ShaderProgram::outputInterface(std::ostream &out) const
 {
 	GLint nb_active, max_name_length;
+	std::string name;
 	for (ProgramInterface const &interface : PROGRAM_INTERFACES)
 	{
 		glGetProgramInterfaceiv(id, interface.pname, GL_ACTIVE_RESOURCES, &nb_active);
 		if(nb_active == 0)
 			continue;
-		out << "Number of ressources for interface " << interface.name << ": " << nb_active << std::endl;
+		out << "Number of resources for interface " << interface.name << ": " << nb_active
+			<< std::endl;
 
 		if (interface.pname != GL_ATOMIC_COUNTER_BUFFER && interface.pname != GL_TRANSFORM_FEEDBACK_BUFFER)
+		{
 			glGetProgramInterfaceiv(id, interface.pname, GL_MAX_NAME_LENGTH, &max_name_length);
-		char name[max_name_length];
+			name.resize(max_name_length);
+		}
 
 		std::vector<GLenum> props;
-		std::transform(
-			interface.props.cbegin(),
-			interface.props.cend(),
-			std::back_insert_iterator(props),
-			[](ProgramInterface::Prop const &p)
-			{ return p.pname; });
+		std::ranges::transform(
+			interface.props, std::back_insert_iterator(props),
+			[](ProgramInterface::Prop const &p) { return p.pname; }
+		);
 
-		bool active_prop = std::find(props.cbegin(), props.cend(), GL_ACTIVE_VARIABLES) != props.cend();
+		const bool active_prop =
+			std::ranges::find(std::as_const(props), GL_ACTIVE_VARIABLES) != props.cend();
 
 		for (int i = 0; i < nb_active; i++)
 		{
-			glGetProgramResourceName(id, interface.pname, i, max_name_length, nullptr, name);
+			glGetProgramResourceName(id, interface.pname, i, max_name_length, nullptr, name.data());
 			out << "\t" << i << ": " << name << std::endl;
 
 			std::size_t params_size{props.size()};
@@ -314,8 +313,11 @@ void ShaderProgram::outputInterface(std::ostream &out) const
 				GLint nb_active_var;
 				glGetProgramResourceiv(id, interface.pname, i, 1, &NUM_ACTIVE_VARIABLES_PROP, sizeof(GLint), nullptr, &nb_active_var);
 				GLsizei length;
-				GLint active_vars[nb_active_var];
-				glGetProgramResourceiv(id, interface.pname, i, 1, &ACTIVE_VARIABLES, nb_active_var * sizeof(GLint), &length, active_vars);
+				std::vector<GLint> active_vars(nb_active_var);
+				glGetProgramResourceiv(
+					id, interface.pname, i, 1, &ACTIVE_VARIABLES, nb_active_var * sizeof(GLint),
+					&length, active_vars.data()
+				);
 				out << "\t\tGL_ACTIVE_VARIABLES : ";
 				for(int j = 0; j < nb_active_var; j++)
 					out << active_vars[j] << ", ";
@@ -323,9 +325,12 @@ void ShaderProgram::outputInterface(std::ostream &out) const
 			}
 
 			GLsizei length;
-			GLint params[params_size];
-			glGetProgramResourceiv(id, interface.pname, i, props.size(), props.data(), params_size * sizeof(GLint), &length, params);
-			
+			std::vector<GLint> params(params_size);
+			glGetProgramResourceiv(
+				id, interface.pname, i, props.size(), props.data(), params_size * sizeof(GLint),
+				&length, params.data()
+			);
+
 			for (std::size_t pindex{}; pindex < interface.props.size(); pindex++)
 			{
 				ProgramInterface::Prop const& p = interface.props[pindex];
@@ -421,6 +426,11 @@ void ShaderProgram::implementationLimits(std::ostream& out) {
 	out << "General limit for images:" << std::endl;
 	PRINT_GL_INTEGER_PARAM(GL_MAX_IMAGE_UNITS);
 	PRINT_GL_INTEGER_PARAM(GL_MAX_TEXTURE_UNITS);
+	PRINT_GL_INTEGER_PARAM(GL_MAX_TEXTURE_IMAGE_UNITS);
+	PRINT_GL_INTEGER_PARAM(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS);
+	PRINT_GL_INTEGER_PARAM(GL_MAX_GEOMETRY_TEXTURE_IMAGE_UNITS);
+	PRINT_GL_INTEGER_PARAM(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS);
+	PRINT_GL_INTEGER_PARAM(GL_MAX_TEXTURE_COORDS);
 }
 
 #undef PRINT_GL_INTEGER_PARAM

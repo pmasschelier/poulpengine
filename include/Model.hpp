@@ -42,7 +42,9 @@ public:
 
 	void setMaterial(Material const& material);
 
-	void addTexture(std::shared_ptr<Texture> const& texture, std::string const& samplerName = "tex", std::size_t unit = 0);
+	void addTexture(
+		std::shared_ptr<Texture> texture, std::string samplerName = "tex", std::uint8_t unit = 0
+	);
 
 	void setCullFace(bool activate = true);
 

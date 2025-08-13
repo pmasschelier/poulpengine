@@ -87,7 +87,9 @@ ModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
 
 	auto colorVertices = computeColorsByFace(colors);
 
-	builder.addBuffer(std::span(colorVertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS });
+	builder.addBuffer(
+		std::span(colorVertices), {Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS}
+	);
 	builder.setElementBuffer(getElementsBO());
 	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
 	return builder;
@@ -111,7 +113,7 @@ std::shared_ptr<RawModel> createNudeCube()
 	ModelBuilder builder(CUBE.size() / 3);
 	builder.addBuffer(getCubeVBO(), POSITIONS_3D);
 	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
-	cube = std::make_shared<RawModel>(builder.create().value());
+	cube = std::make_shared<RawModel>(builder.createRaw().value());
 	return cube;
 }
 

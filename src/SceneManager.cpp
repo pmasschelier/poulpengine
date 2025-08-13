@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 
 using namespace std::chrono_literals;
 
@@ -39,14 +40,13 @@ Opt<Texture2D> SceneManager::loadTextureFromFile(std::string const &name, std::f
 		return std::nullopt;
 	}
 	std::optional<Texture2D> texture = Texture2D::createFromFile(filename);
-	if (!texture)
+	if (texture)
 	{
-		std::cerr << "Error while loading: " << filename << std::endl;
-		goto fail;
+		it->second = std::make_shared<Texture2D>(std::move(texture.value()));
+		return it->second;
 	}
-	it->second = std::make_shared<Texture2D>(std::move(texture.value()));
-	return it->second;
-fail:
+
+	std::cerr << "Error while loading: " << filename << std::endl;
 	textures.erase(it);
 	return std::nullopt;
 }
@@ -72,6 +72,18 @@ Opt<Model> SceneManager::addModel(std::string name, Model &&model, bool suffix)
 	return it->second.model;
 }
 
+Opt<Texture2D> SceneManager::addTexture(std::string const &name, Texture2D &&texture)
+{
+	auto [it, occured] = textures.emplace(name, nullptr);
+	if (!occured)
+	{
+		std::cerr << "A texture with the name " << name << "already exists" << std::endl;
+		return std::nullopt;
+	}
+	it->second = std::make_shared<Texture2D>(std::forward<Texture2D>(texture));
+	return it->second;
+}
+
 Opt<ShaderProgram> SceneManager::addShaderProgram(std::string const &name, ShaderProgram &&program)
 {
 	return addShaderProgram(name, std::make_shared<ShaderProgram>(std::forward<ShaderProgram>(program)));
@@ -85,7 +97,7 @@ Opt<ShaderProgram> SceneManager::addShaderProgram(std::string const &name, std::
 	return std::nullopt;
 }
 
-bool SceneManager::addLight(LightManager::Light const &light)
+bool SceneManager::addLight(Light const &light)
 {
 	if (!light_manager)
 		light_manager = std::make_unique<LightManager>();
@@ -174,18 +186,15 @@ Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
 	return copy;
 }
 
-void SceneManager::render(bool frustumCulling)
+void SceneManager::render(Camera &camera, bool frustumCulling)
 {
-	for (auto const &[_, infos] : nodes)
-	{
+	camera.update();
+	for (const auto &infos : nodes | std::views::values)
 		if (infos.shouldRender)
 			transforms.updateTransform(*infos.node);
-	}
 	for (auto const &[name, infos] : nodes)
-	{
 		if (infos.shouldRender)
 			infos.node->renderMeshes();
-	}
 	for (auto &instanced : instanced_models)
 	{
 		transforms.bind(instanced.baseInstance, instanced.instanceCount);

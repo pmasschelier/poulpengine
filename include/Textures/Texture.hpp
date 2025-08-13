@@ -273,14 +273,14 @@ protected:
 
 	virtual void updateWrapProperty() = 0;
 
-	void updateSmoothProperty();
+	void updateSmoothProperty() const;
 
-    bool          m_isSmooth{};      //!< Status of the smooth filter
-    bool          m_sRgb{};          //!< Should the texture source be converted from sRGB?
-    bool          m_isRepeated{};    //!< Is the texture in repeat mode?
-    mutable bool  m_pixelsFlipped{}; //!< To work around the inconsistency in Y orientation
-    bool          m_fboAttachment{}; //!< Is this texture owned by a framebuffer object?
-    bool          m_hasMipmap{};     //!< Has the mipmap been generated?
+	bool m_isSmooth{};				//!< Status of the smooth filter
+	bool m_sRgb{};					//!< Should the texture source be converted from sRGB?
+	bool m_isRepeated{};			//!< Is the texture in repeat mode?
+	mutable bool m_pixelsFlipped{}; //!< To work around the inconsistency in Y orientation
+	bool m_fboAttachment{};			//!< Is this texture owned by a framebuffer object?
+	bool m_hasMipmap{};				//!< Has the mipmap been generated?
 	Target target;
 	SizedInternalFormat format;
 

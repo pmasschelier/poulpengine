@@ -191,7 +191,7 @@ glm::vec3 TransformFeedbackParticleSystem::generateRandomNumberGeneratorSeed()
 void TransformFeedbackParticleSystem::generateOpenGLObjects()
 {
 	// Gather some constants
-	const auto particleByteSize = Attribute::computeStride(updateAttribute.begin(), updateAttribute.end());
+	const auto particleByteSize = Attribute::computeStride(updateAttribute);
 	GLsizeiptr bufferByteSize = particleByteSize * maxParticleCount;
 	const int32_t initialGeneratorType = PARTICLE_TYPE_GENERATOR;
 

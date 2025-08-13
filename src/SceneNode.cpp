@@ -35,7 +35,7 @@ bool SceneNode::addChild(std::weak_ptr<SceneNode> const &child)
 
 	while (!current->getParent().expired())
 	{
-		current = getParent().lock();
+		current = current->getParent().lock();
 		if (current == shared_child)
 		{
 			std::cerr << "Error: Cyclic scene node insertion detected." << std::endl;

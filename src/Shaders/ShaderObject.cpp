@@ -1,25 +1,28 @@
 #include "Shaders/ShaderObject.hpp"
+
 #include "Utils.hpp"
 
 #include <algorithm>
 #include <iostream>
-#include <fstream>
-#include <map>
+#include <print>
+#include <ranges>
 #include <utility>
-#include <vector>
 
 namespace plp
 {
 
-constexpr std::string_view printShaderType(ShaderType type) {
-	switch(type) {
-	CASE_VALUE(VERTEX_SHADER);
-	CASE_VALUE(TESS_CONTROL_SHADER);
-	CASE_VALUE(TESS_EVALUATION_SHADER);
-	CASE_VALUE(GEOMETRY_SHADER);
-	CASE_VALUE(FRAGMENT_SHADER);
-	CASE_VALUE(COMPUTE_SHADER);
-	default: return "UNKNOWN";
+constexpr std::string_view printShaderType(ShaderType type)
+{
+	switch (type)
+	{
+		CASE_VALUE(ShaderType::VERTEX);
+		CASE_VALUE(ShaderType::TESS_CONTROL);
+		CASE_VALUE(ShaderType::TESS_EVALUATION);
+		CASE_VALUE(ShaderType::GEOMETRY);
+		CASE_VALUE(ShaderType::FRAGMENT);
+		CASE_VALUE(ShaderType::COMPUTE);
+	default:
+		return "UNKNOWN";
 	}
 };
 
@@ -27,25 +30,28 @@ std::uint8_t AbstractShaderObject::getTypeBit(ShaderType type)
 {
 	switch (type)
 	{
-	case VERTEX_SHADER:
+	case ShaderType::VERTEX:
 		return GL_VERTEX_SHADER_BIT;
-	case GEOMETRY_SHADER:
+	case ShaderType::GEOMETRY:
 		return GL_GEOMETRY_SHADER_BIT;
-	case TESS_CONTROL_SHADER:
+	case ShaderType::TESS_CONTROL:
 		return GL_TESS_CONTROL_SHADER_BIT;
-	case TESS_EVALUATION_SHADER:
+	case ShaderType::TESS_EVALUATION:
 		return GL_TESS_EVALUATION_SHADER_BIT;
-	case FRAGMENT_SHADER:
+	case ShaderType::FRAGMENT:
 		return GL_FRAGMENT_SHADER_BIT;
-	case COMPUTE_SHADER:
+	case ShaderType::COMPUTE:
 		return GL_COMPUTE_SHADER_BIT;
+	default:
+		std::unreachable();
 	}
-	std::unreachable();
 }
 
-AbstractShaderObject::AbstractShaderObject(ShaderType type) : type(type)
+AbstractShaderObject::AbstractShaderObject(ShaderType type, std::string const &name)
+	: type(type),
+	  name(name)
 {
-	id = glCreateShader(type);
+	id = glCreateShader(std::to_underlying(type));
 #ifndef NDEBUG
 	std::cout << "Shader object n°" << id << " created." << std::endl;
 #endif
@@ -53,7 +59,8 @@ AbstractShaderObject::AbstractShaderObject(ShaderType type) : type(type)
 
 AbstractShaderObject::~AbstractShaderObject()
 {
-	if(glIsShader(id)) {
+	if (glIsShader(id))
+	{
 		glDeleteShader(id);
 #ifndef NDEBUG
 		std::cout << "Shader object n°" << id << " deleted." << std::endl;
@@ -61,72 +68,122 @@ AbstractShaderObject::~AbstractShaderObject()
 	}
 }
 
-ShaderType AbstractShaderObject::getType() const
+ShaderType AbstractShaderObject::getType() const noexcept
 {
 	return type;
 }
 
-void AbstractShaderObject::outputInfoLog(std::ostream& out) const {
-	int InfoLogLength;
-	glGetShaderiv(id, GL_INFO_LOG_LENGTH, &InfoLogLength);
-
-	std::vector<char> shaderErrorMessage(InfoLogLength+1);
-	glGetShaderInfoLog(id, InfoLogLength, NULL, &shaderErrorMessage[0]);
-	out << &shaderErrorMessage[0] << std::endl;
+std::string AbstractShaderObject::getSource() const
+{
+	GLint length;
+	std::string source;
+	glGetShaderiv(id, GL_SHADER_SOURCE_LENGTH, &length);
+	if (length == 0)
+		return source;
+	source.resize(length);
+	glGetShaderSource(id, length, NULL, source.data());
+	return source;
 }
 
-bool AbstractShaderObject::compile(std::string const& name, std::string_view const& source)
+std::string AbstractShaderObject::getCompilationLog() const
 {
-	filename = name;
+	int log_length;
+	std::string msg;
+	glGetShaderiv(id, GL_INFO_LOG_LENGTH, &log_length);
 
-	const char *sourcePointer = source.data(); // Variable nécessaire parce qu'on ne peut pas récupérer l'adresse d'une lvalue
-	glShaderSource(id, 1, &sourcePointer, NULL); // shader id, count, string, length
+	if (log_length <= 1)
+		return msg;
+
+	msg.resize(log_length);
+	glGetShaderInfoLog(id, log_length, nullptr, &msg[0]);
+	return msg;
+}
+
+static std::string create_macros_defs(ShaderMacroMap const &macros)
+{
+	using std::ranges::fold_left;
+	using std::views::transform;
+
+	auto macro_lines = macros | transform([](auto const &macro) -> std::string {
+		if (macro.second)
+			return std::format("#define {} {}\n", macro.first, macro.second.value());
+		else
+			return std::format("#define {}\n", macro.first);
+	});
+
+	return fold_left(macro_lines, std::string{}, std::plus<>{});
+}
+
+bool AbstractShaderObject::compile(std::string_view source, ShaderMacroMap const &macros) noexcept
+{
+	const auto start_first_line = source.find_first_not_of("\n\t\r\f\v");
+	source = source.substr(start_first_line);
+
+	const auto end_first_line = source.find_first_of('\n');
+	const std::string_view version_line = source.substr(0, end_first_line + 1);
+	const std::string_view code = source.substr(end_first_line + 1);
+	if (!source.starts_with("#version"))
+	{
+		std::cerr << "Error: A shader source code must begin with the #version macro ("
+				  << version_line << "...)" << std::endl;
+		return false;
+	}
+	if (end_first_line == std::string::npos)
+	{
+		std::cerr << "Error: A shader source must not be empty" << std::endl;
+		return false;
+	}
+	const std::string macro_defs = create_macros_defs(macros);
+
+	const char *source_array[] = {version_line.data(), macro_defs.c_str(), code.data()};
+	const GLint length_array[] = {
+		static_cast<GLint>(version_line.size()),
+		static_cast<GLint>(macro_defs.size()),
+		static_cast<GLint>(code.size()),
+	};
+
+	glShaderSource(id, 3, source_array, length_array); // shader id, count, string, length
 
 #ifndef NDEBUG
-	std::cout << "Compiling shader object n°" << id << "(" << name << ")" << std::endl;
+	std::cout << "Compiling shader object n°" << id << "(" << name << ")..." << std::endl;
 #endif
+	// TODO: Remove use of the IncludeARB extension
 	if (GLEW_ARB_shading_language_include)
 		glCompileShaderIncludeARB(id, 0, nullptr, nullptr);
 	else
 		glCompileShader(id);
 
-	// Vérifie le vertex shader
-	GLint result = isCompiled();
-
-	if (!result)
-	{
-		outputInfoLog(std::cerr);
-		return false;
-	}
-	return true;
+	return isCompiled();
 }
 
 bool AbstractShaderObject::isCompiled() const
 {
-    GLint compiled = GL_FALSE;
+	GLint compiled = GL_FALSE;
 	glGetShaderiv(id, GL_COMPILE_STATUS, &compiled);
 	return compiled;
 }
 
-static void printGLShaderParam(GLuint id, std::ostream& out, std::pair<GLenum, std::string_view> const& pname, GLenum type) {
+static void printGLShaderParam(
+	GLuint id, std::ostream &out, std::pair<GLenum, std::string_view> const &pname, GLenum type
+)
+{
 	GLint param;
 	glGetShaderiv(id, pname.first, &param);
 	out << "\t" << pname.second << ": ";
-	if(type == GL_BOOL)
+	if (type == GL_BOOL)
 		out << (param ? "GL_TRUE" : "GL_FALSE");
-	else if(type == GL_SHADER_TYPE)
+	else if (type == GL_SHADER_TYPE)
 		out << printShaderType(static_cast<ShaderType>(param));
 	else
 		out << param;
 	out << std::endl;
 }
 
-
 #define STR_KEY_VALUE(a) std::pair<GLenum, std::string_view>(a, #a)
 
-void AbstractShaderObject::outputProperties(std::ostream& out) const
+void AbstractShaderObject::outputProperties(std::ostream &out) const
 {
-	out << "Properties of " << filename << std::endl;
+	out << "Properties of " << name << std::endl;
 	printGLShaderParam(id, out, STR_KEY_VALUE(GL_SHADER_TYPE), GL_SHADER_TYPE);
 	printGLShaderParam(id, out, STR_KEY_VALUE(GL_DELETE_STATUS), GL_BOOL);
 	printGLShaderParam(id, out, STR_KEY_VALUE(GL_COMPILE_STATUS), GL_BOOL);
@@ -135,38 +192,48 @@ void AbstractShaderObject::outputProperties(std::ostream& out) const
 	printGLShaderParam(id, out, STR_KEY_VALUE(GL_SPIR_V_BINARY), GL_BOOL);
 }
 
-
-std::optional<ShaderObject> ShaderObject::createFromFile(ShaderType type, std::filesystem::path const &path)
+std::expected<ShaderObject, std::string> ShaderObject::createFromFile(
+	ShaderType type, std::filesystem::path const &path, ShaderMacroMap const &macros
+)
 {
 	auto content = readFile(path);
-	if(!content)
-		return std::nullopt;
-	return createFromMemory(type, path, content.value());
+	if (!content)
+		return std::unexpected(std::string(content.error()));
+	return createFromMemory(type, path, content.value(), macros);
 }
 
-std::optional<ShaderObject> ShaderObject::createFromMemory(ShaderType type, std::string const &name, std::string_view const &source)
+std::expected<ShaderObject, std::string> ShaderObject::createFromMemory(
+	ShaderType type, std::string const &name, std::string_view const &source,
+	ShaderMacroMap const &macros
+)
 {
-	if(type == COMPUTE_SHADER)
-		return std::nullopt;
-	ShaderObject shader(type);
-	if(!shader.compile(name, source))
-		return std::nullopt;
+	if (type == ShaderType::COMPUTE)
+		return std::unexpected(
+			"Error: Attempt to create a Compute Shader with the ShaderObject factory"
+		);
+	ShaderObject shader(type, name);
+	if (!shader.compile(source, macros))
+		return std::unexpected(shader.getCompilationLog());
 	return shader;
 }
 
-std::optional<ComputeShaderObject> ComputeShaderObject::createFromFile(std::filesystem::path const &path)
+std::expected<ComputeShaderObject, std::string> ComputeShaderObject::createFromFile(
+	std::filesystem::path const &path, ShaderMacroMap const &macros
+)
 {
 	auto content = readFile(path);
-	if(!content)
-		return std::nullopt;
-	return createFromMemory(path, content.value());
+	if (!content)
+		return std::unexpected(std::string(content.error()));
+	return createFromMemory(path, content.value(), macros);
 }
 
-std::optional<ComputeShaderObject> ComputeShaderObject::createFromMemory(std::string const &name, std::string_view const &source)
+std::expected<ComputeShaderObject, std::string> ComputeShaderObject::createFromMemory(
+	std::string const &name, std::string_view const &source, ShaderMacroMap const &macros
+)
 {
-	ComputeShaderObject shader;
-	if(!shader.compile(name, source))
-		return std::nullopt;
+	ComputeShaderObject shader(name);
+	if (!shader.compile(source, macros))
+		return std::unexpected(shader.getCompilationLog());
 	return shader;
 }
 

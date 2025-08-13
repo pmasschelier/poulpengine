@@ -25,7 +25,7 @@ std::expected<std::string, std::string_view> readFile(std::filesystem::path cons
 	file.seekg(0, std::ios::end);
 	if (file.fail())
 		return std::unexpected("Failed to seek end of file");
-	auto length = file.tellg();
+	const auto length = file.tellg();
 	if (length == -1)
 		return std::unexpected("Failed to get file size");
 	else if (length == 0)
@@ -45,8 +45,8 @@ std::expected<std::string, std::string_view> readFile(std::filesystem::path cons
 		return std::unexpected("Failed to allocate memory for file content");
 	}
 
-	file.read(content.data(), content.size());
-	if (file.fail() || !file.eof())
+	file.read(content.data(), static_cast<std::ptrdiff_t>(content.size()));
+	if (file.fail())
 		return std::unexpected("Failed to read file content");
 
 	return content;

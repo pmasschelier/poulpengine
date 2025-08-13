@@ -27,10 +27,10 @@ layout (location = 12) in mat3 inversedTransposedModel; */
 void main()
 {
 	const mat4 model = nodes[gl_InstanceID].model;
-	const mat4 inversedTransposedModel = nodes[gl_InstanceID].inversedTransposedModel;
+	const mat3 inversedTransposedModel = mat3(nodes[gl_InstanceID].inversedTransposedModel);
 
     gl_Position = projectionView * model * vec4(aPos, 1.0);
 	wPos = vec3(model * vec4(aPos, 1.0));
-	wNormal = normalize(mat3(inversedTransposedModel) * aNormal);
+	wNormal = normalize(inversedTransposedModel * aNormal);
 	texCoords = aTex;
 }

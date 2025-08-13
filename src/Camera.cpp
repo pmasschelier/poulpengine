@@ -1,28 +1,40 @@
 #include "Camera.hpp"
+
 #include "Shaders/ShaderProgram.hpp"
+
+#include <cmath>
 
 namespace plp {
 
 using namespace std::numbers;
 
-Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle, float ratio, float FoV, float speed, float mouseSpeed, float nearClipping, float farClipping) :
-    m_direction(cos(verticalAngle) * sin(horizontalAngle), sin(verticalAngle), cos(verticalAngle) * cos(horizontalAngle)),
-    m_right(sin(horizontalAngle - 3.14f/2.0f), 0, cos(horizontalAngle - 3.14f/2.0f)),
-    m_up(glm::cross(m_right, m_direction)),
-    m_horizontalAngle(horizontalAngle),
-    m_verticalAngle(verticalAngle),
-    m_FOV(FoV),
-    m_speed(speed),
-    m_mouseSpeed(mouseSpeed),
-    m_ratio(ratio),
-    m_nearClipping(nearClipping),
-    m_farClipping(farClipping),
-	mappedUBO(ubo.map())
+Camera::Camera(
+	glm::vec3 const &pos, float horizontalAngle, float verticalAngle, float ratio, float FoV,
+	float speed, float mouseSpeed, float nearClipping, float farClipping
+)
+	: m_direction(
+		  std::cos(verticalAngle) * std::sin(horizontalAngle), std::sin(verticalAngle),
+		  std::cos(verticalAngle) * std::cos(horizontalAngle)
+	  ),
+	  m_right(
+		  std::sin(horizontalAngle - 3.14f / 2.0f), 0, std::cos(horizontalAngle - 3.14f / 2.0f)
+	  ),
+	  m_up(glm::cross(m_right, m_direction)),
+	  m_horizontalAngle(horizontalAngle),
+	  m_verticalAngle(verticalAngle),
+	  m_FOV(FoV),
+	  m_speed(speed),
+	  m_mouseSpeed(mouseSpeed),
+	  m_ratio(ratio),
+	  m_nearClipping(nearClipping),
+	  m_farClipping(farClipping)
 {
 	position = pos;
 	projection = glm::perspective(glm::radians(m_FOV), m_ratio, m_nearClipping, m_farClipping);
 	view = glm::lookAt(position, position + m_direction, m_up);
 	projectionView = projection * view;
+
+	auto mappedUBO = ubo.map();
 
 	mappedUBO->position = position;
 	mappedUBO->projection = projection;
@@ -36,42 +48,57 @@ Camera::Camera(glm::vec3 const& pos, float horizontalAngle, float verticalAngle,
 	activate();
 }
 
-glm::mat4 Camera::updateProjection()
+glm::mat4 Camera::computeProjection()
 {
-    mappedUBO->projection = projection = glm::perspective(glm::radians(m_FOV), m_ratio, m_nearClipping, m_farClipping);
-    mappedUBO->projectionView = projectionView = projection * view;
-    return projectionView;
+	projection = glm::perspective(glm::radians(m_FOV), m_ratio, m_nearClipping, m_farClipping);
+	projectionView = projection * view;
+	shouldUpdateProjection = true;
+	return projectionView;
 }
 
-glm::mat4 Camera::updateView()
+glm::mat4 Camera::computeView()
 {
-    mappedUBO->view = view = glm::lookAt(position, position+m_direction, glm::vec3(0.f, 1.f, 0.f));
-    mappedUBO->projectionView = projectionView = projection * view;
-	mappedUBO->inversedTransposedView = glm::transpose(glm::inverse(view));
+	view = glm::lookAt(position, position + m_direction, glm::vec3(0.f, 1.f, 0.f));
+	projectionView = projection * view;
+	shouldUpdateView = true;
+	return projectionView;
+}
 
-	auto [hbb, vbb] = computeBillboardingVectors();
+void Camera::updateProjection()
+{
+	auto mappedUBO = ubo.map();
+	mappedUBO->projection = projection;
+	mappedUBO->projectionView = projectionView;
+	shouldUpdateProjection = false;
+}
+
+void Camera::updateView()
+{
+	auto mappedUBO = ubo.map();
+	mappedUBO->position = position;
+	mappedUBO->view = view;
+	mappedUBO->projectionView = projectionView;
+	mappedUBO->inverseTransposedView = glm::transpose(glm::inverse(view));
+
+	const auto [hbb, vbb] = computeBillboardingVectors();
 	mappedUBO->billboardHorizontalVector = hbb;
 	mappedUBO->billboardVerticalVector = vbb;
 	mappedUBO->frustum = computeFrustum();
-	
-    return projectionView;
+	shouldUpdateView = false;
 }
 
 void Camera::updateDirectionRightUp()
 {
     m_direction = glm::vec3(
-		cos(m_verticalAngle) * sin(m_horizontalAngle),
-		sin(m_verticalAngle),
-		cos(m_verticalAngle) * cos(m_horizontalAngle)
+		std::cos(m_verticalAngle) * std::sin(m_horizontalAngle), std::sin(m_verticalAngle),
+		std::cos(m_verticalAngle) * std::cos(m_horizontalAngle)
 	);
-    
-    m_right = glm::vec3(
-        sin(m_horizontalAngle - pi/2.0f),
-        0,
-        cos(m_horizontalAngle - pi/2.0f)
-    );
 
-    m_up = glm::cross( m_right, m_direction );
+	m_right = glm::vec3(
+		std::sin(m_horizontalAngle - pi / 2.0f), 0, std::cos(m_horizontalAngle - pi / 2.0f)
+	);
+
+	m_up = glm::cross(m_right, m_direction);
 }
 
 CameraUniformData::Frustum Camera::computeFrustum() const
@@ -85,14 +112,14 @@ CameraUniformData::Frustum Camera::computeFrustum() const
 		return glm::vec4(normal, - glm::dot(normal, point));
 	};
 
-	CameraUniformData::Frustum frustum;
-
-    frustum.nearPlane = computePlane(position + m_nearClipping * m_direction, m_direction);
-    frustum.farPlane = computePlane(position + frontMultFar, -m_direction);
-    frustum.leftPlane = computePlane(position, glm::cross(frontMultFar - m_right * halfHSide, m_up));
-    frustum.rightPlane = computePlane(position, glm::cross(m_up,frontMultFar + m_right * halfHSide));
-    frustum.bottomPlane = computePlane(position, glm::cross(m_right, frontMultFar - m_up * halfVSide));
-    frustum.topPlane = computePlane(position, glm::cross(frontMultFar + m_up * halfVSide, m_right));
+	CameraUniformData::Frustum frustum = {
+		.topPlane = computePlane(position, glm::cross(frontMultFar + m_up * halfVSide, m_right)),
+		.bottomPlane = computePlane(position, glm::cross(m_right, frontMultFar - m_up * halfVSide)),
+		.rightPlane = computePlane(position, glm::cross(m_up, frontMultFar + m_right * halfHSide)),
+		.leftPlane = computePlane(position, glm::cross(frontMultFar - m_right * halfHSide, m_up)),
+		.farPlane = computePlane(position + frontMultFar, -m_direction),
+		.nearPlane = computePlane(position + m_nearClipping * m_direction, m_direction),
+	};
 
 	return frustum;
 }
@@ -103,14 +130,16 @@ std::pair<glm::vec3, glm::vec3> Camera::computeBillboardingVectors() const {
 	return {hvec, vvec};
 }
 
+// TODO: Remove this method
 void Camera::copyFrustum(Camera const &other)
 {
+	auto mappedUBO = ubo.map();
 	mappedUBO->frustum = other.computeFrustum();
 }
 
 glm::mat4 Camera::setPosition(glm::vec3 const& pos) {
-    mappedUBO->position = position = pos;
-    return updateView();
+	position = pos;
+	return computeView();
 }
 
 glm::vec3 Camera::getPosition() const {
@@ -131,14 +160,21 @@ glm::mat4 Camera::move(glm::vec3 const& displacement) {
     return setPosition(position + displacement);
 }
 
-glm::mat4 Camera::move(Movement movement, float elaspedTimeSec) {
+glm::mat4 Camera::move(Movement movement, float elapsedTimeSec)
+{
 	glm::vec3 displacement{};
-	if(movement & LEFT)		displacement -= m_right 	* m_speed * elaspedTimeSec;
-	if(movement & RIGHT) 	displacement += m_right 	* m_speed * elaspedTimeSec;
-	if(movement & UP) 		displacement += m_up 		* m_speed * elaspedTimeSec;
-	if(movement & DOWN) 	displacement -= m_up 		* m_speed * elaspedTimeSec;
-	if(movement & FORWARD) 	displacement += m_direction * m_speed * elaspedTimeSec;
-	if(movement & BACKWARD) displacement -= m_direction * m_speed * elaspedTimeSec;
+	if (movement & LEFT)
+		displacement -= m_right * m_speed * elapsedTimeSec;
+	if (movement & RIGHT)
+		displacement += m_right * m_speed * elapsedTimeSec;
+	if (movement & UP)
+		displacement += m_up * m_speed * elapsedTimeSec;
+	if (movement & DOWN)
+		displacement -= m_up * m_speed * elapsedTimeSec;
+	if (movement & FORWARD)
+		displacement += m_direction * m_speed * elapsedTimeSec;
+	if (movement & BACKWARD)
+		displacement -= m_direction * m_speed * elapsedTimeSec;
 	return move(displacement);
 }
 
@@ -147,29 +183,31 @@ glm::mat4 Camera::moveView(glm::vec2 const& euler)
 	m_horizontalAngle -= euler.x * m_mouseSpeed;
 	m_verticalAngle   += euler.y * m_mouseSpeed;
 
-	const float lim_angle = 19./40.*pi;
-	if(m_verticalAngle < -lim_angle) m_verticalAngle = -lim_angle;
-	if(m_verticalAngle > lim_angle) m_verticalAngle = lim_angle;
+	constexpr float lim_angle = 19. / 40. * pi;
+	if (m_verticalAngle < -lim_angle)
+		m_verticalAngle = -lim_angle;
+	if (m_verticalAngle > lim_angle)
+		m_verticalAngle = lim_angle;
 
 	updateDirectionRightUp();
-	return updateView();
+	return computeView();
 }
 
 glm::mat4 Camera::setTarget(glm::vec3 const& target) {
     m_direction = target - position;
-    float norm = glm::length(m_direction);
-    m_verticalAngle = asin(m_direction.y/norm);
-	float norm2 = glm::length(glm::vec2(m_direction.x, m_direction.z));
-    m_horizontalAngle = acos(m_direction.z/norm2);
-    if(m_direction.x < 0)
-        m_horizontalAngle = -m_horizontalAngle;
-    updateDirectionRightUp();
-    return updateView();
+	const float norm = glm::length(m_direction);
+	m_verticalAngle = std::asin(m_direction.y / norm);
+	const float norm2 = glm::length(glm::vec2(m_direction.x, m_direction.z));
+	m_horizontalAngle = std::acos(m_direction.z / norm2);
+	if (m_direction.x < 0)
+		m_horizontalAngle = -m_horizontalAngle;
+	updateDirectionRightUp();
+	return computeView();
 }
 
 glm::mat4 Camera::setFov(float FoV) {
     m_FOV = FoV;
-    return updateProjection();
+	return computeProjection();
 }
 
 float Camera::getFov() const {
@@ -194,7 +232,7 @@ float Camera::getMouseSpeed() const {
 
 glm::mat4 Camera::setRatio(float ratio) {
     m_ratio = ratio;
-    return updateProjection();
+	return computeProjection();
 }
 
 float Camera::getRatio() const {
@@ -203,7 +241,7 @@ float Camera::getRatio() const {
 
 glm::mat4 Camera::setNearClipping(float nearClipping) {
     m_nearClipping = nearClipping;
-    return updateProjection();
+	return computeProjection();
 }
 
 float Camera::getNearClipping() const {
@@ -212,7 +250,7 @@ float Camera::getNearClipping() const {
 
 glm::mat4 Camera::setFarClipping(float farClipping) {
     m_farClipping = farClipping;
-    return updateProjection();
+	return computeProjection();
 }
 
 float Camera::getFarClipping() const
@@ -234,6 +272,14 @@ glm::mat4 Camera::getProjectionViewMatrix() const {
 
 void Camera::activate() const {
 	ubo.bind<UNIFORM_BUFFER>(ShaderProgram::CAMERA);
+}
+
+void Camera::update()
+{
+	if (shouldUpdateProjection)
+		updateProjection();
+	if (shouldUpdateView)
+		updateView();
 }
 
 }

@@ -63,9 +63,10 @@ static void message_callback(
 	}();
 
 #if defined (__GNUG__) && !defined (__clang__)
-	std::cout << std::stacktrace::current() << std::endl;
+	std::cerr << std::stacktrace::current() << std::endl;
 #endif
-	std::cout << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": " << message << std::endl;
+	std::cerr << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": "
+			  << message << std::endl;
 }
 
 bool init() {
@@ -98,10 +99,10 @@ bool init() {
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_MULTISAMPLE);
 
-	/* glEnable(GL_DEBUG_OUTPUT);
+	glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-	glDebugMessageCallback(message_callback, nullptr); */
-	
+	glDebugMessageCallback(message_callback, nullptr);
+
 	return true;
 }
 

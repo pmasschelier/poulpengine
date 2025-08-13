@@ -109,7 +109,7 @@ m_characterSize(characterSize)
 			{ Attribute::FLOAT, Attribute::VEC2, Attribute::POSITIONS },
 			{ Attribute::FLOAT, Attribute::VEC2, Attribute::UVS }
 		});
-		m_rawmodel = builder.create().value();
+		m_rawmodel = builder.createRaw().value();
 	}
 
 	{

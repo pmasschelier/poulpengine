@@ -112,12 +112,12 @@ int main(void)
 	plp::SceneManager scene;
 
 	bool success = scene.loadSkyboxFromFiles({
-		"resources/skybox/skybox_px.jpg",
-		"resources/skybox/skybox_nx.jpg",
-		"resources/skybox/skybox_py.jpg",
-		"resources/skybox/skybox_ny.jpg",
-		"resources/skybox/skybox_pz.jpg",
-		"resources/skybox/skybox_nz.jpg",
+		RESOURCE_PATH "resources/skybox/skybox_px.jpg",
+		RESOURCE_PATH "resources/skybox/skybox_nx.jpg",
+		RESOURCE_PATH "resources/skybox/skybox_py.jpg",
+		RESOURCE_PATH "resources/skybox/skybox_ny.jpg",
+		RESOURCE_PATH "resources/skybox/skybox_pz.jpg",
+		RESOURCE_PATH "resources/skybox/skybox_nz.jpg",
 	});
 
 	if(!success) {
@@ -130,8 +130,13 @@ int main(void)
 	plp::ShaderBuilder builder;
 
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_PASSTHROUGH_SOURCE));
-	auto control_shader = builder.addFile(plp::TESS_CONTROL_SHADER, "resources/shaders/teapot.cs").value();
-	auto evaluation_shader = builder.addFile(plp::TESS_EVALUATION_SHADER, "resources/shaders/teapot.es").value();
+	auto control_shader =
+		builder.addFile(plp::ShaderType::TESS_CONTROL, RESOURCE_PATH "resources/shaders/teapot.cs")
+			.value();
+	auto evaluation_shader =
+		builder
+			.addFile(plp::ShaderType::TESS_EVALUATION, RESOURCE_PATH "resources/shaders/teapot.es")
+			.value();
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_MATERIAL_SOURCE));
 	auto shaderCommon = scene.addShaderProgram("teapot", builder.createProgram(true).value()).value();
 
@@ -143,13 +148,10 @@ int main(void)
 	auto shaderNormals = scene.addShaderProgram("normals", builder.createProgram(true).value()).value();
 
 	shaderNormals->setUniform("color", glm::vec3(1.0, 1.0, 0.0));
-	
-	scene.addLight({
-		.type = plp::LightManager::DIRECTIONAL,
-		.direction = { 0.f, -2.f, 5.f, 1.f }
-	});
 
-	loadMaterial("resources/materials.csv");
+	scene.addLight({.type = plp::Light::DIRECTIONAL, .direction = {0.f, -2.f, 5.f, 1.f}});
+
+	loadMaterial(RESOURCE_PATH "resources/materials.csv");
 
 	auto [teapot, teapotModel] = scene.createSceneNode("teapot", rawteapot, shaderCommon).value();
 	teapotModel->setMaterial(currentMaterialCopy);
@@ -232,7 +234,7 @@ int main(void)
 
 		plp::clear({ 0.2f, 0.3f, 0.3f, 1.0f });
 
-		scene.render();
+		scene.render(*camera);
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

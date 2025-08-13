@@ -93,13 +93,7 @@ std::optional<Texture2D> Texture2D::createFromImage(const Image& image, const In
         if (ret)
         {
 			glTextureSubImage2D(
-				texture.id,
-				0,
-				rect.left,
-				rect.top,
-				rect.width,
-				rect.height,
-				GL_RGBA,
+				texture.id, 0, rect.left, rect.top, rect.width, rect.height, GL_RGBA,
 				GL_UNSIGNED_INT,
 				image.getPixelsPtr()
 			);

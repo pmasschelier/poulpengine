@@ -1,6 +1,9 @@
 #include "ModelBuilder.hpp"
-#include "Textures/Texture.hpp"
+
 #include "Shaders/ShaderBuilder.hpp"
+#include "Textures/Texture.hpp"
+
+#include <ranges>
 
 namespace plp
 {
@@ -121,14 +124,20 @@ std::string ModelBuilder::getName() const
 	return name;
 }
 
-bool ModelBuilder::addTexture(std::shared_ptr<Texture> const &texture)
+void ModelBuilder::setMaterial(Model::Material material)
 {
-	textures.push_back(texture);
+	this->material = material;
+}
+
+bool ModelBuilder::addTexture(std::shared_ptr<Texture> texture, TextureFunction role)
+{
+	textures[role].emplace_back(std::move(texture));
 	return true;
 }
 
-std::optional<RawModel> ModelBuilder::create() const
+std::optional<RawModel> ModelBuilder::createRaw() const
 {
+	using std::ranges::views::enumerate;
 	RawModel mesh(nbVerticesToDraw, type, patchSize);
 
 	if(elements) {
@@ -136,9 +145,9 @@ std::optional<RawModel> ModelBuilder::create() const
 		mesh.elementBuffer = true;
 	}
 	else {
-		for(unsigned int bindingIndex = 0; bindingIndex < boundBuffers.size(); bindingIndex++) {
-			const RawModel::BindingPoint& b = boundBuffers[bindingIndex];
-			std::size_t stride = Attribute::computeStride(b.attributes.cbegin(), b.attributes.cend());
+		for (auto [bindingIndex, b] : enumerate(boundBuffers))
+		{
+			std::size_t stride = Attribute::computeStride(b.attributes);
 			std::size_t minSize = stride * nbVerticesToDraw;
 			if(b.attribDivisor == 0 && minSize > b.buffer->getSizeBytes()) {
 				std::cerr << "Error: Vertex buffer (" << b.buffer->getSizeBytes() << " bytes)"
@@ -148,9 +157,8 @@ std::optional<RawModel> ModelBuilder::create() const
 			}
 		}
 	}
-	for(unsigned int bindingIndex = 0; bindingIndex < boundBuffers.size(); bindingIndex++) {
-		const RawModel::BindingPoint& b = boundBuffers[bindingIndex];
-
+	for (auto [bindingIndex, b] : enumerate(boundBuffers))
+	{
 		unsigned int relativeOffset{};
 		for(auto const& attr: b.attributes) {
 			if(Attribute::DUMMY != attr.index) {
@@ -175,24 +183,93 @@ std::optional<RawModel> ModelBuilder::create() const
 	return mesh;
 }
 
-std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> const &program, std::uint32_t instanceCount) const
+constexpr std::string sampler_names[] = {"t_diffuse",	"t_specular", "t_ambient",
+										 "t_emissive",	"t_height",	  "t_normals",
+										 "t_shininess", "t_opacity",  "t_displacement",
+										 "t_lightmap",	"t_reflexion"};
+
+std::optional<Model> ModelBuilder::create(
+	std::shared_ptr<ShaderProgram> const &program, std::uint32_t instanceCount
+) const
 {
-	std::optional<RawModel> rawmodel = create();
-	if(!rawmodel)
+	using namespace std::ranges::views;
+	std::optional<RawModel> raw_model = createRaw();
+	if (!raw_model)
 		return std::nullopt;
-	Model model(std::move(rawmodel.value()), program);
-	for(unsigned i = 0; i < textures.size(); i++) {
-		model.addTexture(textures[i], "tex", i);
+	Model model(std::move(raw_model.value()), program);
+	std::uint8_t binding = 0;
+	for (const auto &[role, tex] : enumerate(textures))
+	{
+		if (tex.empty())
+			continue;
+		if (tex.size() == 1)
+		{
+			model.addTexture(tex[0], sampler_names[role], role);
+			continue;
+		}
+		for (const auto &[index, t] : enumerate(tex))
+			model.addTexture(t, std::format("{}[{}]", sampler_names[role], index));
 	}
 	model.setInstanceCount(instanceCount);
+	if (material)
+		model.setMaterial(material.value());
 	return model;
 }
 
-/* std::optional<InstancedModel>
-ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount, unsigned swapBufferCount, bool enableFrustumCulling)
+constexpr std::array<std::string_view, 9> texture_macros = {
+	"TEXTURE_DIFFUSE",	 "TEXTURE_SPECULAR", "TEXTURE_AMBIENT",
+	"TEXTURE_EMISSIVE",	 "TEXTURE_HEIGHT",	 "TEXTURE_NORMALS",
+	"TEXTURE_SHININESS", "TEXTURE_OPACITY",	 "TEXTURE_DISPLACEMENT",
+};
+
+std::optional<Model> ModelBuilder::create(std::uint32_t instanceCount) const
 {
-	const std::size_t instancedBufferSize = instanceCount * (swapBufferCount + 1) * sizeof(InstancedModel::TransformData);
-	const auto instancedBuffer = std::make_shared<MappedBufferStorage<InstancedModel::TransformData[]>>(instancedBufferSize);
+	using std::views::enumerate;
+	ShaderBuilder builder;
+	ShaderMacroMap macros;
+	for (unsigned int i = 0; i < textures.size(); ++i)
+		if (!textures[i].empty() && i < texture_macros.size())
+			macros.emplace(texture_macros[i], std::nullopt);
+	CommonShaderSource vertex_source_name = VERTEX_TEXTURE_SOURCE;
+	if (instanceCount > 1)
+	{
+		macros.emplace("INSTANCED_RENDERING", std::to_string(instanceCount));
+		vertex_source_name = VERTEX_TEXTURE_INSTANCED_SOURCE;
+	}
+	const auto vertex_source = ShaderBuilder::getCommonSource(vertex_source_name);
+	auto vertex = builder.addSource(
+		std::get<0>(vertex_source), std::get<1>(vertex_source), std::get<2>(vertex_source)
+	);
+	if (!vertex)
+	{
+		std::cerr << vertex.error() << std::endl;
+		throw std::runtime_error("Failed to create common vertex shader");
+	}
+	const auto frag_source = ShaderBuilder::getCommonSource(FRAGMENT_TEXTURE_SOURCE);
+	auto frag = builder.addSource(
+		std::get<0>(frag_source), std::get<1>(frag_source), std::get<2>(frag_source), macros
+	);
+	if (!frag)
+	{
+		std::cerr << frag.error() << std::endl;
+		throw std::runtime_error("Failed to create common fragment shader");
+	}
+	auto program = builder.createProgram();
+	if (!program)
+	{
+		std::cerr << program.error() << std::endl;
+		throw std::runtime_error("Failed to create common program");
+	}
+	return create(std::make_shared<ShaderProgram>(std::move(program.value())), instanceCount);
+}
+
+/* std::optional<InstancedModel>
+ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int instanceCount,
+unsigned swapBufferCount, bool enableFrustumCulling)
+{
+	const std::size_t instancedBufferSize = instanceCount * (swapBufferCount + 1) *
+sizeof(InstancedModel::TransformData); const auto instancedBuffer =
+std::make_shared<MappedBufferStorage<InstancedModel::TransformData[]>>(instancedBufferSize);
 
 	const std::vector<Attribute> attributes = {
 		{ Attribute::FLOAT, Attribute::VEC4, Attribute::MODEL},
@@ -210,7 +287,8 @@ ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int
 		std::optional<Model> model = create(program);
 		if(!model)
 			return std::nullopt;
-		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount, swapBufferCount);
+		return InstancedModel(std::move(model.value()), instancedBuffer, instanceCount,
+swapBufferCount);
 	}
 
 	const auto culledBuffer = std::make_shared<StaticBufferStorage>(instancedBufferSize);
@@ -221,14 +299,16 @@ ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int
 	if(!model)
 		return std::nullopt;
 	clear();
-	
+
 	addBuffer(instancedBuffer, attributes);
 	auto rawCullingModel = create();
 	if(!rawCullingModel)
 		return std::nullopt;
 
-	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()), ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM), culledBuffer);
-	return InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), instanceCount, swapBufferCount);
+	TransformFeedbackModel cullingModel(std::move(rawCullingModel.value()),
+ShaderBuilder::getCommonTransformFeedbackProgram(CULLING_PROGRAM), culledBuffer); return
+InstancedModel(std::move(model.value()), instancedBuffer, std::move(cullingModel), instanceCount,
+swapBufferCount);
 } */
 
 /* std::optional<RawModel> RawModelBuilder::create(
@@ -240,8 +320,8 @@ ModelBuilder::create(std::shared_ptr<ShaderProgram> const& program, unsigned int
 {
 	RawModelBuilder builder(nbVerticesToDraw, type, patchSize);
 	for(auto const& bindingPoint: bindingPoints) {
-		if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes, bindingPoint.attribDivisor))
-			return std::nullopt;
+		if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes,
+bindingPoint.attribDivisor)) return std::nullopt;
 	}
 	builder.setElementBuffer(elements);
 	return builder.create();
@@ -258,10 +338,14 @@ std::optional<RawModel> ModelBuilder::create(
 	if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes, bindingPoint.attribDivisor))
 		return std::nullopt;
 	builder.setElementBuffer(elements);
-	return builder.create();
+	return builder.createRaw();
 }
 
-std::optional<Model> ModelBuilder::create(std::shared_ptr<ShaderProgram> program, std::size_t nbVerticesToDraw, RawModel::BindingPoint bindingPoint, SharedBuffer elements, PrimitiveType type, std::size_t patchSize)
+std::optional<Model> ModelBuilder::create(
+	std::shared_ptr<ShaderProgram> program, std::size_t nbVerticesToDraw,
+	RawModel::BindingPoint bindingPoint, SharedBuffer elements, PrimitiveType type,
+	std::size_t patchSize
+)
 {
 	ModelBuilder builder(nbVerticesToDraw, type, patchSize);
 	if(!builder.addBuffer(bindingPoint.buffer, bindingPoint.attributes, bindingPoint.attribDivisor))

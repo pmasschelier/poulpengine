@@ -2,6 +2,12 @@
 #extension GL_ARB_shading_language_include : require
 
 #include "/common/camera.glsl"
+#ifdef INSTANCED_RENDERING
+#include "/common/global_transforms.glsl"
+#else
+uniform mat4 model;
+uniform mat3 inversedTransposedModel;
+#endif
 
 layout (location = 0) in vec3 aPos;
 layout (location = 2) in vec2 aTex;
@@ -21,12 +27,15 @@ out gl_PerVertex
 	float gl_ClipDistance[];
 };
 
-uniform mat4 model;
-uniform mat3 inversedTransposedModel;
 
 void main()
 {
-    gl_Position = projectionView * model * vec4(aPos, 1.0);
+	#ifdef INSTANCE_RENDERING
+    const mat4 model = nodes[gl_InstanceID].model;
+	const mat3 inversedTransposedModel = mat3(nodes[gl_InstanceID].inversedTransposedModel);
+	#endif
+
+	gl_Position = projectionView * model * vec4(aPos, 1.0);
 	wPos = vec3(model * vec4(aPos, 1.0));
 	wNormal = normalize(inversedTransposedModel * aNormal);
 	texCoords = aTex;

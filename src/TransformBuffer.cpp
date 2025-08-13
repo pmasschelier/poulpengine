@@ -49,9 +49,10 @@ std::uint32_t TransformBuffer::addCommand(
 	std::uint32_t transformIndex = addTransform(count);
 
 	std::uint32_t baseInstance = instances.create(1);
-	auto& instanceBuffer = instances.map();
-	for(int i = 0; i < count; i++) {
-		auto& instanceRef = instanceBuffer[baseInstance + i];
+	auto instanceBuffer = instances.map();
+	for (uint32_t i = 0; i < count; i++)
+	{
+		auto &instanceRef = instanceBuffer[baseInstance + i];
 		instanceRef.transformIndex = transformIndex;
 		instanceRef.commandIndex = commandIndex;
 		instanceRef.status = (Instance::CASTER * caster) | (Instance::RECEIVER * receiver);
@@ -61,7 +62,7 @@ std::uint32_t TransformBuffer::addCommand(
 
 std::uint32_t TransformBuffer::addTransform(std::uint32_t count)
 {
-	std::uint32_t first = models.create(count);
+	const std::uint32_t first = models.create(count);
 	shouldUpdateTransform.resize(models.getCapacity(), true);
 	return first;
 }
@@ -73,8 +74,8 @@ void TransformBuffer::notifyUpdate(std::uint32_t transformId) {
 bool TransformBuffer::updateTransform(SceneNode& node) {
 	if(!shouldUpdateTransform[node.getTransformId()])
 		return false;
-	
-	auto &mappedBuffer = models.map();
+
+	auto mappedBuffer = models.map();
 	mappedBuffer[node.getTransformId()].model = node.getGlobalTransformMatrix();
 	mappedBuffer[node.getTransformId()].inversedTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
 

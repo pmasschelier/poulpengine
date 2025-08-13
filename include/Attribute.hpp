@@ -3,6 +3,7 @@
 
 #include <GL/glew.h>
 
+#include <algorithm>
 #include <array>
 #include <numeric>
 #include <utility>
@@ -102,14 +103,14 @@ struct Attribute
 		std::unreachable();
 	}
 
-	template <std::input_iterator Iter, 
-		std::enable_if_t<std::is_base_of<Attribute, typename std::iterator_traits<Iter>::value_type>::value, bool> = true>
-	constexpr static std::size_t computeStride(Iter const& begin, Iter const& end)
-	{
-		return std::accumulate(begin, end, 0, [](std::size_t const& acc, Attribute const& attrib) {
-			return acc + attrib.getByteSize();
-		});
-	}
+    template <std::ranges::input_range Range>
+        requires std::derived_from<std::ranges::range_value_t<Range>, Attribute>
+    constexpr static std::size_t computeStride(Range const& range)
+    {
+        return std::ranges::fold_left(range, 0uz, [](std::size_t acc, Attribute const& attrib) {
+            return acc + attrib.getByteSize();
+        });
+    }
 
 	template<Type T>
 	constexpr static std::vector<Attribute> matrix(std::size_t R, Width C, unsigned int index) {

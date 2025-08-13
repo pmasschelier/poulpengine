@@ -20,25 +20,25 @@ public:
 		create(sizeof(S), nullptr, F);
 	}
 
-	MappedBufferStorage(std::size_t size) requires(std::is_array_v<S>)
+	explicit MappedBufferStorage(std::size_t size)
+		requires(std::is_array_v<S>)
 	{
 		std::cout << "CREATE ARRAY MappedBufferStorage of size " << size * sizeof(std::remove_extent_t<S>) << "\t( " << size << " elements)" << std::endl;
 		create(size * sizeof(std::remove_extent_t<S>), nullptr, F);
 	}
 
-	MappedBufferStorage(MappedBufferStorage&& other) :
-		StaticBufferStorage(std::forward<MappedBufferStorage>(other)),
-		data(std::exchange(other.data, nullptr))
-	{}
+	MappedBufferStorage(MappedBufferStorage &&other) noexcept
+		: StaticBufferStorage(std::forward<MappedBufferStorage>(other))
+	{
+	}
 
-	MappedBufferStorage& operator=(MappedBufferStorage&& other)
+	MappedBufferStorage &operator=(MappedBufferStorage &&other) noexcept
 	{
 		StaticBufferStorage::operator=(std::forward<MappedBufferStorage>(other));
-		data = std::exchange(other.data, nullptr);
 		return *this;
 	}
 
-	~MappedBufferStorage() = default;
+	~MappedBufferStorage() override = default;
 
 	class UnMapper {
 	
@@ -46,7 +46,10 @@ public:
 
 	public:
 
-		UnMapper(GLuint id = 0) : id(id) {}
+		explicit UnMapper(GLuint id = 0)
+			: id(id)
+		{
+		}
 
 		UnMapper(UnMapper&) = delete;
 		UnMapper& operator=(UnMapper&) = delete;
@@ -54,7 +57,7 @@ public:
 		UnMapper(UnMapper&& other) = default;
 		UnMapper& operator=(UnMapper&&) = default;
 
-		void swap(UnMapper& other)
+		void swap(UnMapper &other) noexcept
 		{
 			std::swap(id, other.id);
 		}
@@ -67,91 +70,33 @@ public:
 
 	using ConstMappedPtr = std::unique_ptr<const S, UnMapper>;
 
-	const ConstMappedPtr& map() requires (!flags_allow_writing<F>) {
-		if(!data)
-			mapBuffer();
-		assert(data);
-		return data;
+	ConstMappedPtr map()
+		requires(!flags_allow_writing<F>)
+	{
+		return mapBuffer();
 	}
 
 	using MappedPtr = std::unique_ptr<S, UnMapper>;
-	
-	const MappedPtr& map() requires flags_allow_writing<F> {
-		if(!data)
-			mapBuffer();
-		assert(data);
-		return data;
+
+	MappedPtr map()
+		requires flags_allow_writing<F>
+	{
+		return mapBuffer();
 	}
 
 protected:
 
-	void mapBuffer() {
-		void* void_ptr = glMapNamedBufferRange(id, 0, sizeBytes, F & MAPPING_FLAGS_MASK);
-		MappedPtr ptr (
-			reinterpret_cast<std::remove_extent_t<S>*>(void_ptr),
-			UnMapper(id)
-		);
-		data.swap(ptr);
+	MappedPtr mapBuffer()
+	{
+		void *void_ptr = glMapNamedBufferRange(id, 0, sizeBytes, F & MAPPING_FLAGS_MASK);
+		assert(void_ptr);
+		MappedPtr ptr(reinterpret_cast<std::remove_extent_t<S> *>(void_ptr), UnMapper(id));
+		return ptr;
 	}
 
-	MappedPtr data = nullptr;
-
+	// MappedPtr data = nullptr;
 };
 
-
-
-
 } // namespace plp
-
-/* 
-template<typename S>
-class Mapper : public ObjectGL {
-
-public:
-
-	template<std::uint16_t F>
-	Mapper(MappedBufferStorage<F>& buffer)
-	{
-		void* void_ptr = glMapNamedBufferRange(buffer.id, 0, buffer.getSizeBytes(), F & MAPPING_FLAGS_MASK);
-		ptr = reinterpret_cast<std::remove_extent<S>*>(void_ptr);
-		id = buffer.id;
-	}
-
-	~Mapper()
-	{
-		if(valid)
-			glUnmapNamedBuffer(id);
-	}
-
-	S& operator*()
-	requires flags_allow_writing<F>
-	{
-		return *ptr;
-	}
-
-	const S& operator*() const
-	requires (!flags_allow_writing<F>) && flags_allow_reading<F>
-	{
-		return *ptr;
-	}
-
-	S& operator[](std::uint32_t index)
-	requires flags_allow_writing<F> && std::is_array<S>
-	{
-		return ptr[index];
-	}
-
-	const S& operator[](std::uint32_t index) const
-	requires (!flags_allow_writing<F>) && flags_allow_reading<F> && std::is_array<S>
-	{
-		return ptr[index];
-	}
-
-private:
-
-	bool valid = false;
-	S* ptr;
-
-}; */
 
 #endif
