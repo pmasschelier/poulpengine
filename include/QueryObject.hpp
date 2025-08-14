@@ -19,7 +19,7 @@ enum QueryType {
 };
 
 template<QueryType T>
-class QueryObject : public ObjectGL
+class QueryObject final : public ObjectGL
 {
 
 public:
@@ -69,7 +69,6 @@ public:
 		glGetQueryObjectiv(id, GL_QUERY_RESULT, &result);
 		return result;
 	}
-	
 };
 
 } // namespace plp

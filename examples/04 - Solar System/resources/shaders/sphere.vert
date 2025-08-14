@@ -12,7 +12,7 @@ layout (std140) uniform Camera
 };
 
 uniform mat4 model;
-uniform mat3 inversedTransposedModel;
+uniform mat3 inverseTransposedModel;
 
 out vec2 texCoord;
 out vec3 wPos;
@@ -20,7 +20,7 @@ out vec3 wNormal;
 
 void main() {
     wPos = vec3(model * vec4(aPos, 1.0));
-	wNormal = normalize(inversedTransposedModel * aPos);
+	wNormal = normalize(inverseTransposedModel * aPos);
     gl_Position = projectionView * vec4(wPos, 1.0); // w = 1 -> position, w = 0 -> direction
     texCoord = aTex;
 }

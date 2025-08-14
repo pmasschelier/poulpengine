@@ -24,7 +24,7 @@ out VS_OUT {
 };
 
 uniform mat4 model;
-uniform mat3 inversedTransposedModel;
+uniform mat3 inverseTransposedModel;
 
 vec4 bezierSurface(const float Bu[4], const float Bv[4]) {
 	return Bu[0] * (
@@ -70,5 +70,5 @@ void main()
     gl_Position = projectionView * model * p;
 
 	wPos = vec3(model * p);
-	wNormal = normalize(inversedTransposedModel * cross(du, dv));
+	wNormal = normalize(inverseTransposedModel * cross(du, dv));
 }

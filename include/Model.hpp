@@ -18,8 +18,6 @@ class Model : public Renderable {
 
 public:
 
-	using Renderable::render;
-
 	static constexpr std::size_t MAX_TEXTURE_UNITS = 16;
 
 	struct Material {
@@ -52,9 +50,12 @@ public:
 
 	virtual void render(StaticBufferStorage& command) const;
 
-	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
+	void render(std::bitset<QUERY_COUNT> queries, QueryData *data) const override;
 
-	virtual void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const;
+	virtual void render(
+		const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix,
+		std::bitset<Renderable::QUERY_COUNT> queries, QueryData *data
+	) const;
 
 protected:
 

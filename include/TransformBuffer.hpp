@@ -57,7 +57,7 @@ public:
 		glm::vec3 extent,
 		std::uint32_t baseInstance,
 		std::uint32_t instanceCount
-	);
+	) const;
 
 protected:
 

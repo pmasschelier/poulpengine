@@ -119,15 +119,6 @@ std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name
 	return node;
 }
 
-std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>> SceneManager::createSceneNode(
-	std::string const &name, std::shared_ptr<RawModel> const &raw, std::shared_ptr<ShaderProgram> const &shader, std::shared_ptr<SceneNode> parent
-)
-{
-	auto model = std::make_shared<Model>(raw, shader);
-	std::shared_ptr<SceneNode> node = createSceneNode(name, model, parent);
-	return std::make_pair(node, model);
-}
-
 std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<SceneNode> parent)
 {
 	std::shared_ptr<SceneNode> node = createSceneNode(name, parent);
@@ -139,15 +130,14 @@ std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(
 	std::string const &nameHint, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent
 )
 {
-	Collection<SceneNode> nodes;
+	Collection<SceneNode> nodes(model->getInstanceCount());
 	std::uint16_t base = transforms.addTransform(model->getInstanceCount());
 	std::cout << "Created: transform : " << base << " -> " << base + model->getInstanceCount() << std::endl;
 	for (unsigned i = 0; i < model->getInstanceCount(); i++)
 	{
-		std::string name = nodeNameDomain.addNameWithSuffix(nameHint);
-		SceneNodeInfos infos = emplaceSceneNode(name, base + i, parent);
-		// infos.node->addModel(model, i);
-		nodes.push_back(infos.node);
+		const std::string name = nodeNameDomain.addNameWithSuffix(nameHint);
+		auto &[node, _] = emplaceSceneNode(name, base + i, parent);
+		nodes[i] = node;
 	}
 	instanced_models.push_back({
 		model,
@@ -189,6 +179,7 @@ Opt<SceneNode> SceneManager::duplicateSceneNode(std::string const &name)
 void SceneManager::render(Camera &camera, bool frustumCulling)
 {
 	camera.update();
+	camera.activate();
 	for (const auto &infos : nodes | std::views::values)
 		if (infos.shouldRender)
 			transforms.updateTransform(*infos.node);
@@ -199,7 +190,7 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 	{
 		transforms.bind(instanced.baseInstance, instanced.instanceCount);
 		if(!frustumCulling) {
-			instanced.model->render();
+			instanced.model->render(instanced.queries, instanced.query_data);
 			continue;
 		}
 
@@ -230,7 +221,9 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 	}
 }
 
-SceneManager::SceneNodeInfos SceneManager::emplaceSceneNode(std::string name, std::uint32_t transformId, std::shared_ptr<SceneNode> parent)
+SceneManager::SceneNodeInfos &SceneManager::emplaceSceneNode(
+	std::string name, std::uint32_t transformId, std::shared_ptr<SceneNode> parent
+)
 {
 	auto [it, occured] = nodes.try_emplace(name, SceneNode::create(name, transformId, transforms));
 	assert(occured);

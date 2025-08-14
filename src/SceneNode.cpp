@@ -1,7 +1,9 @@
 #include "SceneNode.hpp"
+
 #include "TransformBuffer.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace plp
 {
@@ -65,7 +67,7 @@ std::size_t SceneNode::childrenCount() const
 
 void SceneNode::addModel(std::shared_ptr<Model> renderable, std::uint32_t queries, Renderable::QueryData *data)
 {
-	objects.push_back({renderable, queries, data});
+	objects.push_back({std::move(renderable), queries, data});
 }
 
 /* void SceneNode::addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId)
@@ -212,10 +214,10 @@ void SceneNode::copyObjects(SceneNode const &other)
 
 void SceneNode::renderMeshes()
 {
-	glm::mat4 model = getGlobalTransformMatrix();
-	glm::mat3 inversedTranformedModel = getInversedTransposedGlobalTransformMatrix();
+	const glm::mat4 model = getGlobalTransformMatrix();
+	const glm::mat3 inverseModelTransform = getInversedTransposedGlobalTransformMatrix();
 	for (auto &obj : objects)
-		obj.renderable->render(model, inversedTranformedModel, obj.queries, obj.data);
+		obj.renderable->render(model, inverseModelTransform, obj.queries, obj.data);
 }
 
 void SceneNode::renderParticleSystems()

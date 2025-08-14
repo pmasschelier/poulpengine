@@ -27,16 +27,9 @@ public:
 		create(size * sizeof(std::remove_extent_t<S>), nullptr, F);
 	}
 
-	MappedBufferStorage(MappedBufferStorage &&other) noexcept
-		: StaticBufferStorage(std::forward<MappedBufferStorage>(other))
-	{
-	}
+	MappedBufferStorage(MappedBufferStorage &&other) noexcept = default;
 
-	MappedBufferStorage &operator=(MappedBufferStorage &&other) noexcept
-	{
-		StaticBufferStorage::operator=(std::forward<MappedBufferStorage>(other));
-		return *this;
-	}
+	MappedBufferStorage &operator=(MappedBufferStorage &&other) noexcept = default;
 
 	~MappedBufferStorage() override = default;
 

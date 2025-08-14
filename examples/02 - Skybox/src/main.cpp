@@ -130,22 +130,24 @@ int main(void)
 	plp::ShaderBuilder builder;
 
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_PASSTHROUGH_SOURCE));
-	auto control_shader =
+	const auto control_shader =
 		builder.addFile(plp::ShaderType::TESS_CONTROL, RESOURCE_PATH "resources/shaders/teapot.cs")
 			.value();
-	auto evaluation_shader =
+	const auto evaluation_shader =
 		builder
 			.addFile(plp::ShaderType::TESS_EVALUATION, RESOURCE_PATH "resources/shaders/teapot.es")
 			.value();
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_MATERIAL_SOURCE));
-	auto shaderCommon = scene.addShaderProgram("teapot", builder.createProgram(true).value()).value();
+	const auto shaderCommon =
+		scene.addShaderProgram("teapot", builder.createProgram(true).value()).value();
 
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_PASSTHROUGH_SOURCE));
 	builder.addShader(control_shader);
 	builder.addShader(evaluation_shader);
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::GEOMETRY_NORMALS_SOURCE));
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_UNICOLOR_SOURCE));
-	auto shaderNormals = scene.addShaderProgram("normals", builder.createProgram(true).value()).value();
+	const auto shaderNormals =
+		scene.addShaderProgram("normals", builder.createProgram(true).value()).value();
 
 	shaderNormals->setUniform("color", glm::vec3(1.0, 1.0, 0.0));
 
@@ -153,15 +155,22 @@ int main(void)
 
 	loadMaterial(RESOURCE_PATH "resources/materials.csv");
 
-	auto [teapot, teapotModel] = scene.createSceneNode("teapot", rawteapot, shaderCommon).value();
+	const auto teapotModel = scene.addModel("teapot", plp::Model(rawteapot, shaderCommon)).value();
+
+	const auto teapot = scene.createSceneNode("teapot", teapotModel);
 	teapotModel->setMaterial(currentMaterialCopy);
 	teapotModel->setCullFace(false);
 
-	plp::Model::QueryData data;
-	//teapot.addModel(teapotModel, plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED, &data);
+	plp::Model::QueryData data{};
+	teapot->addModel(
+		teapotModel, plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED,
+		&data
+	);
 
-	auto [normals_teapot, normalsTeapotModel] = scene.createSceneNode("teapotNormals", rawteapot, shaderNormals).value();
-	teapot->addChild(normals_teapot);
+	const auto normalsTeapotModel =
+		scene.addModel("teapotNormals", plp::Model(rawteapot, shaderNormals)).value();
+	auto normalsTeapot = scene.createSceneNode("teapotNormals", normalsTeapotModel);
+	teapot->addChild(normalsTeapot);
 	normalsTeapotModel->setCullFace(false);
 
 	// Setup Dear ImGui context

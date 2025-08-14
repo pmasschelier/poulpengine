@@ -2,7 +2,7 @@
 #include "common.hpp"
 
 bool wireframeMode = false;
-bool captureInput = true;
+bool captureInput = false;
 
 std::unique_ptr<plp::Camera> camera;
 double elapsedTime;

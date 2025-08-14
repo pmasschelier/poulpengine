@@ -104,7 +104,8 @@ void TransformBuffer::cullTransforms(
 	glm::vec3 center,
 	glm::vec3 extent,
 	std::uint32_t baseInstance,
-	std::uint32_t instanceCount)
+	std::uint32_t instanceCount
+) const
 {
 	GLuint vao;
 	glCreateVertexArrays(1, &vao);

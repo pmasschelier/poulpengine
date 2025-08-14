@@ -125,9 +125,15 @@ public:
 	StaticBufferStorage &operator=(StaticBufferStorage &) = delete;
 
 	StaticBufferStorage(StaticBufferStorage &&other) = default;
-	StaticBufferStorage &operator=(StaticBufferStorage &&other) = default;
 
-	~StaticBufferStorage()
+	StaticBufferStorage &operator=(StaticBufferStorage &&other) noexcept
+	{
+		glDeleteBuffers(1, &id);
+		ObjectGL::operator=(std::forward<ObjectGL>(other));
+		return *this;
+	}
+
+	~StaticBufferStorage() override
 	{
 		glDeleteBuffers(1, &id);
 	}

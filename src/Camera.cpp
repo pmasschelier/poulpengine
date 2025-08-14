@@ -44,8 +44,6 @@ Camera::Camera(
 	auto [hbb, vbb] = computeBillboardingVectors();
 	mappedUBO->billboardHorizontalVector = hbb;
 	mappedUBO->billboardVerticalVector = vbb;
-
-	activate();
 }
 
 glm::mat4 Camera::computeProjection()

@@ -1,16 +1,15 @@
 #ifndef SCENENODE_HPP
 #define SCENENODE_HPP
 
+#include <Renderable.hpp>
+#include <TransformFeedbackParticleSystem.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-
 #include <memory>
 #include <mutex>
 #include <set>
 #include <string>
-
-#include <Renderable.hpp>
-#include <TransformFeedbackParticleSystem.hpp>
+#include <utility>
 
 namespace plp {
 
@@ -34,8 +33,12 @@ public:
 
 private:
 
-	SceneNode(std::string const& name, std::uint32_t transformId, TransformBuffer& buffer)
-		: name(name), transformId(transformId), buffer(buffer) {}
+	SceneNode(std::string name, const std::uint32_t transformId, TransformBuffer &buffer)
+		: name(std::move(name)),
+		  transformId(transformId),
+		  buffer(buffer)
+	{
+	}
 
 public:
 

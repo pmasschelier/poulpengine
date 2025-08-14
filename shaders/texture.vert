@@ -6,7 +6,7 @@
 #include "/common/global_transforms.glsl"
 #else
 uniform mat4 model;
-uniform mat3 inversedTransposedModel;
+uniform mat3 inverseTransposedModel;
 #endif
 
 layout (location = 0) in vec3 aPos;
@@ -32,11 +32,11 @@ void main()
 {
 	#ifdef INSTANCE_RENDERING
     const mat4 model = nodes[gl_InstanceID].model;
-	const mat3 inversedTransposedModel = mat3(nodes[gl_InstanceID].inversedTransposedModel);
+	const mat3 inverseTransposedModel = mat3(nodes[gl_InstanceID].inversedTransposedModel);
 	#endif
 
 	gl_Position = projectionView * model * vec4(aPos, 1.0);
 	wPos = vec3(model * vec4(aPos, 1.0));
-	wNormal = normalize(inversedTransposedModel * aNormal);
+	wNormal = normalize(inverseTransposedModel * aNormal);
 	texCoords = aTex;
 }

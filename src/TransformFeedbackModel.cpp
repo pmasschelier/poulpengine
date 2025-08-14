@@ -32,7 +32,7 @@ TransformFeedbackObject TransformFeedbackModel::swapTransformFeedbackObject()
 	return nextTf;
 }
 
-void TransformFeedbackModel::render(const std::uint32_t queries, QueryData *data) const
+/* void TransformFeedbackModel::render(const std::uint32_t queries, QueryData *data) const
 {
 	Enabler enabler(GL_RASTERIZER_DISCARD);
 
@@ -43,6 +43,6 @@ void TransformFeedbackModel::render(const std::uint32_t queries, QueryData *data
 	};
 
 	tf.record(POINTS, call_render);
-}
+} */
 
 } // namespace plp

@@ -58,9 +58,6 @@ const static float kRadOrbitAsteroid = 200;
 
 int main(void)
 {
-
-	std::cout << "Sizeof DrawElementsIndirectCommand: " << sizeof(plp::DrawElementsIndirectCommand) << std::endl;
-	std::cout << "Sizeof variant: " << sizeof(std::variant<plp::DrawElementsIndirectCommand, plp::DrawArraysIndirectCommand>) << std::endl;
 	constexpr glm::ivec2 WSIZE(800, 800);
 	GLFWwindow* window = glfw_init("Teapot and skybox", WSIZE);
 	glfwMaximizeWindow(window);
@@ -126,7 +123,8 @@ int main(void)
 	builder.addShader(sphere_vert);
 	builder.addFile(plp::ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/sun.frag");
 	auto sun_shader = scene.addShaderProgram("sun", builder.createProgram().value()).value();
-	auto [sun, sunModel] = scene.createSceneNode("sun", sphere, sun_shader).value();
+	auto sunModel = scene.addModel("sun", plp::Model(sphere, sun_shader)).value();
+	auto sun = scene.createSceneNode("sun", sunModel);
 	sun->setScale(glm::vec3(kSizeSun));
 
 	auto sun_tex = scene.loadTextureFromFile("sun", RESOURCE_PATH "resources/textures/2k_sun.jpg").value();
@@ -139,7 +137,8 @@ int main(void)
 	auto earth_shader = scene.addShaderProgram("earth", builder.createProgram().value()).value();
 	earth_shader->setUniform("earthDistance", kRadOrbitEarth);
 	earth_shader->setUniform("earthRadius", kSizeEarth);
-	auto [earth, earthModel] = scene.createSceneNode("earth", sphere, earth_shader).value();
+	auto earthModel = scene.addModel("earth", plp::Model(sphere, earth_shader)).value();
+	auto earth = scene.createSceneNode("earth", earthModel);
 	earth->setScale(glm::vec3(kSizeEarth));
 
 	auto earth_day = scene.loadTextureFromFile("earthday", RESOURCE_PATH "resources/textures/2k_earth_daymap.jpg").value();
@@ -158,7 +157,8 @@ int main(void)
 	builder.addFile(plp::ShaderType::FRAGMENT, RESOURCE_PATH "resources/shaders/moon.frag");
 	auto moon_shader = scene.addShaderProgram("moon", builder.createProgram().value()).value();
 	moon_shader->setUniform("moonRadius", kSizeMoon);
-	auto [moon, moonModel] = scene.createSceneNode("moon", sphere, moon_shader).value();
+	auto moonModel = scene.addModel("moon", plp::Model(sphere, moon_shader)).value();
+	auto moon = scene.createSceneNode("moon", moonModel);
 	moon->setScale(glm::vec3(kSizeMoon));
 
 	auto moon_tex = scene.loadTextureFromFile("moon", RESOURCE_PATH "resources/textures/2k_moon.jpg").value();
@@ -188,26 +188,21 @@ int main(void)
 	plp::ModelBuilder frustumModel = plp::FrustumShape::create(
 		camera->getFov(), camera->getRatio(), camera->getNearClipping(), camera->getFarClipping()
 	);
-	auto frustumSceneNode =
-		scene
-			.createSceneNode(
-				"frustum", std::make_shared<plp::RawModel>(frustumModel.createRaw().value()),
-				frustumShader
-			)
-			.value()
-			.first;
+	auto frustumSceneNode = scene.createSceneNode(
+		"frustum", std::make_shared<plp::Model>(frustumModel.create(frustumShader).value())
+	);
 
 	std::default_random_engine gen;
-	std::uniform_real_distribution<double> uniform_d(-1.0, 1.0);
-	std::normal_distribution normal_d(0.0, 1.0);
-	
+	std::uniform_real_distribution uniform_d(-1.0f, 1.0f);
+	std::normal_distribution normal_d(0.0f, 1.0f);
+
 	int i = 1;
 	for(auto const& asteroid: asteroids) {
-		float angleY = uniform_d(gen) * pi;
-		float ecartX = normal_d(gen) * 0.2;
-		float ecartY = normal_d(gen) * .02;
-		float ecartZ = normal_d(gen) * 0.2;
-		float scale = 0.2f + normal_d(gen) * 0.2;
+		float angleY = uniform_d(gen) * pi_v<float>;
+		float ecartX = normal_d(gen) * 0.2f;
+		float ecartY = normal_d(gen) * .02f;
+		float ecartZ = normal_d(gen) * 0.2f;
+		float scale = 0.2f + normal_d(gen) * 0.2f;
 		auto eulerAngles = glm::vec3(uniform_d(gen) * pi, uniform_d(gen) * pi, uniform_d(gen) * pi);
 		asteroid->setPosition(kRadOrbitAsteroid * glm::vec3(std::cos(angleY) + ecartX, ecartY, std::sin(angleY) + ecartZ));
 		asteroid->setScale(glm::vec3(std::max(scale, 0.f)));
@@ -279,7 +274,7 @@ int main(void)
 		moon->rotate(glm::angleAxis(- (float)angle_disp, glm::vec3(0.0, 1.0, 0.0)));
 
 		if(moveAsteroids) {
-			const float freq = glm::radians(1.f);
+			constexpr float freq = glm::radians(1.f);
 			const float asteroidsAngleDisplacement = freq * elapsedTime;
 			asteroid_center->rotate(glm::angleAxis(0.1f * asteroidsAngleDisplacement, glm::vec3(0.f, 1.f, 0.f)));
 			const float phase = 2.f * pi / static_cast<float>(asteroids.size());

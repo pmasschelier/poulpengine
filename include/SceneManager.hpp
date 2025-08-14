@@ -47,6 +47,8 @@ public:
 		std::uint32_t baseInstance = 0;
 		std::uint32_t instanceCount = 0;
 		std::shared_ptr<StaticBufferStorage> transforms;
+		std::bitset<Renderable::QUERY_COUNT> queries = 0;
+		Renderable::QueryData *query_data = nullptr;
 	};
 
 	SceneManager();
@@ -77,10 +79,6 @@ public:
 
 	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<Model> renderable, std::shared_ptr<SceneNode> parent = nullptr);
 
-	[[nodiscard]] std::optional<std::pair<std::shared_ptr<SceneNode>, std::shared_ptr<Model>>> createSceneNode(
-		std::string const &name, std::shared_ptr<RawModel> const &model, std::shared_ptr<ShaderProgram> const &shader, std::shared_ptr<SceneNode> parent = nullptr
-	);
-
 	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<SceneNode> parent = nullptr);
 
 	[[nodiscard]] std::optional<Collection<SceneNode>> createInstancedSceneNodes(
@@ -101,7 +99,9 @@ private:
 
 	void updateNodesTransforms();
 
-	SceneNodeInfos emplaceSceneNode(std::string name, std::uint32_t transformId, std::shared_ptr<SceneNode> parent);
+	SceneNodeInfos &emplaceSceneNode(
+		std::string name, std::uint32_t transformId, std::shared_ptr<SceneNode> parent
+	);
 
 protected:
 

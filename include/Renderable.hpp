@@ -1,17 +1,17 @@
 #ifndef RENDERABLE_HPP
 #define RENDERABLE_HPP
 
-#include <cstdint>
-#include <variant>
-
-#include <glm/mat4x4.hpp>
-#include <glm/mat3x3.hpp>
-
 #include "DrawIndirectCommand.hpp"
-#include "QueryObject.hpp"
-#include "Shaders/AbstractShaderProgram.hpp"
-#include "RawModel.hpp"
 #include "MappedBufferStorage.hpp"
+#include "QueryObject.hpp"
+#include "RawModel.hpp"
+#include "Shaders/AbstractShaderProgram.hpp"
+
+#include <bitset>
+#include <cstdint>
+#include <glm/mat3x3.hpp>
+#include <glm/mat4x4.hpp>
+#include <variant>
 
 namespace plp
 {
@@ -43,6 +43,9 @@ public:
 	static constexpr std::uint32_t FRAGMENT_SHADER_INVOCATIONS = 1 << 17;
 	static constexpr std::uint32_t COMPUTE_SHADER_INVOCATIONS = 1 << 18;
 
+	static constexpr std::uint32_t QUERY_COUNT = 19;
+	static constexpr std::uint32_t MAX_QUERY_BIT = 1 << 19;
+
 	struct QueryData {
 		std::uint32_t primitives_generated;
 		std::uint32_t transform_feedback_primitives_written;
@@ -69,9 +72,17 @@ public:
 
 	const RawModel& getRawModel() const;
 
-	virtual void render(const std::uint32_t queries, QueryData* data) const;
+	virtual void render(std::bitset<QUERY_COUNT> queries, QueryData *data) const;
 
-	DrawIndirectCommand createIndirectRenderingCommand() const;
+	[[nodiscard]] DrawIndirectCommand createIndirectRenderingCommand() const;
+
+	virtual void render(StaticBufferStorage &command) const;
+
+	[[nodiscard]] std::bitset<QUERY_COUNT> getQueries() const;
+
+	void setQueries(std::bitset<QUERY_COUNT> queries);
+
+	QueryData &getQueryData() const;
 
 protected:
 
@@ -85,9 +96,9 @@ protected:
 
 	void setInstanceCount(unsigned int instanceCount);
 
-	void render() const;
+private:
 
-	void render(StaticBufferStorage& command) const;
+	void render() const;
 
 protected:
 
@@ -98,7 +109,8 @@ private:
 
 	unsigned int instanceCount = 1;
 	unsigned int baseInstance = 0;
-
+	std::bitset<QUERY_COUNT> queries = 0;
+	mutable QueryData queryData{};
 };
 
 } // namespace plp

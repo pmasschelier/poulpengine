@@ -1,15 +1,16 @@
 #include "Model.hpp"
 
+#include <utility>
+
 namespace plp {
 
-Model::Model(RawModel &&model, std::shared_ptr<AbstractShaderProgram> program) :
-	Model(std::make_shared<RawModel>(std::forward<RawModel>(model)), program)
+Model::Model(RawModel &&model, std::shared_ptr<AbstractShaderProgram> program)
+	: Model(std::make_shared<RawModel>(std::forward<RawModel>(model)), std::move(program))
 {
 }
 
-Model::Model(std::shared_ptr<const RawModel> model,
-			std::shared_ptr<AbstractShaderProgram> program) :
-	Renderable(model, program)
+Model::Model(std::shared_ptr<const RawModel> model, std::shared_ptr<AbstractShaderProgram> program)
+	: Renderable(std::move(model), std::move(program))
 
 {
 	texturesId.fill(0);
@@ -72,21 +73,19 @@ void Model::render(StaticBufferStorage &command) const
 		glEnable(GL_CULL_FACE);
 }
 
-void Model::render(const std::uint32_t queries, QueryData *data) const
+void Model::render(const std::bitset<QUERY_COUNT> queries, QueryData *data) const
 {
-	for(unsigned i = 0; i < MAX_TEXTURE_UNITS; i++) {
-		if(textures[i])
-			program->setUniform(textures[i].value().first, (int)i);
-	}
+	for (unsigned i = 0; i < MAX_TEXTURE_UNITS; i++)
+		if (textures[i])
+			program->setUniform(textures[i].value().first, static_cast<int>(i));
 
-	[[unlikely]] if(!cullFace)
+	[[unlikely]] if (!cullFace)
 		glDisable(GL_CULL_FACE);
 
-	glBindTextures(0, texturesId.size(), texturesId.data());
+	glBindTextures(0, static_cast<GLsizei>(texturesId.size()), texturesId.data());
 
-	if(m_materialUBO) {
+	if (m_materialUBO)
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
-	}
 
 	Renderable::render(queries, data);
 
@@ -98,10 +97,14 @@ void Model::render(const std::uint32_t queries, QueryData *data) const
 		glEnable(GL_CULL_FACE);
 }
 
-void Model::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, QueryData* data) const {	
+void Model::render(
+	const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix,
+	const std::bitset<Renderable::QUERY_COUNT> queries, QueryData *data
+) const
+{
 	program->setUniform("model", modelMatrix);
-	program->setUniform("inversedTransposedModel", inversedTransposedModelMatrix);
-	
+	program->setUniform("inverseTransposedModel", inverseTransposedModelMatrix);
+
 	render(queries, data);
 }
 

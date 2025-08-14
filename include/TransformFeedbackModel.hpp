@@ -18,7 +18,7 @@ public:
 
 	void setWriteBuffer(std::shared_ptr<StaticBufferStorage> writeBuffer);
 
-	void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
+	// void render(const std::uint32_t queries = 0, QueryData* data = nullptr) const override;
 
 	TransformFeedbackObject swapTransformFeedbackObject();
 

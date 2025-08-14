@@ -49,10 +49,10 @@ void InstancedModel::update()
 	}
 }
 
-void InstancedModel::render(const std::uint32_t queries, QueryData* data) const
+/*void InstancedModel::render(const std::uint32_t queries, QueryData* data) const
 {
 	Model::render(queries, data);
-}
+}*/
 
 unsigned int InstancedModel::getWriteBufferIndex() const
 {
