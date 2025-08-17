@@ -47,8 +47,8 @@ public:
 		std::uint32_t baseInstance = 0;
 		std::uint32_t instanceCount = 0;
 		std::shared_ptr<StaticBufferStorage> transforms;
-		std::bitset<Renderable::QUERY_COUNT> queries = 0;
-		Renderable::QueryData *query_data = nullptr;
+		std::vector<Query> queries;
+		QueryResult::Data *query_data = nullptr;
 	};
 
 	SceneManager();
@@ -82,7 +82,9 @@ public:
 	[[nodiscard]] std::shared_ptr<SceneNode> createSceneNode(std::string const &name, std::shared_ptr<TransformFeedbackParticleSystem> const &system, std::shared_ptr<SceneNode> parent = nullptr);
 
 	[[nodiscard]] std::optional<Collection<SceneNode>> createInstancedSceneNodes(
-		std::string const &name, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent = nullptr
+		std::string const &name, std::shared_ptr<Model> model,
+		std::shared_ptr<SceneNode> parent = nullptr, std::vector<Query> queries = {},
+		QueryResult::Data *query_data = nullptr
 	);
 
 	[[nodiscard]] std::shared_ptr<SceneNode> duplicateSceneNode(std::shared_ptr<SceneNode> const &node, std::shared_ptr<SceneNode> parent);

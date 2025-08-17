@@ -161,9 +161,13 @@ int main(void)
 	teapotModel->setMaterial(currentMaterialCopy);
 	teapotModel->setCullFace(false);
 
-	plp::Model::QueryData data{};
+	plp::QueryResult::Data data{};
 	teapot->addModel(
-		teapotModel, plp::Model::TESS_CONTROL_SHADER_PATCHES | plp::Model::PRIMITIVES_GENERATED,
+		teapotModel,
+		{
+			plp::SimpleQueryTarget::TESS_CONTROL_SHADER_PATCHES,
+			{plp::IndexedQueryTarget::PRIMITIVES_GENERATED, 0},
+		},
 		&data
 	);
 

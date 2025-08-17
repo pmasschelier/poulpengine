@@ -109,7 +109,9 @@ bool TransformFeedbackParticleSystem::init(TransformFeedbackParticleSystemInitia
 	return true;
 }
 
-void TransformFeedbackParticleSystem::render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries, Renderable::QueryData * data) const
+void TransformFeedbackParticleSystem::render(
+	glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix
+) const
 {
 	// Can't render if system is not initialized
 	if (status == UNINITIALIZED || status == INITIALIZED)

@@ -46,15 +46,14 @@ public:
 
 	void setCullFace(bool activate = true);
 
-	bool getCullFace() const;
+	[[nodiscard]] bool getCullFace() const;
 
-	virtual void render(StaticBufferStorage& command) const;
+	void render(StaticBufferStorage &command) const override;
 
-	void render(std::bitset<QUERY_COUNT> queries, QueryData *data) const override;
+	void render() const override;
 
 	virtual void render(
-		const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix,
-		std::bitset<Renderable::QUERY_COUNT> queries, QueryData *data
+		const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix
 	) const;
 
 protected:

@@ -13,6 +13,7 @@ src = files(
   'NameGenerator.cpp',
   'Plane.cpp',
   'PoulpEngine.cpp',
+  'QueryObject.cpp',
   'RawModel.cpp',
   'Renderable.cpp',
   'SFML-based/Err.cpp',

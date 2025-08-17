@@ -46,43 +46,13 @@ public:
 	static constexpr std::uint32_t QUERY_COUNT = 19;
 	static constexpr std::uint32_t MAX_QUERY_BIT = 1 << 19;
 
-	struct QueryData {
-		std::uint32_t primitives_generated;
-		std::uint32_t transform_feedback_primitives_written;
-		std::uint32_t transform_feedback_overflow;
-		std::uint32_t transform_feedback_stream_overflow;
-		std::uint32_t samples_passed;
-		std::uint32_t any_samples_passed;
-		std::uint32_t any_samples_passed_conservative;
-		std::uint32_t time_elapsed;
-		std::uint32_t vertices_submitted;
-		std::uint32_t primitives_submitted;
-		std::uint32_t vertex_shader_invocations;
-		std::uint32_t tess_control_shader_patches;
-		std::uint32_t tess_evaluation_shader_invocations;
-		std::uint32_t geometry_shader_invocations;
-		std::uint32_t geometry_shader_primitives_emitted;
-		std::uint32_t clipping_input_primitives;
-		std::uint32_t clipping_output_primitives;
-		std::uint32_t fragment_shader_invocations;
-		std::uint32_t compute_shader_invocations;
-	};
-
 	unsigned int getInstanceCount() const;
 
 	const RawModel& getRawModel() const;
 
-	virtual void render(std::bitset<QUERY_COUNT> queries, QueryData *data) const;
-
 	[[nodiscard]] DrawIndirectCommand createIndirectRenderingCommand() const;
 
 	virtual void render(StaticBufferStorage &command) const;
-
-	[[nodiscard]] std::bitset<QUERY_COUNT> getQueries() const;
-
-	void setQueries(std::bitset<QUERY_COUNT> queries);
-
-	QueryData &getQueryData() const;
 
 protected:
 
@@ -96,11 +66,7 @@ protected:
 
 	void setInstanceCount(unsigned int instanceCount);
 
-private:
-
-	void render() const;
-
-protected:
+	virtual void render() const;
 
 	std::shared_ptr<AbstractShaderProgram> program;
 	std::shared_ptr<const RawModel> rawmodel;
@@ -109,8 +75,6 @@ private:
 
 	unsigned int instanceCount = 1;
 	unsigned int baseInstance = 0;
-	std::bitset<QUERY_COUNT> queries = 0;
-	mutable QueryData queryData{};
 };
 
 } // namespace plp

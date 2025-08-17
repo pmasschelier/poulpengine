@@ -65,8 +65,6 @@ GLuint TransformFeedbackObject::record(GLenum primitiveMode, std::function<void(
 			glBindBufferBase(TRANSFORM_FEEDBACK_BUFFER, i, 0);
 	}
 
-	if(recordPrimitivesGenerated)
-		return query.querySync(draw);
 	draw();
 	glBindTransformFeedback(GL_TRANSFORM_FEEDBACK, saved);
 	return 0;

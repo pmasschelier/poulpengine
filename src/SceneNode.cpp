@@ -65,9 +65,18 @@ std::size_t SceneNode::childrenCount() const
 	return children.size();
 }
 
-void SceneNode::addModel(std::shared_ptr<Model> renderable, std::uint32_t queries, Renderable::QueryData *data)
+void SceneNode::addModel(std::shared_ptr<Model> renderable)
 {
-	objects.push_back({std::move(renderable), queries, data});
+	objects.push_back({.renderable = std::move(renderable)});
+}
+
+void SceneNode::addModel(
+	std::shared_ptr<Model> renderable, std::vector<Query> queries, QueryResult::Data *data
+)
+{
+	objects.push_back(
+		ModelData{.renderable = std::move(renderable), .queries = std::move(queries), .data = data}
+	);
 }
 
 /* void SceneNode::addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId)
@@ -217,7 +226,12 @@ void SceneNode::renderMeshes()
 	const glm::mat4 model = getGlobalTransformMatrix();
 	const glm::mat3 inverseModelTransform = getInversedTransposedGlobalTransformMatrix();
 	for (auto &obj : objects)
-		obj.renderable->render(model, inverseModelTransform, obj.queries, obj.data);
+	{
+		auto results = Query::record(obj.queries, [&obj, &model, &inverseModelTransform]() {
+			obj.renderable->render(model, inverseModelTransform);
+		});
+		QueryResult::getAll(results, obj.data);
+	}
 }
 
 void SceneNode::renderParticleSystems()

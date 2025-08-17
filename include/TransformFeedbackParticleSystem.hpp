@@ -79,7 +79,7 @@ public:
 	 * Renders all particles from the current read buffer that were
 	 * recorded during transform feedback.
 	 */
-	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix, const std::uint32_t queries = 0, Renderable::QueryData* data = nullptr) const;
+	void render(glm::mat4 modelMatrix, glm::mat3 inversedTransposedModelMatrix) const;
 
 	/**
 	 * Updates all particles in the current read buffer using render

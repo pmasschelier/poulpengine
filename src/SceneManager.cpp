@@ -127,7 +127,8 @@ std::shared_ptr<SceneNode> SceneManager::createSceneNode(std::string const &name
 }
 
 std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(
-	std::string const &nameHint, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent
+	std::string const &nameHint, std::shared_ptr<Model> model, std::shared_ptr<SceneNode> parent,
+	std::vector<Query> queries, QueryResult::Data *query_data
 )
 {
 	Collection<SceneNode> nodes(model->getInstanceCount());
@@ -136,15 +137,16 @@ std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(
 	for (unsigned i = 0; i < model->getInstanceCount(); i++)
 	{
 		const std::string name = nodeNameDomain.addNameWithSuffix(nameHint);
-		auto &[node, _] = emplaceSceneNode(name, base + i, parent);
+		auto &[node, _] = emplaceSceneNode(name, base + i, std::move(parent));
 		nodes[i] = node;
 	}
-	instanced_models.push_back({
-		model,
-		base,
-		model->getInstanceCount(),
-		std::make_shared<StaticBufferStorage>(model->getInstanceCount() * sizeof(GlobalTransformData))
-	});
+	instanced_models.emplace_back(
+		std::move(model), base, model->getInstanceCount(),
+		std::make_shared<StaticBufferStorage>(
+			model->getInstanceCount() * sizeof(GlobalTransformData)
+		),
+		std::move(queries), query_data
+	);
 	return nodes;
 }
 
@@ -190,7 +192,9 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 	{
 		transforms.bind(instanced.baseInstance, instanced.instanceCount);
 		if(!frustumCulling) {
-			instanced.model->render(instanced.queries, instanced.query_data);
+			const auto results =
+				Query::record(instanced.queries, [&instanced]() { instanced.model->render(); });
+			QueryResult::getAll(results, instanced.query_data);
 			continue;
 		}
 
@@ -209,7 +213,10 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 
 		const std::size_t size = sizeof(GlobalTransformData);
 		glMemoryBarrier(GL_QUERY_BUFFER_BARRIER_BIT | GL_TRANSFORM_FEEDBACK_BARRIER_BIT);
-		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, instanced.baseInstance * size, instanced.instanceCount * size);
+		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(
+			ShaderProgram::GLOBAL_TRANSFORMS, static_cast<GLintptr>(instanced.baseInstance * size),
+			static_cast<GLintptr>(instanced.instanceCount * size)
+		);
 		instanced.model->render(command_buffer);
 	}
 	if (skybox)

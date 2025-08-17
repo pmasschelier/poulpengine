@@ -18,16 +18,17 @@ public:
 	DynamicStorage(std::uint32_t initialCapacity) :
 		MappedBufferStorage<T[], F>::MappedBufferStorage(initialCapacity),
 		capacity(initialCapacity)
-	{}
-
-	DynamicStorage(DynamicStorage&& other) :
-		MappedBufferStorage<T[], F>(std::forward<DynamicStorage>(other)),
-		size(std::exchange(other.size, 0)),
-		capacity(std::exchange(other.capacity, 0))
 	{
 	}
 
-	DynamicStorage& operator=(DynamicStorage&& other)
+	DynamicStorage(DynamicStorage &&other) noexcept
+		: MappedBufferStorage<T[], F>(std::forward<DynamicStorage>(other)),
+		  size(std::exchange(other.size, 0)),
+		  capacity(std::exchange(other.capacity, 0))
+	{
+	}
+
+	DynamicStorage &operator=(DynamicStorage &&other) noexcept
 	{
 		MappedBufferStorage<T[], F>::operator=(std::forward<DynamicStorage>(other));
 		size = std::exchange(other.size, 0);
@@ -35,15 +36,15 @@ public:
 		return *this;
 	}
 
-	std::uint32_t create(std::uint32_t count)
+	std::uint32_t create(const std::uint32_t count)
 	{
-		if (size + count > capacity)
+		if (const auto total = size + count; total > capacity)
 		{
-			while (size + count > capacity)
+			while (total > capacity)
 				capacity <<= 1;
 			reallocate();
 		}
-		std::uint32_t first = size;
+		const std::uint32_t first = size;
 		size += count;
 		return first;
 	}

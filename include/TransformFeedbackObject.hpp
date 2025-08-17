@@ -36,11 +36,7 @@ public:
 
 private:
 
-	QueryObject<TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN> query;
-
 	std::vector<std::shared_ptr<StaticBufferStorage>> buffers;
-
-	bool recordPrimitivesGenerated = false;
 
 };
 

@@ -63,7 +63,7 @@ public:
 
 	using ConstMappedPtr = std::unique_ptr<const S, UnMapper>;
 
-	ConstMappedPtr map()
+	[[nodiscard]] ConstMappedPtr map() const
 		requires(!flags_allow_writing<F>)
 	{
 		return mapBuffer();
@@ -71,7 +71,7 @@ public:
 
 	using MappedPtr = std::unique_ptr<S, UnMapper>;
 
-	MappedPtr map()
+	[[nodiscard]] MappedPtr map()
 		requires flags_allow_writing<F>
 	{
 		return mapBuffer();
@@ -79,15 +79,14 @@ public:
 
 protected:
 
-	MappedPtr mapBuffer()
+	[[nodiscard]] MappedPtr mapBuffer() const
 	{
 		void *void_ptr = glMapNamedBufferRange(id, 0, sizeBytes, F & MAPPING_FLAGS_MASK);
 		assert(void_ptr);
-		MappedPtr ptr(reinterpret_cast<std::remove_extent_t<S> *>(void_ptr), UnMapper(id));
+		MappedPtr ptr(static_cast<std::remove_extent_t<S> *>(void_ptr), UnMapper(id));
 		return ptr;
 	}
 
-	// MappedPtr data = nullptr;
 };
 
 } // namespace plp

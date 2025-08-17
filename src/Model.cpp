@@ -73,7 +73,7 @@ void Model::render(StaticBufferStorage &command) const
 		glEnable(GL_CULL_FACE);
 }
 
-void Model::render(const std::bitset<QUERY_COUNT> queries, QueryData *data) const
+void Model::render() const
 {
 	for (unsigned i = 0; i < MAX_TEXTURE_UNITS; i++)
 		if (textures[i])
@@ -87,25 +87,23 @@ void Model::render(const std::bitset<QUERY_COUNT> queries, QueryData *data) cons
 	if (m_materialUBO)
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, m_materialUBO);
 
-	Renderable::render(queries, data);
+	Renderable::render();
 
-	if(m_materialUBO) {
+	if (m_materialUBO)
 		glBindBufferBase(GL_UNIFORM_BUFFER, ShaderProgram::MATERIAL, 0);
-	}
 
 	[[unlikely]] if(!cullFace)
 		glEnable(GL_CULL_FACE);
 }
 
 void Model::render(
-	const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix,
-	const std::bitset<Renderable::QUERY_COUNT> queries, QueryData *data
+	const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix
 ) const
 {
 	program->setUniform("model", modelMatrix);
 	program->setUniform("inverseTransposedModel", inverseTransposedModelMatrix);
 
-	render(queries, data);
+	render();
 }
 
 void Model::setCullFace(bool activate)

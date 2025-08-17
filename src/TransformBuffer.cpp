@@ -39,16 +39,16 @@ std::uint32_t TransformBuffer::addCommand(
 	bool receiver
 )
 {
-	std::uint32_t commandIndex = commands.create(1);
-	auto& command_ref = commands.map()[commandIndex];
-	command_ref = command;
+	const std::uint32_t commandIndex = commands.create(1);
+	auto command_ref = commands.map();
+	command_ref[commandIndex] = command;
 
-	std::uint32_t count = std::visit([](auto&& cmd) {
-		return cmd.instanceCount;
-	}, command.command);
-	std::uint32_t transformIndex = addTransform(count);
+	// NOTE: https://stackoverflow.com/a/63677494
+	const std::uint32_t count =
+		std::visit([](auto &&cmd) { return cmd.instanceCount; }, command.command);
+	const std::uint32_t transformIndex = addTransform(count);
 
-	std::uint32_t baseInstance = instances.create(1);
+	const std::uint32_t baseInstance = instances.create(count);
 	auto instanceBuffer = instances.map();
 	for (uint32_t i = 0; i < count; i++)
 	{
@@ -86,7 +86,7 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 
 void TransformBuffer::bind(std::uint32_t baseInstance, std::uint32_t instanceCount) const
 {
-	const std::size_t size = sizeof(GlobalTransformData);
+	constexpr std::size_t size = sizeof(GlobalTransformData);
 	models.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, baseInstance * size, instanceCount * size);
 }
 
@@ -119,12 +119,12 @@ void TransformBuffer::cullTransforms(
 
 	commandBuffer.bind<QUERY_BUFFER>();
 
-	QueryObject<TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN> query;
-	query.query(commandBuffer, commandOffset, [this, instanceCount, &program]() {
+	const Query query(IndexedQueryTarget::TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, 0);
+	Query::record(query, [instanceCount, &program]() {
 		program->bind([instanceCount]() {
-			glDrawArraysInstanced(POINTS, 0, 1, instanceCount);
+			glDrawArraysInstanced(POINTS, 0, 1, static_cast<GLsizei>(instanceCount));
 		});
-	});
+	}).get(commandBuffer, commandOffset);
 }
 
 } // namespace plp

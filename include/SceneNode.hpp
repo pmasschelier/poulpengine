@@ -22,8 +22,8 @@ public:
 
 	struct ModelData {
 		std::shared_ptr<Model> renderable;
-		std::uint32_t queries;
-		Renderable::QueryData* data;
+		std::vector<Query> queries;
+		QueryResult::Data *data;
 	};
 
 	struct RenderInstance {
@@ -61,9 +61,11 @@ public:
 	
 	std::size_t childrenCount() const;
 
-	void addModel(std::shared_ptr<Model> renderable, std::uint32_t queries = 0, Renderable::QueryData* data = nullptr);
+	void addModel(std::shared_ptr<Model> renderable);
 
-	//void addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId);
+	void addModel(std::shared_ptr<Model> renderable, std::vector<Query>, QueryResult::Data *data);
+
+	// void addModel(std::shared_ptr<InstancedModel> instancedModel, unsigned int instanceId);
 
 	std::size_t modelCount() const;
 
