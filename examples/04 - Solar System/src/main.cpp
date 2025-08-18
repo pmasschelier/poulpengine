@@ -54,7 +54,15 @@ const static float kRadOrbitMoon = 2;
 const static float kRadOrbitAsteroid = 200;
 
 #include <variant>
-#include "DrawIndirectCommand.hpp"
+
+std::string toSeparatedString(std::uint32_t n)
+{
+	std::string ret = std::to_string(n);
+	const char separator = std::use_facet<std::numpunct<char>>(std::cout.getloc()).thousands_sep();
+	for (int i = static_cast<int>(ret.size()) - 3; i > 0; i -= 3)
+		ret.insert(i, 1, separator); // Insert a comma after every three digits from the end
+	return ret;
+}
 
 int main(void)
 {
@@ -178,7 +186,21 @@ int main(void)
 	)
 						.value();
 	auto instanced_asteroid = std::make_shared<plp::Model>(asteroid.create(20000).value());
-	auto asteroids = scene.createInstancedSceneNodes("rock", instanced_asteroid, asteroid_center).value();
+	plp::QueryResult::Data data = {};
+	auto asteroids = scene
+						 .createInstancedSceneNodes(
+							 "rock", instanced_asteroid, asteroid_center,
+							 {
+								 {plp::IndexedQueryTarget::PRIMITIVES_GENERATED, 0},
+								 plp::SimpleQueryTarget::SAMPLES_PASSED,
+								 plp::SimpleQueryTarget::VERTICES_SUBMITTED,
+								 plp::SimpleQueryTarget::PRIMITIVES_SUBMITTED,
+								 plp::SimpleQueryTarget::VERTEX_SHADER_INVOCATIONS,
+								 plp::SimpleQueryTarget::FRAGMENT_SHADER_INVOCATIONS,
+							 },
+							 &data
+						 )
+						 .value();
 
 	////////////////////	FRUSTUM 	////////////////////
 	builder.addShader(plp::ShaderBuilder::getCommonShader(plp::VERTEX_POSITIONS_SOURCE));
@@ -215,7 +237,8 @@ int main(void)
 	ImGuiIO& io = ImGui::GetIO();
 
 	// Setup Platform/Renderer backends
-	ImGui_ImplGlfw_InitForOpenGL(window, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
+	// Second param install_callback=true will install GLFW callbacks and chain to existing ones.
+	ImGui_ImplGlfw_InitForOpenGL(window, true);
 	ImGui_ImplOpenGL3_Init();
 
 	double currentTime = glfwGetTime();
@@ -258,7 +281,27 @@ int main(void)
 			ImGui::Checkbox("Enable external view (Press E)", &externalView);
 
 			ImGui::SeparatorText("Statistics");
-			ImGui::Text("ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+			ImGui::Text(
+				"Primitives generated : %s", toSeparatedString(data.primitives_generated).c_str()
+			);
+			ImGui::Text("Samples passed : %s", toSeparatedString(data.samples_passed).c_str());
+			ImGui::Text(
+				"Vertices submitted : %s", toSeparatedString(data.vertices_submitted).c_str()
+			);
+			ImGui::Text(
+				"Primitives submitted : %s", toSeparatedString(data.primitives_submitted).c_str()
+			);
+			ImGui::Text(
+				"Vertex shader invocations : %s",
+				toSeparatedString(data.vertex_shader_invocations).c_str()
+			);
+			ImGui::Text(
+				"Fragment shader invocations : %s",
+				toSeparatedString(data.fragment_shader_invocations).c_str()
+			);
+			ImGui::Text(
+				"ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate
+			);
 
 			ImGui::End();
 		}

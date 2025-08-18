@@ -8,9 +8,6 @@
 uniform vec3 aabbCenter;
 uniform vec3 aabbExtent;
 
-/* layout (location = 8) in mat4 model;
-layout (location = 13) in mat3 inversedTransposedModel; */
-
 out uint shouldRender;
 out mat4 model;
 out mat4 inversedTransposedModel;

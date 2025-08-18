@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
+#include <print>
 #include <ranges>
 
 using namespace std::chrono_literals;
@@ -199,7 +200,28 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 		}
 
 		DrawIndirectCommand command = instanced.model->createIndirectRenderingCommand();
-		StaticBufferStorage command_buffer(std::as_bytes(std::span(&command, 1)));
+		// std::println(
+		// 	"Before {}, {}, {}, {}, {}", std::get<1>(command).count,
+		// 	std::get<1>(command).instanceCount, std::get<1>(command).firstIndex,
+		// 	std::get<1>(command).baseVertex, std::get<1>(command).baseInstance
+		// );
+		auto command_buffer = std::visit([](auto variant) {
+			return StaticBufferStorage(std::as_bytes(std::span(&variant, 1)));
+			// return MappedBufferStorage<decltype(variant)>(&variant);
+		}, command);
+		DrawElementsIndirectCommand retrieved{};
+		auto sp = std::span(&retrieved, 1);
+		command_buffer.retrieve(sp);
+		std::println(
+			"Before: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
+			retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
+		);
+		// std::println(
+		// 	"{}, {}, {}, {}, {}, {}, {}", sizeof(command), sizeof(DrawIndirectCommand),
+		// 	sizeof(DrawArraysIndirectCommand), sizeof(DrawElementsIndirectCommand),
+		// 	(void *)&std::get<1>(command).count, (void *)&command, command_buffer.getSizeBytes()
+		// );
+
 		glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 		transforms.cullTransforms(
 			instanced.transforms,
@@ -211,13 +233,21 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 			instanced.instanceCount
 		);
 
-		const std::size_t size = sizeof(GlobalTransformData);
 		glMemoryBarrier(GL_QUERY_BUFFER_BARRIER_BIT | GL_TRANSFORM_FEEDBACK_BARRIER_BIT);
+		command_buffer.retrieve(sp);
+		std::println(
+			"After: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
+			retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
+		);
+		constexpr std::size_t size = sizeof(GlobalTransformData);
 		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(
 			ShaderProgram::GLOBAL_TRANSFORMS, static_cast<GLintptr>(instanced.baseInstance * size),
 			static_cast<GLintptr>(instanced.instanceCount * size)
 		);
-		instanced.model->render(command_buffer);
+		auto results = Query::record(instanced.queries, [&instanced, &command_buffer]() {
+			instanced.model->render(command_buffer);
+		});
+		QueryResult::getAll(results, instanced.query_data);
 	}
 	if (skybox)
 		skybox->render();

@@ -162,6 +162,13 @@ public:
 		glCopyNamedBufferSubData(other.id, id, 0, 0, std::min(sizeBytes, other.sizeBytes));
 	}
 
+	template <typename T, std::size_t N> void retrieve(std::span<T, N> &buffer)
+	{
+		constexpr GLint offset = 0;
+		assert(offset + buffer.size() <= sizeBytes);
+		glGetNamedBufferSubData(id, offset, buffer.size_bytes(), buffer.data());
+	}
+
 	std::size_t getSizeBytes() const
 	{
 		return sizeBytes;

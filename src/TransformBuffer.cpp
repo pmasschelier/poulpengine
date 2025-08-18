@@ -77,7 +77,7 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 
 	auto mappedBuffer = models.map();
 	mappedBuffer[node.getTransformId()].model = node.getGlobalTransformMatrix();
-	mappedBuffer[node.getTransformId()].inversedTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
+	mappedBuffer[node.getTransformId()].inverseTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
 
 	shouldUpdateTransform[node.getTransformId()] = false;
 

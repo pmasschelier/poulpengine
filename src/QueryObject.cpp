@@ -34,6 +34,7 @@ void QueryResult::stop()
 std::optional<std::uint32_t> QueryResult::get(const bool nowait) const
 {
 	GLint result = -1;
+	glBindBuffer(GL_QUERY_BUFFER, 0);
 	glGetQueryObjectiv(id, nowait ? GL_QUERY_RESULT_NO_WAIT : GL_QUERY_RESULT, &result);
 	if (result == -1)
 		return std::nullopt;
@@ -105,11 +106,17 @@ static std::size_t targetToOffset(const GLenum target)
 
 void QueryResult::getAll(std::vector<QueryResult> const &results, Data *data, const bool nowait)
 {
+	glBindBuffer(GL_QUERY_BUFFER, 0);
 	for (const QueryResult &result : results)
 	{
 		const std::size_t offset = targetToOffset(result.query.getTarget());
 		// TODO Manage indexed results
-		glGetQueryObjectiv(result.getID(), nowait ? GL_QUERY_RESULT_NO_WAIT : GL_QUERY_RESULT, reinterpret_cast<GLint *>(reinterpret_cast<std::byte*>(data) + offset));
+		assert(glIsQuery(result.getID()));
+		assert(Query::getActiveQuery(result.query) != result.getID());
+		glGetQueryObjectiv(
+			result.getID(), nowait ? GL_QUERY_RESULT_NO_WAIT : GL_QUERY_RESULT,
+			reinterpret_cast<GLint *>(reinterpret_cast<std::byte *>(data) + offset)
+		);
 	}
 }
 

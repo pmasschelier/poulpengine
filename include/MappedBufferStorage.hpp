@@ -14,10 +14,11 @@ class MappedBufferStorage : public StaticBufferStorage
 
 public:
 
-	MappedBufferStorage() requires(!std::is_array_v<S>)
+	explicit MappedBufferStorage(const S *src = nullptr)
+		requires(!std::is_array_v<S>)
 	{
 		std::cout << "CREATE SCALAR MappedBufferStorage of size " << sizeof(S) << std::endl;
-		create(sizeof(S), nullptr, F);
+		create(sizeof(S), src, F);
 	}
 
 	explicit MappedBufferStorage(std::size_t size)
