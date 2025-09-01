@@ -91,8 +91,8 @@ public:
 	glm::mat4 getLocalTransformMatrix();
 	glm::mat4 getGlobalTransformMatrix();
 
-	glm::mat3 getInversedTransposedLocalTransformMatrix();
-	glm::mat3 getInversedTransposedGlobalTransformMatrix();
+	glm::mat3 getInverseTransposedLocalTransformMatrix();
+	glm::mat3 getInverseTransposedGlobalTransformMatrix();
 
 	void copyLocalTransform(SceneNode const& other);
 	void copyObjects(SceneNode const& other);

@@ -56,7 +56,7 @@ public:
 		glm::vec3 center,
 		glm::vec3 extent,
 		std::uint32_t baseInstance,
-		std::uint32_t instanceCount
+		std::uint32_t instanceCount, std::uint32_t *passedInstances = nullptr
 	) const;
 
 protected:
@@ -66,9 +66,11 @@ protected:
 private:
 
 	static constexpr unsigned int INITIAL_NODE_CAPACITY = 128;
-	DynamicStorage<GlobalTransformData> models;
+	DynamicStorage<glm::mat4, MAP_WRITE_BIT | MAP_INVALIDATE_BUFFER_BIT> models;
 	DynamicStorage<Command> commands;
 	DynamicStorage<Instance> instances;
+	mutable MappedBufferStorage<glm::mat4[], MAP_WRITE_BIT | MAP_INVALIDATE_BUFFER_BIT>::MappedPtr
+		mapped_transforms = nullptr;
 
 	std::vector<bool> shouldUpdateTransform;
 };

@@ -52,9 +52,7 @@ public:
 
 	void render() const override;
 
-	virtual void render(
-		const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix
-	) const;
+	virtual void render(const glm::mat4 &modelMatrix) const;
 
 protected:
 

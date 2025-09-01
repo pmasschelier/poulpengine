@@ -96,13 +96,9 @@ void Model::render() const
 		glEnable(GL_CULL_FACE);
 }
 
-void Model::render(
-	const glm::mat4 &modelMatrix, const glm::mat3 &inverseTransposedModelMatrix
-) const
+void Model::render(const glm::mat4 &modelMatrix) const
 {
 	program->setUniform("model", modelMatrix);
-	program->setUniform("inverseTransposedModel", inverseTransposedModelMatrix);
-
 	render();
 }
 

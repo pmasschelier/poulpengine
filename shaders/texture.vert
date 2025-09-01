@@ -6,7 +6,6 @@
 #include "/common/global_transforms.glsl"
 #else
 uniform mat4 model;
-uniform mat3 inverseTransposedModel;
 #endif
 
 layout (location = 0) in vec3 aPos;
@@ -30,10 +29,10 @@ out gl_PerVertex
 
 void main()
 {
-	#ifdef INSTANCE_RENDERING
+	#ifdef INSTANCED_RENDERING
     const mat4 model = nodes[gl_InstanceID].model;
-	const mat3 inverseTransposedModel = mat3(nodes[gl_InstanceID].inversedTransposedModel);
 	#endif
+    const mat3 inverseTransposedModel = transpose(inverse(mat3(model)));
 
 	gl_Position = projectionView * model * vec4(aPos, 1.0);
 	wPos = vec3(model * vec4(aPos, 1.0));

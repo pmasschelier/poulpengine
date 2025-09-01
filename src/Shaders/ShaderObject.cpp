@@ -135,6 +135,8 @@ bool AbstractShaderObject::compile(std::string_view source, ShaderMacroMap const
 	}
 	const std::string macro_defs = create_macros_defs(macros);
 
+	std::cout << "Macro definitions: " << std::endl << macro_defs << std::endl;
+
 	const char *source_array[] = {version_line.data(), macro_defs.c_str(), code.data()};
 	const GLint length_array[] = {
 		static_cast<GLint>(version_line.size()),

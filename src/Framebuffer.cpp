@@ -5,9 +5,9 @@
 namespace plp
 {
 
-Framebuffer::Framebuffer()
+Framebuffer::Framebuffer(GLuint id)
 {
-	glCreateFramebuffers(1, &id);
+	this->id = id;
 }
 
 Framebuffer::~Framebuffer()
@@ -23,17 +23,17 @@ bool Framebuffer::clearColor(std::uint16_t attachmentIndex, glm::vec4 const& rgb
 	return true;
 }
 
-bool Framebuffer::clearDepth(GLfloat value)
+void Framebuffer::clearDepth(GLfloat value)
 {
 	glClearNamedFramebufferfv(id, GL_DEPTH, 0, &value);
 }
 
-bool Framebuffer::clearStencil(GLint value)
+void Framebuffer::clearStencil(GLint value)
 {
 	glClearNamedFramebufferiv(id, GL_STENCIL, 0, &value);
 }
 
-bool Framebuffer::clearStencilAndDepth(GLfloat depthValue, GLuint stencilValue)
+void Framebuffer::clearStencilAndDepth(GLfloat depthValue, GLint stencilValue)
 {
 	glClearNamedFramebufferfi(id, GL_DEPTH_STENCIL, 0, depthValue, stencilValue);
 }
@@ -56,7 +56,7 @@ GLuint Framebuffer::getMaxColorAttachments() {
 }
 
 
-GLuint Framebuffer::getMaxFramebufferWith()
+GLuint Framebuffer::getMaxFramebufferWidth()
 {
 	static GLint value = -1;
 	if(value == -1)

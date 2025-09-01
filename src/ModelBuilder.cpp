@@ -230,15 +230,11 @@ std::optional<Model> ModelBuilder::create(std::uint32_t instanceCount) const
 	for (unsigned int i = 0; i < textures.size(); ++i)
 		if (!textures[i].empty() && i < texture_macros.size())
 			macros.emplace(texture_macros[i], std::nullopt);
-	CommonShaderSource vertex_source_name = VERTEX_TEXTURE_SOURCE;
 	if (instanceCount > 1)
-	{
 		macros.emplace("INSTANCED_RENDERING", std::to_string(instanceCount));
-		vertex_source_name = VERTEX_TEXTURE_INSTANCED_SOURCE;
-	}
-	const auto vertex_source = ShaderBuilder::getCommonSource(vertex_source_name);
+	const auto vertex_source = ShaderBuilder::getCommonSource(VERTEX_TEXTURE_SOURCE);
 	auto vertex = builder.addSource(
-		std::get<0>(vertex_source), std::get<1>(vertex_source), std::get<2>(vertex_source)
+		std::get<0>(vertex_source), std::get<1>(vertex_source), std::get<2>(vertex_source), macros
 	);
 	if (!vertex)
 	{

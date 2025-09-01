@@ -2,6 +2,7 @@
 #define FRAMEBUFFER_HPP
 
 #include "ObjectGL.hpp"
+#include "RenderBuffer.hpp"
 #include "Textures/Texture.hpp"
 #include "Utils.hpp"
 
@@ -19,30 +20,36 @@ class Framebuffer : public ObjectGL
 
 public:
 
+	using Attachable = std::variant<std::shared_ptr<Texture>, std::shared_ptr<RenderBuffer>>;
+
 	enum Attachment {
 		COLOR = GL_COLOR,
 		STENCIL = GL_STENCIL,
 		DEPTH = GL_DEPTH
 	};
 
+protected:
+
+	explicit Framebuffer(GLuint id);
+
 public:
 
-	Framebuffer();
+	Framebuffer() = default;
 
-public:
-
-	~Framebuffer();
+	~Framebuffer() override;
 
 	Framebuffer(Framebuffer&&) = default;
 	Framebuffer& operator=(Framebuffer&&) = default;
 
-	bool clearColor(std::uint16_t attachmentIndex, glm::vec4 const& rgba);
+	bool clearColor(std::uint16_t attachmentIndex, glm::vec4 const &rgba);
 
-	bool clearDepth(GLfloat value);
+	void clearDepth(GLfloat value);
 
-	bool clearStencil(GLint value);
+	void clearStencil(GLint value);
 
-	bool clearStencilAndDepth(GLfloat depthValue, GLuint stencilValue);
+	void clearStencilAndDepth(GLfloat depthValue, GLint stencilValue);
+
+	static Framebuffer Default;
 
 	static void bindReadBuffer(Framebuffer const& fb);
 
@@ -50,7 +57,7 @@ public:
 
 	static GLuint getMaxColorAttachments();
 
-	static GLuint getMaxFramebufferWith();
+	static GLuint getMaxFramebufferWidth();
 
 	static GLuint getMaxFramebufferHeight();
 
@@ -60,11 +67,10 @@ public:
 
 private:
 
-	Collection<Texture> colorAttachments;
-	std::shared_ptr<Texture> depthAttachment, stencilAttachment;
-
+	std::vector<Attachable> colorAttachments;
+	Attachable depthAttachment, stencilAttachment;
 };
-	
+
 } // namespace plp
 
 

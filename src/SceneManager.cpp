@@ -212,17 +212,13 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 		DrawElementsIndirectCommand retrieved{};
 		auto sp = std::span(&retrieved, 1);
 		command_buffer.retrieve(sp);
-		std::println(
-			"Before: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
-			retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
-		);
 		// std::println(
-		// 	"{}, {}, {}, {}, {}, {}, {}", sizeof(command), sizeof(DrawIndirectCommand),
-		// 	sizeof(DrawArraysIndirectCommand), sizeof(DrawElementsIndirectCommand),
-		// 	(void *)&std::get<1>(command).count, (void *)&command, command_buffer.getSizeBytes()
+		// 	"Before: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
+		// 	retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
 		// );
 
 		glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+		std::uint32_t passedInstances = 0;
 		transforms.cullTransforms(
 			instanced.transforms,
 			command_buffer,
@@ -230,15 +226,16 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 			instanced.model->getRawModel().getCenterAABB(), 
 			instanced.model->getRawModel().getExtentAABB(),
 			instanced.baseInstance,
-			instanced.instanceCount
+			instanced.instanceCount, &passedInstances
 		);
+		// std::println("Passed instances: {}", passedInstances);
 
 		glMemoryBarrier(GL_QUERY_BUFFER_BARRIER_BIT | GL_TRANSFORM_FEEDBACK_BARRIER_BIT);
 		command_buffer.retrieve(sp);
-		std::println(
-			"After: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
-			retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
-		);
+		// std::println(
+		// 	"After: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
+		// 	retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
+		// );
 		constexpr std::size_t size = sizeof(GlobalTransformData);
 		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(
 			ShaderProgram::GLOBAL_TRANSFORMS, static_cast<GLintptr>(instanced.baseInstance * size),

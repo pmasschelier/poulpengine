@@ -72,12 +72,11 @@ void TransformBuffer::notifyUpdate(std::uint32_t transformId) {
 }
 
 bool TransformBuffer::updateTransform(SceneNode& node) {
-	if(!shouldUpdateTransform[node.getTransformId()])
-		return false;
-
-	auto mappedBuffer = models.map();
-	mappedBuffer[node.getTransformId()].model = node.getGlobalTransformMatrix();
-	mappedBuffer[node.getTransformId()].inverseTransposedModel = node.getInversedTransposedGlobalTransformMatrix();
+	// if(!shouldUpdateTransform[node.getTransformId()])
+	//	return false;
+	if (!mapped_transforms)
+		mapped_transforms = models.map();
+	mapped_transforms[node.getTransformId()] = node.getGlobalTransformMatrix();
 
 	shouldUpdateTransform[node.getTransformId()] = false;
 
@@ -104,9 +103,10 @@ void TransformBuffer::cullTransforms(
 	glm::vec3 center,
 	glm::vec3 extent,
 	std::uint32_t baseInstance,
-	std::uint32_t instanceCount
+	std::uint32_t instanceCount, std::uint32_t *passedInstances
 ) const
 {
+	mapped_transforms.reset();
 	GLuint vao;
 	glCreateVertexArrays(1, &vao);
 	bind(baseInstance, instanceCount);
@@ -120,11 +120,14 @@ void TransformBuffer::cullTransforms(
 	commandBuffer.bind<QUERY_BUFFER>();
 
 	const Query query(IndexedQueryTarget::TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, 0);
-	Query::record(query, [instanceCount, &program]() {
+	const auto result = Query::record(query, [instanceCount, &program]() {
 		program->bind([instanceCount]() {
 			glDrawArraysInstanced(POINTS, 0, 1, static_cast<GLsizei>(instanceCount));
 		});
-	}).get(commandBuffer, commandOffset);
+	});
+	result.get(commandBuffer, commandOffset);
+	if (passedInstances != nullptr)
+		*passedInstances = result.get().value();
 }
 
 } // namespace plp

@@ -18,7 +18,7 @@ class Texture2D : public Texture2DStorage {
 
 private:
 
-	Texture2D(SizedInternalFormat format = RGB8);
+	explicit Texture2D(SizedInternalFormat format = RGB8);
 
 public:
 

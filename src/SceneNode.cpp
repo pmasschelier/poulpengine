@@ -168,13 +168,14 @@ glm::mat4 SceneNode::getLocalTransformMatrix()
 	if (!localTransformNeedsUpdate)
 		return localTransform;
 
-	const glm::mat4 mat_rotation = glm::mat4_cast(rotation);
-	glm::mat4 scale_and_translate(
-		glm::vec4(scaleFactor.x, 0.f, 0.f, 0.f), glm::vec4(0.f, scaleFactor.y, 0.f, 0.f), glm::vec4(0.f, 0.f, scaleFactor.z, 0.f),
-		glm::vec4(position, 1.f)
+	const glm::mat3 mat_rotation = glm::mat3_cast(rotation);
+	localTransform = glm::mat4(
+		mat_rotation[0].x * scaleFactor.x, mat_rotation[0].y * scaleFactor.y,
+		mat_rotation[0].z * scaleFactor.z, 0.f, mat_rotation[1].x * scaleFactor.x,
+		mat_rotation[1].y * scaleFactor.y, mat_rotation[1].z * scaleFactor.z, 0.f,
+		mat_rotation[2].x * scaleFactor.x, mat_rotation[2].y * scaleFactor.y,
+		mat_rotation[2].z * scaleFactor.z, 0.f, position.x, position.y, position.z, 1.f
 	);
-
-	localTransform = scale_and_translate * mat_rotation;
 	localTransformNeedsUpdate = false;
 	return localTransform;
 }
@@ -191,7 +192,7 @@ glm::mat4 SceneNode::getGlobalTransformMatrix()
 	return globalTransform;
 }
 
-glm::mat3 SceneNode::getInversedTransposedLocalTransformMatrix()
+glm::mat3 SceneNode::getInverseTransposedLocalTransformMatrix()
 {
 	if (inversedTransposedLocalTransformNeedsUpdate)
 		inversedTransposedLocalTransform = glm::transpose(glm::inverse(glm::mat3(getLocalTransformMatrix())));
@@ -199,10 +200,11 @@ glm::mat3 SceneNode::getInversedTransposedLocalTransformMatrix()
 	return inversedTransposedLocalTransform;
 }
 
-glm::mat3 SceneNode::getInversedTransposedGlobalTransformMatrix()
+glm::mat3 SceneNode::getInverseTransposedGlobalTransformMatrix()
 {
 	if (inversedTransposedGlobalTransformNeedsUpdate)
-		inversedTransposedGlobalTransform = glm::transpose(glm::inverse(glm::mat3(getGlobalTransformMatrix())));
+		inversedTransposedGlobalTransform =
+			glm::transpose(glm::inverse(glm::mat3(getGlobalTransformMatrix())));
 	inversedTransposedGlobalTransformNeedsUpdate = false;
 	return inversedTransposedGlobalTransform;
 }
@@ -224,12 +226,10 @@ void SceneNode::copyObjects(SceneNode const &other)
 void SceneNode::renderMeshes()
 {
 	const glm::mat4 model = getGlobalTransformMatrix();
-	const glm::mat3 inverseModelTransform = getInversedTransposedGlobalTransformMatrix();
 	for (auto &obj : objects)
 	{
-		auto results = Query::record(obj.queries, [&obj, &model, &inverseModelTransform]() {
-			obj.renderable->render(model, inverseModelTransform);
-		});
+		auto results =
+			Query::record(obj.queries, [&obj, &model]() { obj.renderable->render(model); });
 		QueryResult::getAll(results, obj.data);
 	}
 }
@@ -237,7 +237,7 @@ void SceneNode::renderMeshes()
 void SceneNode::renderParticleSystems()
 {
 	for (auto &system : systems)
-		system->render(getGlobalTransformMatrix(), getInversedTransposedGlobalTransformMatrix());
+		system->render(getGlobalTransformMatrix(), getInverseTransposedGlobalTransformMatrix());
 }
 
 std::vector<std::weak_ptr<SceneNode>> SceneNode::getChildren() const

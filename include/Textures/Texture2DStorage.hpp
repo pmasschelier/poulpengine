@@ -16,12 +16,12 @@ class Texture2DStorage : public Texture
 protected:
 
 	////////////////////////////////////////////////////////////
-    /// \brief Default constructor
-    ///
+	/// \brief Default constructor
+	///
 	/// Does nothing and can't be called from outside
-    ///
-    ////////////////////////////////////////////////////////////
-    Texture2DStorage(Texture::Target target, Texture::SizedInternalFormat format = RGB8)
+	///
+	////////////////////////////////////////////////////////////
+	explicit Texture2DStorage(const Target target, const SizedInternalFormat format = RGB8)
 		: Texture(target, format) {}
 
     ////////////////////////////////////////////////////////////
@@ -60,8 +60,7 @@ protected:
 
 protected:
 
-    glm::uvec2 m_size; //!< Public texture size
-
+	glm::uvec2 m_size = {}; //!< Public texture size
 };
 
 } // namespace plp

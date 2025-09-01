@@ -5,7 +5,7 @@
 
 namespace plp {
 
-Texture::Texture(Target target, SizedInternalFormat format)
+Texture::Texture(const Target target, const SizedInternalFormat format)
 	: target(target), format(format)
 {
 	glCreateTextures(target, 1, &id);
@@ -14,9 +14,7 @@ Texture::Texture(Target target, SizedInternalFormat format)
 ////////////////////////////////////////////////////////////
 Texture::~Texture()
 {
-	// Destroy the OpenGL texture
-	if(glIsTexture(id))
-		glDeleteTextures(1, &id);
+	glDeleteTextures(1, &id);
 }
 
 void Texture::updateSmoothProperty() const
@@ -103,8 +101,8 @@ bool Texture::generateMipmap()
 ////////////////////////////////////////////////////////////
 unsigned int Texture::getMaximumSize()
 {
-	GLint value = -1;
-	if(value == -1)
+	static GLint value = -1;
+	if (value == -1)
 		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
 	return static_cast<unsigned int>(value);
 }

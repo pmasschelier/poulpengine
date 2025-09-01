@@ -197,6 +197,8 @@ int main(void)
 								 plp::SimpleQueryTarget::PRIMITIVES_SUBMITTED,
 								 plp::SimpleQueryTarget::VERTEX_SHADER_INVOCATIONS,
 								 plp::SimpleQueryTarget::FRAGMENT_SHADER_INVOCATIONS,
+								 plp::SimpleQueryTarget::CLIPPING_INPUT_PRIMITIVES,
+								 plp::SimpleQueryTarget::CLIPPING_OUTPUT_PRIMITIVES,
 							 },
 							 &data
 						 )
@@ -227,7 +229,7 @@ int main(void)
 		float scale = 0.2f + normal_d(gen) * 0.2f;
 		auto eulerAngles = glm::vec3(uniform_d(gen) * pi, uniform_d(gen) * pi, uniform_d(gen) * pi);
 		asteroid->setPosition(kRadOrbitAsteroid * glm::vec3(std::cos(angleY) + ecartX, ecartY, std::sin(angleY) + ecartZ));
-		asteroid->setScale(glm::vec3(std::max(scale, 0.f)));
+		asteroid->setScale(glm::vec3(std::max(scale, 0.02f)));
 		asteroid->setRotation(glm::quat(eulerAngles));
 	}
 
@@ -298,6 +300,14 @@ int main(void)
 			ImGui::Text(
 				"Fragment shader invocations : %s",
 				toSeparatedString(data.fragment_shader_invocations).c_str()
+			);
+			ImGui::Text(
+				"Clipping input primitives : %s",
+				toSeparatedString(data.clipping_input_primitives).c_str()
+			);
+			ImGui::Text(
+				"Clipping output primitives : %s",
+				toSeparatedString(data.clipping_output_primitives).c_str()
 			);
 			ImGui::Text(
 				"ImGui average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate

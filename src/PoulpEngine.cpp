@@ -62,11 +62,11 @@ static void message_callback(
 		}
 	}();
 
+	std::cerr << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": "
+			  << message << std::endl;
 #if defined (__GNUG__) && !defined (__clang__)
 	std::cerr << std::stacktrace::current() << std::endl;
 #endif
-	std::cerr << src_str << ", " << type_str << ", " << severity_str << ", " << id << ": "
-			  << message << std::endl;
 }
 
 bool init() {

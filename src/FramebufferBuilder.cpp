@@ -1,27 +1,49 @@
-#include "Textures/DepthTexture.hpp"
 #include "FramebufferBuilder.hpp"
 
+#include "AssetLib/Blender/BlenderDNA.h"
+#include "Textures/DepthTexture.hpp"
+
 #include <iostream>
+#include <utility>
 
 namespace plp
 {
 
-void FramebufferBuilder::addColorAttachment(std::shared_ptr<Texture> texture)
+bool FramebufferBuilder::addColorAttachment(Framebuffer::Attachable attachment)
 {
-	colorAttachments.push_back(texture);
+	if (colorAttachments.size() >= Framebuffer::getMaxColorAttachments())
+		return false;
+	colorAttachments.push_back(std::move(attachment));
+	return true;
 }
 
-void FramebufferBuilder::setDepthAttachment(std::shared_ptr<Texture> depthTexture)
+bool FramebufferBuilder::setDepthAttachment(Framebuffer::Attachable attachment)
 {
-	depthAttachment = depthTexture;
+	if (std::holds_alternative<Framebuffer::Attachable>(depthStencilAttachment))
+		return false;
+	std::get<1>(depthStencilAttachment).first = std::move(attachment);
+	return true;
 }
 
-void FramebufferBuilder::setStencilAttachment(std::shared_ptr<Texture> stencilTexture)
+bool FramebufferBuilder::setStencilAttachment(Framebuffer::Attachable attachment)
 {
-	stencilAttachment = stencilTexture;
+	if (std::holds_alternative<Framebuffer::Attachable>(depthStencilAttachment))
+		return false;
+	std::get<1>(depthStencilAttachment).second = std::move(attachment);
+	return true;
 }
 
-static constexpr std::string_view getFramebufferStatusStr(GLenum status)
+bool FramebufferBuilder::setDepthStencilAttachment(Framebuffer::Attachable attachment)
+{
+	if (std::holds_alternative<std::pair<Framebuffer::Attachable, Framebuffer::Attachable>>(
+			depthStencilAttachment
+		))
+		return false;
+	std::get<0>(depthStencilAttachment) = std::move(attachment);
+	return true;
+}
+
+static constexpr std::string_view getFramebufferStatusStr(const GLenum status)
 {
 	switch (status)
 	{
@@ -33,25 +55,61 @@ static constexpr std::string_view getFramebufferStatusStr(GLenum status)
 		CASE_VALUE(GL_FRAMEBUFFER_UNSUPPORTED);
 		CASE_VALUE(GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE);
 		CASE_VALUE(GL_FRAMEBUFFER_INCOMPLETE_LAYER_TARGETS);
+	default:
+		std::unreachable();
 	}
-	std::unreachable();
 }
 
-std::optional<Framebuffer> FramebufferBuilder::create(bool noWriteNoRead) {
-	if(!noWriteNoRead && colorAttachments.empty())
-		return std::nullopt;
-	Framebuffer fb;
-	for(unsigned i = 0; i < colorAttachments.size(); i++) {
-		glNamedFramebufferTexture(fb.id, GL_COLOR_ATTACHMENT0 + i, colorAttachments[i]->getID(), 0);
+struct FramebufferAttacher
+{
+	FramebufferAttacher(Framebuffer const &fb, GLenum attachment)
+		: fb(fb),
+		  attachment(attachment)
+	{
 	}
-	if(stencilAttachment != nullptr) {
-		if(stencilAttachment == depthAttachment)
-			glNamedFramebufferTexture(fb.id, GL_DEPTH_STENCIL_ATTACHMENT, stencilAttachment->getID(), 0);
-		else
-			glNamedFramebufferTexture(fb.id, GL_STENCIL_ATTACHMENT, stencilAttachment->getID(), 0);
+
+	void operator()(std::shared_ptr<Texture> const &texture) const
+	{
+		if (texture)
+			glNamedFramebufferTexture(fb.getID(), attachment, texture->getID(), 0);
 	}
-	if(depthAttachment != nullptr)
-		glNamedFramebufferTexture(fb.id, GL_DEPTH_ATTACHMENT, depthAttachment->getID(), 0);
+
+	void operator()(std::shared_ptr<RenderBuffer> const &rb) const
+	{
+		if (rb)
+			glNamedFramebufferRenderbuffer(fb.getID(), attachment, GL_RENDERBUFFER, rb->getID());
+	}
+
+	Framebuffer const &fb;
+	GLenum attachment;
+};
+
+std::expected<Framebuffer, FramebufferBuilder::Error> FramebufferBuilder::create(
+	const bool noWriteNoRead
+)
+{
+	GLuint id;
+	glCreateFramebuffers(1, &id);
+	Framebuffer fb(id);
+	for (unsigned i = 0; i < colorAttachments.size(); i++)
+		std::visit(FramebufferAttacher(fb, GL_COLOR_ATTACHMENT0 + i), colorAttachments[i]);
+	if (std::holds_alternative<Framebuffer::Attachable>(depthStencilAttachment))
+	{
+		std::visit(
+			FramebufferAttacher(fb, GL_DEPTH_STENCIL_ATTACHMENT),
+			std::get<0>(depthStencilAttachment)
+		);
+	}
+	else
+	{
+		std::visit(
+			FramebufferAttacher(fb, GL_DEPTH_ATTACHMENT), std::get<1>(depthStencilAttachment).first
+		);
+		std::visit(
+			FramebufferAttacher(fb, GL_STENCIL_ATTACHMENT),
+			std::get<1>(depthStencilAttachment).second
+		);
+	}
 	if(noWriteNoRead) {
 		glNamedFramebufferReadBuffer(fb.id, GL_NONE);
 		glNamedFramebufferDrawBuffer(fb.id, GL_NONE);
@@ -60,24 +118,34 @@ std::optional<Framebuffer> FramebufferBuilder::create(bool noWriteNoRead) {
 	status = glCheckNamedFramebufferStatus(fb.id, GL_DRAW_FRAMEBUFFER);
 	if(status != GL_FRAMEBUFFER_COMPLETE) {
 		std::cerr << "Error: framebuffer incomplete for drawing ( " << getFramebufferStatusStr(status) << " )" << std::endl;
-		return std::nullopt;
+		return std::unexpected(Error::DRAW_INCOMPLETE);
 	}
 	status = glCheckNamedFramebufferStatus(fb.id, GL_READ_FRAMEBUFFER);
 	if(status != GL_FRAMEBUFFER_COMPLETE) {
 		std::cerr << "Error: framebuffer incomplete for reading ( " << getFramebufferStatusStr(status) << " )" << std::endl;
-		return std::nullopt;
+		return std::unexpected(Error::READ_INCOMPLETE);
 	}
 	fb.colorAttachments = std::move(colorAttachments);
-	fb.depthAttachment = std::move(depthAttachment);
-	fb.stencilAttachment = std::move(stencilAttachment);
+	if (std::holds_alternative<Framebuffer::Attachable>(depthStencilAttachment))
+	{
+		fb.depthAttachment = std::move(std::get<0>(depthStencilAttachment));
+		fb.stencilAttachment = std::move(std::get<0>(depthStencilAttachment));
+	}
+	else
+	{
+		fb.depthAttachment = std::move(std::get<1>(depthStencilAttachment).first);
+		fb.stencilAttachment = std::move(std::get<1>(depthStencilAttachment).second);
+	}
 	return fb;
 }
 
-std::optional<Framebuffer>
-createDepthMap(glm::uvec2 resolution)
+std::expected<Framebuffer, FramebufferBuilder::Error> FramebufferBuilder::createDepthMap(
+	const glm::uvec2 resolution
+)
 {
 	FramebufferBuilder builder;
-	auto depth = std::make_shared<DepthTexture>(DepthTexture::createEmpty(resolution).value());
+	const auto depth =
+		std::make_shared<DepthTexture>(DepthTexture::createEmpty(resolution).value());
 	builder.setDepthAttachment(depth);
 	return builder.create(true);
 }
