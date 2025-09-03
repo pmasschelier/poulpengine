@@ -149,8 +149,8 @@ glm::vec3 Camera::getDirection() const {
 }
 
 glm::quat Camera::getRotation() const {
-	glm::quat q1(glm::angleAxis(m_verticalAngle, glm::vec3(-1.f, 0.f, 0.f)));
-	glm::quat q2(glm::angleAxis(m_horizontalAngle, glm::vec3(0.f, 1.f, 0.f)));
+	const glm::quat q1(glm::angleAxis(m_verticalAngle, glm::vec3(-1.f, 0.f, 0.f)));
+	const glm::quat q2(glm::angleAxis(m_horizontalAngle, glm::vec3(0.f, 1.f, 0.f)));
 	return q2 * q1;
 }
 

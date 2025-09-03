@@ -281,6 +281,10 @@ int main(void)
 			ImGui::Checkbox("Move asteroids (Press A)", &moveAsteroids);
 			ImGui::Checkbox("Enable frustum culling (Press F)", &frustumCullingEnabled);
 			ImGui::Checkbox("Enable external view (Press E)", &externalView);
+			ImGui::Text(
+				"Position : x = %f, y = %f, z = %f", camera->getPosition().x,
+				camera->getPosition().y, camera->getPosition().z
+			);
 
 			ImGui::SeparatorText("Statistics");
 			ImGui::Text(

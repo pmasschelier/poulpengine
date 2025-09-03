@@ -16,6 +16,7 @@ void main()
 {
 	model = nodes[gl_InstanceID].model;
 	inversedTransposedModel = nodes[gl_InstanceID].inversedTransposedModel;
+	inversedTransposedModel[0][0] = gl_InstanceID;
 
 	AABB aabb;
 	aabb.center = aabbCenter;

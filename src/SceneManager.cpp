@@ -143,9 +143,6 @@ std::optional<Collection<SceneNode>> SceneManager::createInstancedSceneNodes(
 	}
 	instanced_models.emplace_back(
 		std::move(model), base, model->getInstanceCount(),
-		std::make_shared<StaticBufferStorage>(
-			model->getInstanceCount() * sizeof(GlobalTransformData)
-		),
 		std::move(queries), query_data
 	);
 	return nodes;
@@ -200,47 +197,24 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 		}
 
 		DrawIndirectCommand command = instanced.model->createIndirectRenderingCommand();
-		// std::println(
-		// 	"Before {}, {}, {}, {}, {}", std::get<1>(command).count,
-		// 	std::get<1>(command).instanceCount, std::get<1>(command).firstIndex,
-		// 	std::get<1>(command).baseVertex, std::get<1>(command).baseInstance
-		// );
 		auto command_buffer = std::visit([](auto variant) {
 			return StaticBufferStorage(std::as_bytes(std::span(&variant, 1)));
-			// return MappedBufferStorage<decltype(variant)>(&variant);
 		}, command);
-		DrawElementsIndirectCommand retrieved{};
-		auto sp = std::span(&retrieved, 1);
-		command_buffer.retrieve(sp);
-		// std::println(
-		// 	"Before: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
-		// 	retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
-		// );
+		auto culledTransforms = std::make_shared<StaticBufferStorage>(
+			instanced.instanceCount * sizeof(GlobalTransformData)
+		);
 
 		glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 		std::uint32_t passedInstances = 0;
 		transforms.cullTransforms(
-			instanced.transforms,
-			command_buffer,
-			offsetof(DrawElementsIndirectCommand, instanceCount),
+			culledTransforms, command_buffer, offsetof(DrawElementsIndirectCommand, instanceCount),
 			instanced.model->getRawModel().getCenterAABB(), 
 			instanced.model->getRawModel().getExtentAABB(),
 			instanced.baseInstance,
 			instanced.instanceCount, &passedInstances
 		);
-		// std::println("Passed instances: {}", passedInstances);
-
 		glMemoryBarrier(GL_QUERY_BUFFER_BARRIER_BIT | GL_TRANSFORM_FEEDBACK_BARRIER_BIT);
-		command_buffer.retrieve(sp);
-		// std::println(
-		// 	"After: {}, {}, {}, {}, {}", retrieved.count, retrieved.instanceCount,
-		// 	retrieved.firstIndex, retrieved.baseVertex, retrieved.baseInstance
-		// );
-		constexpr std::size_t size = sizeof(GlobalTransformData);
-		instanced.transforms->bind<SHADER_STORAGE_BUFFER>(
-			ShaderProgram::GLOBAL_TRANSFORMS, static_cast<GLintptr>(instanced.baseInstance * size),
-			static_cast<GLintptr>(instanced.instanceCount * size)
-		);
+		culledTransforms->bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS);
 		auto results = Query::record(instanced.queries, [&instanced, &command_buffer]() {
 			instanced.model->render(command_buffer);
 		});
@@ -248,11 +222,9 @@ void SceneManager::render(Camera &camera, bool frustumCulling)
 	}
 	if (skybox)
 		skybox->render();
-	for (auto const &[_, infos] : nodes)
-	{
-		if (infos.shouldRender)
-			infos.node->renderParticleSystems();
-	}
+	for (const auto &[node, shouldRender] : nodes | std::views::values)
+		if (shouldRender)
+			node->renderParticleSystems();
 }
 
 SceneManager::SceneNodeInfos &SceneManager::emplaceSceneNode(

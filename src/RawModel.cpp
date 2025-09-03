@@ -1,5 +1,7 @@
 #include "RawModel.hpp"
 
+#include "DrawIndirectCommand.hpp"
+
 #include <utility>
 
 namespace plp {
@@ -63,8 +65,9 @@ void RawModel::draw(StaticBufferStorage& command) const
 	// std::cout << "Draw VAO " << id << " type == POINTS: " << (type == POINTS) << " size == " << nbVerticesToDraw << std::endl;
 	glBindVertexArray(id);
 	command.bind<DRAW_INDIRECT_BUFFER>();
+	// DrawElementsIndirectCommand cmd{.count = getNbVerticesToDraw(), .instanceCount = 100};
 
-	if(PATCHES == type)
+	if (PATCHES == type)
 		glPatchParameteri(GL_PATCH_VERTICES, patchSize);
 	if(elementBuffer)
 		glDrawElementsIndirect(type, GL_UNSIGNED_INT, nullptr);

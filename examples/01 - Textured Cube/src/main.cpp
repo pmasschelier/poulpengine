@@ -17,7 +17,7 @@ void update(GLFWwindow* window) {
 	keyboard.ack = true;
 }
 
-int main(void)
+int main()
 {
 	constexpr glm::ivec2 WSIZE(800, 800);
 	GLFWwindow* window = glfw_init("A Textured Cube", WSIZE);
@@ -36,19 +36,6 @@ int main(void)
 	plp::SceneManager scene;
 	plp::ShaderBuilder builder;
 	plp::ShaderProgram::implementationLimits(std::cout);
-
-	// auto vert = plp::ShaderBuilder::getCommonShader(plp::VERTEX_TEXTURE_SOURCE);
-	// vert->outputProperties(std::cout);
-	// builder.addShader(vert);
-	//
-	// auto frag = plp::ShaderBuilder::getCommonShader(plp::FRAGMENT_TEXTURE_SOURCE);
-	// frag->outputProperties(std::cout);
-	// builder.addShader(frag);
-	//
-	// auto program = std::make_shared<plp::ShaderProgram>(builder.createProgram().value());
-	//
-	// program->outputProperties(std::cout);
-	// std::cout << program->getLinkLog();
 
 	auto craftingTex = scene.loadTextureFromFile("table", RESOURCE_PATH "resources/crafting_table.png").value();
 	// craftingTex->setSmooth(true);

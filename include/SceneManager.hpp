@@ -46,7 +46,6 @@ public:
 		std::shared_ptr<Model> model;
 		std::uint32_t baseInstance = 0;
 		std::uint32_t instanceCount = 0;
-		std::shared_ptr<StaticBufferStorage> transforms;
 		std::vector<Query> queries;
 		QueryResult::Data *query_data = nullptr;
 	};

@@ -97,8 +97,7 @@ void TransformBuffer::computeCulling()
 }
 
 void TransformBuffer::cullTransforms(
-	std::shared_ptr<StaticBufferStorage>& culledTransforms,
-	StaticBufferStorage& commandBuffer,
+	std::shared_ptr<StaticBufferStorage> &culledTransforms, StaticBufferStorage &commandBuffer,
 	GLintptr commandOffset,
 	glm::vec3 center,
 	glm::vec3 extent,

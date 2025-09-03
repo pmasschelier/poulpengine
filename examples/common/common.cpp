@@ -42,7 +42,7 @@ GLFWwindow* glfw_init(std::string_view const& title, glm::ivec2 wsize) {
 	}
 
 	glfwMakeContextCurrent(window);
-	// glfwSwapInterval(0);
+	glfwSwapInterval(0);
 	//  glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetKeyCallback(window, glfw_key_callback);
@@ -96,7 +96,7 @@ void glfw_framebuffer_size_callback([[maybe_unused]] GLFWwindow* window, int wid
 {
 	windowSize = glm::uvec2(width, height);
     plp::setViewPort({0, 0, width, height});
-	camera->setRatio((float) width/height);
+	camera->setRatio(static_cast<float>(width) / static_cast<float>(height));
 }
 
 void commonKeyboardUpdate(GLFWwindow* window) {
