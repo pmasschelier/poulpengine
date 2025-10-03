@@ -86,6 +86,7 @@ bool TransformBuffer::updateTransform(SceneNode& node) {
 void TransformBuffer::bind(std::uint32_t baseInstance, std::uint32_t instanceCount) const
 {
 	constexpr std::size_t size = sizeof(GlobalTransformData);
+	mapped_transforms.reset();
 	models.bind<SHADER_STORAGE_BUFFER>(ShaderProgram::GLOBAL_TRANSFORMS, baseInstance * size, instanceCount * size);
 }
 

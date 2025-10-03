@@ -33,91 +33,92 @@ void computeVertices(
     unsigned int vindex(0), eindex(0), uvindex(0);
 
     /* @brief Ajoute un point sur un parallèle particulier
-     * @param j numéro du méridien
-     * @param radius rayon du parallèle
-     * @param y hauteur du parallèle
-     */
-    auto addPoint = [meridians, parallels, &vindex, &vertices, &uvindex, &uvs] (unsigned j, float radius, float y, float uvy) {
-        float uvx = (float)j / meridians;
-        float phi = 2 * pi * uvx;
-        float x = std::sin(phi) * radius;
-        float z = std::cos(phi) * radius;
-        
-        vertices[vindex++] = x;
-        vertices[vindex++] = y;
-        vertices[vindex++] = z;
+	 * @param j numéro du méridien
+	 * @param radius rayon du parallèle
+	 * @param y hauteur du parallèle
+	 */
+	auto addPoint = [meridians, &vindex, &vertices, &uvindex,
+					 &uvs](unsigned j, double radius, float y, double uvy) {
+		const double uvx = static_cast<double>(j) / meridians;
+		const double phi = 2 * pi * uvx;
+		const float x = std::sin(phi) * radius;
+		const float z = std::cos(phi) * radius;
 
-        uvs[uvindex++] = uvx;
-        uvs[uvindex++] = uvy;
-    };
+		vertices[vindex++] = x;
+		vertices[vindex++] = y;
+		vertices[vindex++] = z;
 
-    // Point haut (addPoint(0, ))
-    vertices[vindex++] = 0.0;
-    vertices[vindex++] = 1.0;
-    vertices[vindex++] = 0.0;
+		uvs[uvindex++] = uvx;
+		uvs[uvindex++] = uvy;
+	};
 
-    uvs[uvindex++] = 0.5;
-    uvs[uvindex++] = 1.0;
+	// Point haut (addPoint(0, ))
+	vertices[vindex++] = 0.0;
+	vertices[vindex++] = 1.0;
+	vertices[vindex++] = 0.0;
 
-    // Indices du haut au premier parallèle
-    unsigned i(0);
-    for(; i + 1 < meridians; i++) {
-        elements[eindex++] = 0;
-        elements[eindex++] = i+1;
-        elements[eindex++] = i+2;
-    }
+	uvs[uvindex++] = 0.5;
+	uvs[uvindex++] = 1.0;
+
+	// Indices du haut au premier parallèle
+	unsigned i(0);
+	for (; i + 1 < meridians; i++)
+	{
+		elements[eindex++] = 0;
+		elements[eindex++] = i + 1;
+		elements[eindex++] = i + 2;
+	}
 
     elements[eindex++] = 0;
     elements[eindex++] = i+1;
     elements[eindex++] = i+2;
 
-    double theta;
-    float y, radius; // hauteur et rayon de chaque section de parallele
-    unsigned offset; // Premier indice de chaque paralleleS
-    float uvy; // uvs coordinates
+	for (unsigned i(0); i < parallels; i++)
+	{
+		const double theta = pi * (i + 1) / (parallels + 1);
+		const double y = std::cos(theta);
+		const double radius = std::sin(theta);
+		const double uvy = (1.f + y) / 2.f;
 
-    for(unsigned i(0); i < parallels; i++) {
-        theta = pi * (i + 1) / (parallels + 1);
-        y = std::cos(theta);
-        radius = std::sin(theta);
-        uvy = (1.f + y) / 2.f; 
+		const unsigned offset = 1 + i * (meridians + 1);
 
-        offset = 1 + i * (meridians + 1);
+		for (unsigned j(0); j < meridians; j++)
+		{
+			// On crée les points
+			addPoint(j, radius, y, uvy);
 
-        for(unsigned j(0); j < meridians; j++) {
-            // On crée les points
-            addPoint(j, radius, y, uvy);
+			if (j + 1 == meridians)
+				addPoint(j + 1, radius, y, uvy);
 
-            if(j + 1 == meridians)
-                addPoint(j+1, radius, y, uvy);
+			// On crée les triangles
+			if (i + 1 == parallels)
+			{ // Si on est sur le dernier parallèle
+				elements[eindex++] = offset + j;
+				elements[eindex++] = offset + meridians + 1;
+				elements[eindex++] = offset + j + 1;
+			}
+			else
+			{
+				elements[eindex++] = offset + j;
+				elements[eindex++] = offset + j + meridians + 1;
+				elements[eindex++] = offset + j + 1;
+				elements[eindex++] = offset + j + 1;
+				elements[eindex++] = offset + j + meridians + 1;
+				elements[eindex++] = offset + j + meridians + 2;
+			}
+		}
+	}
 
-            // On crée les triangles
-            if(i + 1 == parallels) { // Si on est sur le dernier parallèle
-                elements[eindex++] = offset + j;
-                elements[eindex++] = offset + meridians + 1;
-                elements[eindex++] = offset + j + 1;
-            }
-            else {
-                elements[eindex++] = offset + j;
-                elements[eindex++] = offset + j + meridians + 1;
-                elements[eindex++] = offset + j + 1;
-                elements[eindex++] = offset + j + 1;
-                elements[eindex++] = offset + j + meridians + 1;
-                elements[eindex++] = offset + j + meridians + 2;
-            }
-        }
-    }
+	// Point bas
+	vertices[vindex++] = 0.0;
+	vertices[vindex++] = -1.0;
+	vertices[vindex++] = 0.0;
 
-    // Point bas
-    vertices[vindex++] = 0.0;
-    vertices[vindex++] = -1.0;
-    vertices[vindex++] = 0.0;
+	uvs[uvindex++] = 0.5;
+	uvs[uvindex++] = 0.0;
 
-    uvs[uvindex++] = 0.5;
-    uvs[uvindex++] = 0.0;
-
-    assert(vindex == vertices.size());
-    assert(uvindex == uvs.size());
+	assert(vindex == vertices.size());
+	assert(uvindex == uvs.size());
     assert(eindex == elements.size());
 }
 
@@ -129,8 +130,8 @@ ModelBuilder createTexturedSphere(unsigned short meridians, unsigned short paral
 	computeVertices(meridians, parallels, vertices, elements, uvs);
 
 	ModelBuilder builder(elements.size());
-	builder.addBuffer(std::span(vertices), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
-	builder.addBuffer(std::span(uvs), { Attribute::FLOAT, Attribute::VEC2, Attribute::UVS });
+	builder.addBuffer(std::span(vertices), {POSITIONS_3D});
+	builder.addBuffer(std::span(uvs), {TEXCOORDS});
 	builder.setElementBuffer(std::span(elements));
 	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
 

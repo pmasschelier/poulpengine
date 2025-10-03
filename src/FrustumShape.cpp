@@ -32,7 +32,7 @@ ModelBuilder create(float FoV, float ratio, float nearClipping, float farClippin
 		0, 4, 1, 5, 2, 6, 3, 7
 	};
 
-	builder.addBuffer(std::span(vertices), POSITIONS_3D);
+	builder.addBuffer(std::span(vertices), {POSITIONS_3D});
 	builder.setElementBuffer(std::span(elements));
 
 	return builder;

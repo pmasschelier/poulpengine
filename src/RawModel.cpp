@@ -56,7 +56,7 @@ glm::vec3 RawModel::getExtentAABB() const
 
 bool RawModel::hasElementBuffer() const
 {
-	return elementBuffer;
+	return static_cast<bool>(elementBuffer);
 }
 
 void RawModel::draw(StaticBufferStorage& command) const
@@ -139,4 +139,10 @@ GLuint RawModel::getMaxVertexAttribRelativeOffset()
 	return static_cast<GLuint>(value);
 }
 
+void RawModel::setElementBuffer(SharedBuffer buffer)
+{
+	glVertexArrayElementBuffer(id, buffer->getID());
+	elementBuffer = std::move(buffer);
 }
+
+} // namespace plp

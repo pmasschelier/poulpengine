@@ -83,12 +83,12 @@ std::array<float, 48> computeTexCoords(unsigned widthTex, unsigned heightTex, st
 ModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
 {
 	ModelBuilder builder(INDICES.size());
-	builder.addBuffer(getVerticesBO(), { Attribute::FLOAT, Attribute::VEC3, Attribute::POSITIONS });
+	builder.addBuffer(getVerticesBO(), {POSITIONS_3D});
 
 	auto colorVertices = computeColorsByFace(colors);
 
 	builder.addBuffer(
-		std::span(colorVertices), {Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS}
+		std::span(colorVertices), {{Attribute::FLOAT, Attribute::VEC3, Attribute::COLORS}}
 	);
 	builder.setElementBuffer(getElementsBO());
 	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
@@ -97,10 +97,10 @@ ModelBuilder createColoredCube(std::array<glm::vec3, 6> const& colors)
 
 ModelBuilder createTexturedCube(unsigned widthTex, unsigned heightTex, std::array<unsigned, 6> const& index) {
 	ModelBuilder builder(INDICES.size());
-	builder.addBuffer(getVerticesBO(), POSITIONS_3D);
+	builder.addBuffer(getVerticesBO(), {POSITIONS_3D});
 
 	auto uvs = computeTexCoords(widthTex, heightTex, index);
-	builder.addBuffer(std::span(uvs), TEXCOORDS);
+	builder.addBuffer(std::span(uvs), {TEXCOORDS});
 	builder.setElementBuffer(getElementsBO());
 	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
 	return builder;
@@ -111,7 +111,7 @@ std::shared_ptr<RawModel> createNudeCube()
 	static std::shared_ptr<RawModel> cube;
 	if(cube) return cube;
 	ModelBuilder builder(CUBE.size() / 3);
-	builder.addBuffer(getCubeVBO(), POSITIONS_3D);
+	builder.addBuffer(getCubeVBO(), {POSITIONS_3D});
 	builder.setBoundingBox(glm::vec3(0.f), glm::vec3(1.f));
 	cube = std::make_shared<RawModel>(builder.createRaw().value());
 	return cube;

@@ -27,15 +27,25 @@ public:
 		TEXTURE_MAX_FUNCTION
 	};
 
-	ModelBuilder(std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0);
+	explicit ModelBuilder(
+		std::size_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::size_t patchSize = 0
+	);
 
-	bool addBuffer(StaticBufferStorage&& buffer, Attribute const& attrib, std::size_t offset = 0, unsigned int attribDivisor = 0);
+	// bool addBuffer(StaticBufferStorage&& buffer, Attribute const& attrib, std::size_t offset = 0,
+	// unsigned int attribDivisor = 0);
+	//
+	// bool addBuffer(SharedBuffer const& buffer, Attribute const& attrib, std::size_t offset = 0,
+	// unsigned int attribDivisor = 0);
 
-	bool addBuffer(SharedBuffer const& buffer, Attribute const& attrib, std::size_t offset = 0, unsigned int attribDivisor = 0);
+	bool addBuffer(
+		StaticBufferStorage &&buffer, std::vector<Attribute> attribs, std::size_t offset = 0,
+		unsigned int attribDivisor = 0
+	);
 
-	bool addBuffer(StaticBufferStorage&& buffer, std::vector<Attribute> const& attribs, std::size_t offset = 0, unsigned int attribDivisor = 0);
-
-	bool addBuffer(SharedBuffer const& buffer, std::vector<Attribute> const& attribs, std::size_t offset = 0, unsigned int attribDivisor = 0);
+	bool addBuffer(
+		SharedBuffer buffer, std::vector<Attribute> attribs, std::size_t offset = 0,
+		unsigned int attribDivisor = 0
+	);
 
 	void setElementBuffer(StaticBufferStorage&& buffer);
 
@@ -78,10 +88,10 @@ public:
 	);
 
 	void clear();
-	
+
 private:
 
-	[[nodiscard]] bool checkAttribute(Attribute const& attr, unsigned int relativeOffset = 0);
+	[[nodiscard]] bool checkAttribute(Attribute const &attr, unsigned int relativeOffset = 0) const;
 
 	[[nodiscard]] bool checkBuffer(SharedBuffer const& buffer, GLuint bindingIndex, unsigned int stride);
 	
@@ -97,10 +107,9 @@ private:
 	std::array<Collection<Texture>, TEXTURE_MAX_FUNCTION> textures;
 
 	std::string name;
-	
-	glm::vec3 center;
-	glm::vec3 extent;
 
+	glm::vec3 center{};
+	glm::vec3 extent{};
 };
 
 

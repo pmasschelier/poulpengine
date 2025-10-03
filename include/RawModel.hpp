@@ -8,11 +8,11 @@
 #include "Utils.hpp"
 
 #include <cassert>
+#include <glm/vec3.hpp>
 #include <iostream>
 #include <map>
 #include <set>
-
-#include <glm/vec3.hpp>
+#include <utility>
 
 namespace plp {
 
@@ -38,17 +38,24 @@ class RawModel : public ObjectGL
 
 	friend ModelBuilder;
 
-	RawModel(std::uint32_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::uint32_t patchSize = 0);
+	explicit RawModel(
+		std::uint32_t nbVerticesToDraw, PrimitiveType type = TRIANGLES, std::uint32_t patchSize = 0
+	);
 
 public:
 
 	struct BindingPoint {
 
-		BindingPoint(SharedBuffer buffer, std::vector<Attribute> const& attributes, std::size_t offset = 0, unsigned int attribDivisor = 0) :
-			buffer(buffer),
-			attributes(attributes),
-			offset(offset),
-			attribDivisor(attribDivisor) {}
+		BindingPoint(
+			SharedBuffer buffer, std::vector<Attribute> const &attributes, std::size_t offset = 0,
+			unsigned int attribDivisor = 0
+		)
+			: buffer(std::move(buffer)),
+			  attributes(attributes),
+			  offset(offset),
+			  attribDivisor(attribDivisor)
+		{
+		}
 
 		BindingPoint(StaticBufferStorage&& buffer, std::vector<Attribute> const& attributes, unsigned int attribDivisor = 0) : 
 			BindingPoint(std::make_shared<StaticBufferStorage>(std::forward<StaticBufferStorage>(buffer)), attributes, attribDivisor) {}
@@ -106,6 +113,8 @@ public:
 
 private:
 
+	void setElementBuffer(SharedBuffer buffer);
+
 	std::uint32_t nbVerticesToDraw;
 	std::uint32_t first = 0;
 	PrimitiveType type;
@@ -114,7 +123,8 @@ private:
 	glm::vec3 center;
 	glm::vec3 extent;
 
-	bool elementBuffer = false;
+	SharedBuffer elementBuffer = nullptr;
+	std::vector<BindingPoint> bindings;
 };
 
 using SharedRawModel = std::shared_ptr<RawModel>;

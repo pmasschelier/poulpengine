@@ -200,10 +200,10 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(
 		builder.setBoundingBox(center, extent);
 		std::cout << "Center: " << center.x << ", " << center.y << ", " << center.z << std::endl;
 		std::cout << "Extent: " << extent.x << ", " << extent.y << ", " << extent.z << std::endl;
-		builder.addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), POSITIONS_3D);
+		builder.addBuffer(std::span(mesh->mVertices, mesh->mNumVertices), {POSITIONS_3D});
 	}
 	if (mesh->HasNormals())
-		builder.addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), NORMALS_3D);
+		builder.addBuffer(std::span(mesh->mNormals, mesh->mNumVertices), {NORMALS_3D});
 
 	// TODO: Manage multitextured models
 	if (mesh->HasTextureCoords(0))
@@ -215,7 +215,7 @@ std::optional<ModelBuilder> ModelLoaderImpl::loadNthModelFromScene(
 		std::vector<glm::vec2> uvs;
 		for(unsigned k = 0; k < mesh->mNumVertices; k++)
 			uvs.push_back(glm::vec2(mesh->mTextureCoords[0][k].x, mesh->mTextureCoords[0][k].y));
-		builder.addBuffer(std::span(uvs), TEXCOORDS);
+		builder.addBuffer(std::span(uvs), {TEXCOORDS});
 	}
 	if (mesh->HasFaces())
 	{
