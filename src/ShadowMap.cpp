@@ -7,7 +7,7 @@ namespace plp
 
 ShadowMap::ShadowMap(glm::uvec2 resolution)
 {
-	fb = FramebufferBuilder::createDepthMap(resolution);
+	fb = FramebufferBuilder::createDepthMap(resolution).value();
 }
 
 } // namespace plp

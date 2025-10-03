@@ -1,6 +1,5 @@
 #include "FramebufferBuilder.hpp"
 
-#include "AssetLib/Blender/BlenderDNA.h"
 #include "Textures/DepthTexture.hpp"
 
 #include <iostream>
@@ -110,19 +109,24 @@ std::expected<Framebuffer, FramebufferBuilder::Error> FramebufferBuilder::create
 			std::get<1>(depthStencilAttachment).second
 		);
 	}
-	if(noWriteNoRead) {
+	if (noWriteNoRead)
+	{
 		glNamedFramebufferReadBuffer(fb.id, GL_NONE);
 		glNamedFramebufferDrawBuffer(fb.id, GL_NONE);
 	}
 	GLenum status;
 	status = glCheckNamedFramebufferStatus(fb.id, GL_DRAW_FRAMEBUFFER);
-	if(status != GL_FRAMEBUFFER_COMPLETE) {
-		std::cerr << "Error: framebuffer incomplete for drawing ( " << getFramebufferStatusStr(status) << " )" << std::endl;
+	if (status != GL_FRAMEBUFFER_COMPLETE)
+	{
+		std::cerr << "Error: framebuffer incomplete for drawing ( "
+				  << getFramebufferStatusStr(status) << " )" << std::endl;
 		return std::unexpected(Error::DRAW_INCOMPLETE);
 	}
 	status = glCheckNamedFramebufferStatus(fb.id, GL_READ_FRAMEBUFFER);
-	if(status != GL_FRAMEBUFFER_COMPLETE) {
-		std::cerr << "Error: framebuffer incomplete for reading ( " << getFramebufferStatusStr(status) << " )" << std::endl;
+	if (status != GL_FRAMEBUFFER_COMPLETE)
+	{
+		std::cerr << "Error: framebuffer incomplete for reading ( "
+				  << getFramebufferStatusStr(status) << " )" << std::endl;
 		return std::unexpected(Error::READ_INCOMPLETE);
 	}
 	fb.colorAttachments = std::move(colorAttachments);

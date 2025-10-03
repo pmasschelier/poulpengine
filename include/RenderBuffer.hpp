@@ -18,6 +18,9 @@ protected:
 
 public:
 
+	RenderBuffer(RenderBuffer &&) = default;
+	RenderBuffer &operator=(RenderBuffer &&) = default;
+
 	static std::optional<RenderBuffer> create(
 		glm::uvec2 size, SizedInternalFormat format = RGB8, unsigned int samples = 0
 	);

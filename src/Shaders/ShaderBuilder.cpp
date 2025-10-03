@@ -1,6 +1,5 @@
 #include "Shaders/ShaderBuilder.hpp"
 
-#include "AssetLib/3MF/3MFXmlTags.h"
 #include "Shaders/ShaderObject.hpp"
 
 #include <algorithm>

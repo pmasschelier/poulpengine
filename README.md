@@ -26,6 +26,17 @@ Moreover some headers and source file of the following libraries have been compl
 
 ## Build process
 
+### With meson (recommended)
+
+```sh
+meson setup build
+meson compile -C build
+```
+
+You can then found the library at build/libPoulpEngine.a and the examples in build/examples.
+
+### With cmake
+
 For the first build you have to install the submodules:
 ```sh
 cd poulpengine
@@ -36,15 +47,13 @@ git submodule update
 Then you can build the whole project with cmake:
 ```sh
 cmake -B build
-cd build
-make
+cmake --build build
 ```
-
-You can then found the library at build/libPoulpEngine.a and the examples in build/examples.
 
 **Warning: In Release mode a lot of checks are disabled to not impact performance, to have proper debugging output build in Debug mode**
 
 To build the library in debug mode do instead:
 ```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
 ```

@@ -16,7 +16,6 @@ set(CMAKE_COLOR_MAKEFILE ON)
 option(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
 option(CMAKE_VERBOSE_MAKEFILE ON)
 
-set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build (Debug or Release)")
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Release Debug RelWithDebInfo MinSizeRel)
 
 # Only do these if this is the main project, and not if it is included through add_subdirectory
@@ -63,33 +62,24 @@ set(FT_REQUIRE_ZLIB OFF)
 
 add_subdirectory(externals/freetype2)
 
-# Add the include directories
-include_directories(include externals/stb)
-include_directories(include externals/freetype2/include)
+add_subdirectory(shaders)
 
 # Add the source files for your library
 file(GLOB_RECURSE LIBRARY_SOURCES src/*.cpp)
-file(GLOB SHADER_DEPS shaders/*)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-vla -march=native)
 set_source_files_properties(src/SFML-based/ImageLoader.cpp PROPERTIES COMPILE_FLAGS -Wno-extra)
 
 # Create a library from the source tut025-particle-system-tffiles
 add_library(${PROJECT_NAME} ${LIBRARY_SOURCES})
+add_dependencies(${PROJECT_NAME} shaders)
 
-set(SHADER_OUTPUT_SOURCEFILE ${CMAKE_CURRENT_SOURCE_DIR}/include/Shaders/ShaderSources.inl)
-set(SHADER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_shaders.sh)
-
-add_custom_command(
-	OUTPUT ${SHADER_OUTPUT_SOURCEFILE}
-	PRE_BUILD
-	COMMAND sh ${SHADER_SCRIPT} > ${SHADER_OUTPUT_SOURCEFILE}
-	DEPENDS ${SHADER_DEPS} ${SHADER_SCRIPT}
-	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/shaders
-)
-
-add_custom_target(resources DEPENDS ${SHADER_OUTPUT_SOURCEFILE})
-add_dependencies(${PROJECT_NAME} resources)
+# Add the include directories
+target_include_directories(${PROJECT_NAME}
+    PUBLIC include
+    PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/shaders
+    PRIVATE externals/stb
+    PRIVATE externals/freetype2/include)
 
 # Link the required libraries to your library
 target_link_libraries(${PROJECT_NAME}
